@@ -19,11 +19,14 @@ the browser tests.
   brand and server unit tests, brand-update e2e test, CI, Pages and release
   workflows (actionlint clean), Dependabot, templates, LICENSE, notices.
 
+* M6: README with screenshots (iPad portrait and landscape, desktop, PDF),
+  tablet layout fixes found in the screenshots, HISTORY_FORMAT.md and
+  standalone decoder with agreement tests, MANUAL_TESTS.md, PUBLISHING.md,
+  DEMO.md, DEPENDENCIES.md, PAGE_COUNT.md, CONTRIBUTING, SECURITY, CHANGELOG.
+
 ## Next
-* M6: README with screenshots, HISTORY_FORMAT.md and standalone decoder,
-  MANUAL_TESTS.md, PUBLISHING.md, CONTRIBUTING, SECURITY, CHANGELOG,
-  DEPENDENCIES.md, page-count report.
-* M7: verification from a clean clone, data scan, final report.
+* M7: verification from a clean clone, secrets and personal-data scan, CI
+  green on the branch, final report.
 
 ## Notes for local Docker work
 * Start the daemon with `dockerd &`. In this development environment, build
