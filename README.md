@@ -13,7 +13,7 @@ At the next visit, open the latest PDF and the full history is back, ready to co
 
 > **Data is saved only in the PDF you export.** Exported PDFs are **not encrypted** and contain the client's full history, so store them securely. Palpanote is a documentation tool and does not give medical advice.
 
-**Try the demo:** https://wufferman.github.io/palpanote/ (fictional data only; available once Pages is enabled, see [docs/PUBLISHING.md](docs/PUBLISHING.md)).
+**Try the demo:** https://wufferman.github.io/palpanote/ (fictional data only).
 
 ![Palpanote on an iPad in portrait: the body chart with markings](docs/screenshots/ipad-portrait.png)
 

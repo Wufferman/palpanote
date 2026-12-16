@@ -29,8 +29,9 @@ the browser tests.
   scan of all files and history (nothing found), CI green on the branch.
 
 ## Next (needs the repository owner, see PUBLISHING.md)
-* Merge `claude/elegant-keller-id3oph` into `main` through a pull request.
-* Enable GitHub Pages with GitHub Actions as the source.
+* Done: merged to `main` (Wufferman/palpanote#1); the Pages demo is live at
+  https://wufferman.github.io/palpanote/ and was checked in Chromium (loads,
+  imports the sample PDF, switches brand, works offline, no external requests).
 * Tag v0.1.0 after CI is green on main; make the GHCR package public.
 * Run docs/MANUAL_TESTS.md on a real iPad, with the booking system and in the
   PDF viewers.
