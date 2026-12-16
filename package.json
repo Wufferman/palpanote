@@ -17,7 +17,10 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:e2e": "npm run build && npm run build:demo && playwright test",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "notices": "node scripts/third-party-notices.mjs",
+    "notices:check": "node scripts/third-party-notices.mjs --check",
+    "docker:test": "docker build -t palpanote:test . && scripts/docker-test.sh palpanote:test"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

@@ -22,7 +22,7 @@ const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]+$/;
  * @param {string} path
  * @param {Problem[]} errors
  * @param {number} max
- * @param {{ required?: boolean, pattern?: RegExp, url?: boolean, email?: boolean }} [opts]
+ * @param {{ required?: boolean, pattern?: RegExp, url?: boolean, email?: boolean, hint?: string }} [opts]
  */
 function str(value, path, errors, max, opts = {}) {
   if (value === undefined && !opts.required) return '';
@@ -34,7 +34,7 @@ function str(value, path, errors, max, opts = {}) {
   if (value.length > max) errors.push({ path, message: `must be at most ${max} characters` });
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value)) errors.push({ path, message: 'must not contain control characters' });
-  if (opts.pattern && value && !opts.pattern.test(value)) errors.push({ path, message: 'has an invalid format' });
+  if (opts.pattern && value && !opts.pattern.test(value)) errors.push({ path, message: opts.hint ?? 'has an invalid format' });
   if (opts.url && value && !/^https:\/\/[^\s<>"']+$/.test(value)) errors.push({ path, message: 'must be an https:// URL' });
   if (opts.email && value && !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(value)) errors.push({ path, message: 'must be an e-mail address' });
   return value;
@@ -155,9 +155,9 @@ export function loadBrandDir(brandDir) {
       website: str(contact.website, '$.contact.website', errors, 200, { url: true }),
     },
     colors: Object.fromEntries(
-      ['primary', 'onPrimary', 'accent', 'background', 'surface', 'text'].map((k) => [k, str(colors[k], `$.colors.${k}`, errors, 7, { required: true, pattern: HEX }).toUpperCase()]),
+      ['primary', 'onPrimary', 'accent', 'background', 'surface', 'text'].map((k) => [k, str(colors[k], `$.colors.${k}`, errors, 7, { required: true, pattern: HEX, hint: 'must be a colour like #1F4E6B' }).toUpperCase()]),
     ),
-    logo: str(top.logo, '$.logo', errors, 20, { pattern: LOGO_FILE }),
+    logo: str(top.logo, '$.logo', errors, 20, { pattern: LOGO_FILE, hint: 'must be logo.svg, logo.png or logo.jpg' }),
     defaultLanguage: top.defaultLanguage === undefined ? 'da' : top.defaultLanguage,
     pdf: { header: str(pdf.header, '$.pdf.header', errors, 120), footer: str(pdf.footer, '$.pdf.footer', errors, 200) },
     privacyPolicyUrl: str(top.privacyPolicyUrl, '$.privacyPolicyUrl', errors, 300, { url: true }),

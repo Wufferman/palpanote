@@ -1,4 +1,5 @@
-import { expect, type Download, type Page } from '@playwright/test';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { expect, type Download, type Page, type TestInfo } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 /** Clicks the body chart at figure coordinates (view box units, 200 x 440). */
@@ -66,4 +67,31 @@ export async function closeClient(page: Page): Promise<void> {
   await page.getByTestId('close-open').click();
   await page.getByTestId('close-confirm').click();
   await expect(page.getByTestId('start-new')).toBeVisible();
+}
+
+/** A port of the test's own, so parallel workers and both browsers never collide. */
+export function ownPort(testInfo: TestInfo, base: number): number {
+  return base + testInfo.parallelIndex + (testInfo.project.name === 'webkit' ? 20 : 0);
+}
+
+/** Starts the production server (as used in the container) with the given brand folder. */
+export async function startServer(port: number, brandDir = './no-brand-mounted'): Promise<ChildProcess> {
+  const server = spawn('node', ['server/start.mjs'], { env: { ...process.env, PORT: String(port), BRAND_DIR: brandDir }, stdio: 'ignore' });
+  for (let i = 0; i < 50; i++) {
+    try {
+      if ((await fetch(`http://localhost:${port}/healthz`)).ok) return server;
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  server.kill();
+  throw new Error('server did not start');
+}
+
+export async function stopServer(server: ChildProcess): Promise<void> {
+  if (server.exitCode !== null) return;
+  const exited = new Promise((r) => server.once('exit', r));
+  server.kill();
+  await exited;
 }

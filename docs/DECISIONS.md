@@ -52,3 +52,52 @@ alternatives considered.
 ## D9. Scripts run through vite-node
 * Reason: scripts reuse the app's TypeScript (including inlined fonts) without
   a separate build.
+
+## D10. Container serves the app with a small Node server, not nginx
+* Reason: the brand must be validated (JSON rules, SVG checks, contrast) and
+  turned into brand.js, the manifest, index.html and the service worker at
+  start-up. Doing that in the same dependency-free Node process that serves
+  the files keeps one language, one image layer and no shell templating. The
+  server holds every file in memory, so the root filesystem can be read-only.
+* Alternatives: nginx-unprivileged with an entrypoint script (needs a writable
+  tmpfs and a second validator in shell), Caddy (larger, same issue).
+
+## D11. Nothing is stored in the browser, not even the language choice
+* Reason: requirement 2 lists the forbidden storage APIs. Even non-client
+  settings would need storage, and a lint rule bans those APIs in `src/`,
+  which is simpler to audit with no exceptions. The language starts from the
+  brand's default each time.
+
+## D12. Service worker: cache-first for hashed assets, network-first otherwise
+* Reason: hashed `assets/` files never change. `index.html`, `brand/*` and the
+  manifest are fetched from the network when online, so a brand change or an
+  update shows on the next start; offline they come from the cache. The cache
+  name includes the brand hash, so a brand change always installs a new worker
+  and removes the old cache. The worker only caches URLs on its precache list.
+
+## D13. Custom body figures are drawings only
+* Reason: body regions are defined as geometry on the default figure, so the
+  marking text ("Right shoulder") stays correct and translatable whatever
+  figure a brand draws. A brand supplies only `<path>` data in a 200×440
+  viewBox; nothing else from the SVG is used, so it cannot carry scripts.
+
+## D14. Real offline in tests, by stopping the server
+* Reason: Playwright's `setOffline` and request routing both fail in WebKit
+  when a service worker should answer. Stopping a server the test started is
+  a true network failure in both browsers.
+
+## D15. Relative base path and a CSP meta tag in every build
+* Reason: `base: './'` lets the same build run at the root (container) and
+  under `/palpanote/` (GitHub Pages). Pages cannot send headers, so the CSP is
+  also in a meta tag; the container sends the header too (plus
+  `frame-ancestors`, which a meta tag cannot carry).
+
+## D16. Saving: File System Access API, then a download
+* Reason: `showSaveFilePicker` lets the user pick the folder and gives a
+  reliable "saved" signal (Chromium desktop). Elsewhere (Safari, iPad) the app
+  falls back to a download and asks the user to confirm the file was saved.
+
+## D17. Optional CA certificate as a Docker build secret
+* Reason: `npm ci` inside the build must work behind TLS-intercepting proxies
+  (as in the development environment). A BuildKit secret is mounted only for
+  that step and never stored in a layer; without it the build is unchanged.

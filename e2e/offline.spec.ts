@@ -1,28 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
-import { closeClient, confirmImport, createClient, exportPdf, importPdf, tapFigure, useDownloadSaving } from './helpers';
+import { closeClient, ownPort, startServer, confirmImport, createClient, exportPdf, importPdf, tapFigure, useDownloadSaving } from './helpers';
 
 /**
  * Real offline: this test starts its own server, lets the service worker
  * install, then stops the server. (Playwright's offline emulation in WebKit
  * blocks navigations before a service worker can answer, so it cannot be used.)
  */
-async function startServer(port: number): Promise<ChildProcess> {
-  const server = spawn('node', ['server/start.mjs'], { env: { ...process.env, PORT: String(port), BRAND_DIR: './no-brand-mounted' }, stdio: 'ignore' });
-  for (let i = 0; i < 50; i++) {
-    try {
-      if ((await fetch(`http://localhost:${port}/healthz`)).ok) return server;
-    } catch {
-      // not up yet
-    }
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  server.kill();
-  throw new Error('server did not start');
-}
-
 test('works offline after the first load, including PDF export and import', async ({ page }, testInfo) => {
-  const port = 4310 + testInfo.parallelIndex + (testInfo.project.name === 'webkit' ? 20 : 0);
+  const port = ownPort(testInfo, 4310);
   const server = await startServer(port);
   const url = `http://localhost:${port}/`;
   try {

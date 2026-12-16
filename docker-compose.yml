@@ -1,0 +1,21 @@
+# Palpanote with your own brand. Put brand.json (and optionally logo, icons
+# and body figures) in ./brand-custom, then run: docker compose up -d
+# See docs/WHITE_LABEL.md. Serve it through HTTPS (see deploy/): browsers
+# only install the app and its offline cache on https:// or localhost.
+services:
+  palpanote:
+    image: ghcr.io/wufferman/palpanote:latest
+    # To build locally instead: comment out "image" and uncomment "build".
+    # build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./brand-custom:/brand:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      # Request logging is off by default. Logs never contain client data,
+      # because the app sends none, but you may keep them off.
+      LOG_REQUESTS: "0"
