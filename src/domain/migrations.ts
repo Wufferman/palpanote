@@ -8,6 +8,9 @@ import { SCHEMA_VERSION } from './types';
  * so the migration path is exercised by tests: it had no marking layers (all
  * markings were the therapist's findings) and a single free-text `notes` field
  * instead of the separate record fields.
+ *
+ * Version 2 added the marking type "needle" (no intensity, therapist layer).
+ * Version 1 documents are valid version 2 documents, so only the number changes.
  */
 type Json = Record<string, unknown>;
 type Migration = (doc: Json) => Json;
@@ -47,6 +50,7 @@ export const MIGRATIONS: Record<number, Migration> = {
       },
     };
   },
+  1: (doc) => ({ ...doc, schemaVersion: 2 }),
 };
 
 export type MigrationResult = { ok: true; value: unknown; from: number } | { ok: false; reason: 'newer' | 'unknown' };

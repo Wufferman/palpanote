@@ -28,6 +28,9 @@ the browser tests.
   Docker smoke tests on amd64, arm64 image build), gitleaks and personal-data
   scan of all files and history (nothing found), CI green on the branch.
 
+* Follow-up: needle markings on the chart (D19, schema 2), review fixes
+  (Danish demo text, client copy shortening, disclosure arrows).
+
 ## Next (needs the repository owner, see PUBLISHING.md)
 * Done: merged to `main` (Wufferman/palpanote#1); the Pages demo is live at
   https://wufferman.github.io/palpanote/ and was checked in Chromium (loads,

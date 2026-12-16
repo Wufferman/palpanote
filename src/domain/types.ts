@@ -1,11 +1,11 @@
-/** Domain model, schema version 1. See docs/HISTORY_FORMAT.md for the JSON form. */
+/** Domain model, schema version 2. See docs/HISTORY_FORMAT.md for the JSON form. */
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const HISTORY_FORMAT = 'palpanote-history';
 
 export const VIEWS = ['front', 'back'] as const;
 export const LAYERS = ['client', 'therapist'] as const;
-export const MARKING_TYPES = ['pain', 'tension', 'reducedMobility', 'scar', 'avoid'] as const;
+export const MARKING_TYPES = ['pain', 'tension', 'reducedMobility', 'scar', 'avoid', 'needle'] as const;
 export const SIDES = ['right', 'left', 'center'] as const;
 export const TRI_STATES = ['notAsked', 'yes', 'no'] as const;
 export const CHECKLIST_ITEMS = ['pregnancy', 'bloodThinners', 'pacemaker', 'recentHeadInjury'] as const;
@@ -30,8 +30,8 @@ export interface Marking {
   y: number;
   layer: LayerId;
   type: MarkingType;
-  /** 0-10 */
-  intensity: number;
+  /** 0-10, or null for types without an intensity (needles). */
+  intensity: number | null;
   note: string;
 }
 
@@ -81,6 +81,22 @@ export interface HistoryDocument {
   /** Name and version of the writing app. Informational only. */
   generator: string;
   client: Client;
+}
+
+/** Needles record where a needle was placed: no intensity, always the therapist's layer. */
+export function hasIntensity(type: MarkingType): boolean {
+  return type !== 'needle';
+}
+
+/** The layer a marking of this type is stored on, given the layer the user has chosen. */
+export function layerFor(type: MarkingType, chosen: LayerId): LayerId {
+  return type === 'needle' ? 'therapist' : chosen;
+}
+
+/** Applies a change of type, keeping intensity and layer consistent with the new type. */
+export function withType(m: Marking, type: MarkingType): Marking {
+  const intensity = hasIntensity(type) ? (m.intensity ?? 5) : null;
+  return { ...m, type, intensity, layer: layerFor(type, m.layer) };
 }
 
 export function emptyChecklist(): Checklist {

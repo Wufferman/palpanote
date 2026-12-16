@@ -39,6 +39,7 @@ export function markingTextLabels(t: Translate): MarkingTextLabels {
     type: (type) => t(`type.${type}`),
     layer: (layer) => t(`layer.${layer}`),
     sideRegion: (side, region) => t('text.sideRegion', { side, region }),
+    needles: t('markings.needles'),
   };
 }
 

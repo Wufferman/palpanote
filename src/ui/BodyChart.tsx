@@ -279,9 +279,11 @@ export function BodyChart(props: BodyChartProps) {
               <circle r={hitR} className="marking-hit" />
               {selected && <circle r={r * 1.9} className="marking-ring" strokeWidth={stroke} />}
               <path d={symbolPath(m.type, r)} fill={isFilled(m.layer) ? color : 'white'} stroke={color} strokeWidth={stroke} />
-              <text x={r * 1.25} y={r * 2.1} className="marking-intensity" fontSize={8 / zoom.scale}>
-                {m.intensity}
-              </text>
+              {m.intensity !== null && (
+                <text x={r * 1.25} y={r * 2.1} className="marking-intensity" fontSize={8 / zoom.scale}>
+                  {m.intensity}
+                </text>
+              )}
             </g>
           );
         })}

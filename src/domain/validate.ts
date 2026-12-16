@@ -3,6 +3,7 @@ import {
   HISTORY_FORMAT,
   LAYERS,
   MARKING_TYPES,
+  hasIntensity,
   SCHEMA_VERSION,
   SIDES,
   TRI_STATES,
@@ -83,7 +84,7 @@ const CLIENT_NUMBER = /^[^\u0000-\u001F\u007F]{1,40}$/;
 
 function marking(c: Checker, v: unknown, p: string): Marking {
   const o = c.obj(v, p, ['id', 'view', 'regionId', 'side', 'x', 'y', 'layer', 'type', 'intensity', 'note']) ?? {};
-  return {
+  const result: Marking = {
     id: c.str(o.id, `${p}.id`, 64, ID),
     view: c.oneOf(o.view, `${p}.view`, VIEWS),
     regionId: c.str(o.regionId, `${p}.regionId`, 64, /^[A-Za-z][A-Za-z0-9]*$/),
@@ -92,9 +93,16 @@ function marking(c: Checker, v: unknown, p: string): Marking {
     y: c.num(o.y, `${p}.y`, 0, 1, false),
     layer: c.oneOf(o.layer, `${p}.layer`, LAYERS),
     type: c.oneOf(o.type, `${p}.type`, MARKING_TYPES),
-    intensity: c.num(o.intensity, `${p}.intensity`, 0, 10, true),
+    intensity: null as number | null,
     note: c.str(o.note, `${p}.note`, SCHEMA_LIMITS.shortText * 5),
   };
+  if (hasIntensity(result.type)) {
+    result.intensity = c.num(o.intensity, `${p}.intensity`, 0, 10, true);
+  } else {
+    if (o.intensity !== null) c.fail(`${p}.intensity`, 'must be null for this marking type');
+    if (result.layer !== 'therapist') c.fail(`${p}.layer`, 'must be "therapist" for needles');
+  }
+  return result;
 }
 
 function addendum(c: Checker, v: unknown, p: string): Addendum {

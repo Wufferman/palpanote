@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { appendToNotes, describeMarkings } from '../domain/markingText';
+import { appendToNotes, describeMarkings, needleCount } from '../domain/markingText';
 import { CHECKLIST_ITEMS, type Marking, type Session } from '../domain/types';
 import { formatDate, markingTextLabels } from '../i18n';
 import type { SessionPatch } from '../state/store';
@@ -86,6 +86,16 @@ export function SessionForm({ session, previous, canUndo, canRedo, onPatch, onMa
             <input id="needles-out" type="number" inputMode="numeric" min={0} max={1000} value={session.needlesOut ?? ''} onChange={(e) => onPatch({ needlesOut: parseCount(e.target.value) })} />
           </div>
         </div>
+        {needleCount(session) > 0 && (
+          <p className="help" data-testid="needles-on-chart">
+            {t('session.needlesOnChart', { count: needleCount(session) })}{' '}
+            {session.needlesIn !== needleCount(session) && (
+              <button type="button" className="btn btn-small" onClick={() => onPatch({ needlesIn: needleCount(session) })} data-testid="use-chart-count">
+                {t('session.useChartCount')}
+              </button>
+            )}
+          </p>
+        )}
         {needlesMismatch(session) && (
           <p className="warning" role="alert" data-testid="needles-warning">
             ⚠ {t('session.needlesMismatch', { in: show(session.needlesIn), out: show(session.needlesOut) })}

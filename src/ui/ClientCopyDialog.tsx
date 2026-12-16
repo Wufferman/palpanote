@@ -41,7 +41,7 @@ export function ClientCopyDialog({ client, onClose }: { client: Client; onClose:
                     onChange={(e) => setSelected(e.target.checked ? [...selected, s.id] : selected.filter((id) => id !== s.id))}
                     data-testid="copy-session"
                   />
-                  {formatDate(s.date, locale)} {s.reasonForVisit ? `· ${s.reasonForVisit.slice(0, 60)}` : ''}
+                  {formatDate(s.date, locale)} {s.reasonForVisit ? `· ${shorten(s.reasonForVisit, 60)}` : ''}
                 </label>
               ))}
             </fieldset>
@@ -79,4 +79,13 @@ export function ClientCopyDialog({ client, onClose }: { client: Client; onClose:
       </div>
     </Dialog>
   );
+}
+
+/** Shortens text at a word boundary and marks the cut with an ellipsis. */
+export function shorten(text: string, max: number): string {
+  const clean = text.trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, '')}…`;
 }

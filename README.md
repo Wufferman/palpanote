@@ -36,7 +36,8 @@ At the next visit, open the latest PDF and the full history is back, ready to co
    that it is the right client and the latest PDF.
 2. **Today's session.** Mark the body chart (front and back; the client's
    experience and your findings as separate layers; pain, tension, reduced
-   mobility, scar and "avoid here", each with intensity 0-10 and a note). Fill
+   mobility, scar and "avoid here", each with intensity 0-10 and a note, and
+   the needles you placed, each with an optional note such as the point). Fill
    in reason for visit, consent, the safety checklist, treatment notes, client
    response, plan and needles in/out. Show the previous session underneath, or
    copy its markings.
