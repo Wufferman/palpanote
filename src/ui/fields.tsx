@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { TRI_STATES, type TriState } from '../domain/types';
+import { SCHEMA_LIMITS } from '../domain/validate';
 import { useUi } from './context';
 
 export function TriStateField({ label, value, onChange, disabled }: { label: string; value: TriState; onChange: (v: TriState) => void; disabled?: boolean }) {
@@ -26,7 +27,7 @@ export function TextArea({ label, value, onChange, rows = 3, help, id }: { label
   return (
     <div className="field">
       <label htmlFor={fieldId}>{label}</label>
-      <textarea id={fieldId} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} spellCheck />
+      <textarea id={fieldId} rows={rows} value={value} maxLength={SCHEMA_LIMITS.longText} onChange={(e) => onChange(e.target.value)} spellCheck />
       {help && <p className="help">{help}</p>}
     </div>
   );

@@ -132,3 +132,16 @@ describe('file names', () => {
     expect(recordFilename('A B', 'bad', 2)).toBe('A_B_0000-00-00_v2.pdf');
   });
 });
+
+describe('layout performance', () => {
+  it('exports very long unbroken text quickly', async () => {
+    const client = sampleClient(1);
+    client.sessions[0]!.treatmentNotes = 'x'.repeat(20000);
+    client.backgroundNotes = `${'ord '.repeat(3000)}${'y'.repeat(5000)}`;
+    const started = Date.now();
+    const { bytes } = await exportRecord(client, 1, await testContext());
+    expect(Date.now() - started).toBeLessThan(15000);
+    const text = await extractPdfText(bytes, await nodePdfjs());
+    expect(text.replace(/\s/g, '')).toContain('x'.repeat(2000));
+  });
+});

@@ -124,23 +124,47 @@ class Layout {
     if (this.y - height < MARGIN + FOOTER_H) this.newPage();
   }
 
+  /** Greedy word wrap in linear time: widths are summed per character, never re-measured per line. */
   wrap(font: PDFFont, text: string, size: number, maxWidth: number): string[] {
+    const cache = new Map<string, number>();
+    const w = (ch: string) => {
+      let v = cache.get(ch);
+      if (v === undefined) {
+        v = font.widthOfTextAtSize(ch, size);
+        cache.set(ch, v);
+      }
+      return v;
+    };
+    const space = w(' ');
     const out: string[] = [];
     for (const paragraph of this.clean(font, text).split('\n')) {
       let line = '';
+      let lineWidth = 0;
       for (const word of paragraph.split(/ +/)) {
-        const candidate = line ? `${line} ${word}` : word;
-        if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
-          line = candidate;
+        const chars = Array.from(word);
+        const wordWidth = chars.reduce((sum, ch) => sum + w(ch), 0);
+        if (line && lineWidth + space + wordWidth <= maxWidth) {
+          line += ` ${word}`;
+          lineWidth += space + wordWidth;
           continue;
         }
         if (line) out.push(line);
-        line = word;
-        while (font.widthOfTextAtSize(line, size) > maxWidth && line.length > 1) {
-          let cut = line.length - 1;
-          while (cut > 1 && font.widthOfTextAtSize(line.slice(0, cut), size) > maxWidth) cut--;
-          out.push(line.slice(0, cut));
-          line = line.slice(cut);
+        if (wordWidth <= maxWidth) {
+          line = word;
+          lineWidth = wordWidth;
+          continue;
+        }
+        // A word longer than the line: break it between characters.
+        line = '';
+        lineWidth = 0;
+        for (const ch of chars) {
+          if (line && lineWidth + w(ch) > maxWidth) {
+            out.push(line);
+            line = '';
+            lineWidth = 0;
+          }
+          line += ch;
+          lineWidth += w(ch);
         }
       }
       out.push(line);

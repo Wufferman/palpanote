@@ -153,7 +153,7 @@ export function SessionView({ session, newAddendumIds, onAddAddendum }: ViewProp
           <p className="help">{t('session.addendumHelp')}</p>
           <div className="field">
             <label htmlFor={`addendum-${session.id}`}>{t('session.addAddendum')}</label>
-            <textarea id={`addendum-${session.id}`} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} />
+            <textarea id={`addendum-${session.id}`} rows={2} maxLength={20000} value={draft} onChange={(e) => setDraft(e.target.value)} />
           </div>
           <button
             type="button"
