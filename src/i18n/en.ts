@@ -238,7 +238,7 @@ export const en = {
   'export.error': 'The PDF could not be created.',
 
   'copy.title': 'Client copy',
-  'copy.help': 'A readable copy for the client. It has no history pages and cannot be imported.',
+  'copy.help': 'A readable copy for the client with the chosen sessions: reason for visit, information given, body chart, treatment, response and plan. Clinic-only details (client number, consent, safety checklist, needle counts, addenda) and the history are left out, so it cannot be imported.',
   'copy.select': 'Sessions to include',
   'copy.none': 'Select at least one session.',
   'copy.create': 'Create client copy',
@@ -249,7 +249,6 @@ export const en = {
 
   'pdf.title': 'Treatment record',
   'pdf.clientCopyTitle': 'Client copy',
-  'pdf.clientCopyNote': 'Client copy. This document does not contain the history and cannot be imported into the app.',
   'pdf.session': 'Session',
   'pdf.page': 'Page {page} of {pages}',
   'pdf.historyTitle': 'History for the app - do not edit',

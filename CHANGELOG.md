@@ -16,6 +16,13 @@ All notable changes are listed here. The format follows
 * History schema version 2 (new marking type). PDFs from earlier versions
   are migrated on import.
 
+### Changed
+* The client copy contains only what is relevant to the client: their name (if
+  entered), reason for visit, information given, the body chart, treatment
+  notes, response and plan. The note about history and import, the client
+  number, export date, indication, consent, safety checklist, needle counts
+  and addenda are no longer in it.
+
 ### Fixed
 * Danish demo data no longer mixes in English text.
 * The client copy dialog shortens long reasons for visit at a word, with an
