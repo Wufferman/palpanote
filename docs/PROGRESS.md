@@ -23,14 +23,23 @@ the browser tests.
   tablet layout fixes found in the screenshots, HISTORY_FORMAT.md and
   standalone decoder with agreement tests, MANUAL_TESTS.md, PUBLISHING.md,
   DEMO.md, DEPENDENCIES.md, PAGE_COUNT.md, CONTRIBUTING, SECURITY, CHANGELOG.
+* M7: verification from a clean clone (lint, type check, 88 unit tests,
+  37 browser tests in Chromium and WebKit including axe WCAG 2.2 A/AA checks,
+  Docker smoke tests on amd64, arm64 image build), gitleaks and personal-data
+  scan of all files and history (nothing found), CI green on the branch.
 
-## Next
-* M7: verification from a clean clone, secrets and personal-data scan, CI
-  green on the branch, final report.
+## Next (needs the repository owner, see PUBLISHING.md)
+* Merge `claude/elegant-keller-id3oph` into `main` through a pull request.
+* Enable GitHub Pages with GitHub Actions as the source.
+* Tag v0.1.0 after CI is green on main; make the GHCR package public.
+* Run docs/MANUAL_TESTS.md on a real iPad, with the booking system and in the
+  PDF viewers.
 
-## Notes for local Docker work
-* Start the daemon with `dockerd &`. In this development environment, build
-  with `docker build --network host --secret id=extra_ca,src=<proxy CA> .`.
+## Notes for local work
+* Start the Docker daemon with `dockerd &`. In this development environment,
+  build with `docker build --network host --secret id=extra_ca,src=<proxy CA> .`.
+* Playwright never reuses a running server; stop leftover `server/start.mjs`
+  processes if a test run reports that a port is in use.
 
 ## Blocked
-* Nothing.
+* Nothing in the code. Publishing steps wait for the owner's approval.
