@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-demo/
+.runtime/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+*.tsbuildinfo
+/tmp/

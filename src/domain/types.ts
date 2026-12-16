@@ -1,0 +1,122 @@
+/** Domain model, schema version 1. See docs/HISTORY_FORMAT.md for the JSON form. */
+
+export const SCHEMA_VERSION = 1;
+export const HISTORY_FORMAT = 'palpanote-history';
+
+export const VIEWS = ['front', 'back'] as const;
+export const LAYERS = ['client', 'therapist'] as const;
+export const MARKING_TYPES = ['pain', 'tension', 'reducedMobility', 'scar', 'avoid'] as const;
+export const SIDES = ['right', 'left', 'center'] as const;
+export const TRI_STATES = ['notAsked', 'yes', 'no'] as const;
+export const CHECKLIST_ITEMS = ['pregnancy', 'bloodThinners', 'pacemaker', 'recentHeadInjury'] as const;
+
+export type ViewId = (typeof VIEWS)[number];
+export type LayerId = (typeof LAYERS)[number];
+export type MarkingType = (typeof MARKING_TYPES)[number];
+/** Always the CLIENT's own side. */
+export type Side = (typeof SIDES)[number];
+export type TriState = (typeof TRI_STATES)[number];
+export type ChecklistItem = (typeof CHECKLIST_ITEMS)[number];
+export type Checklist = Record<ChecklistItem, TriState>;
+
+export interface Marking {
+  id: string;
+  view: ViewId;
+  regionId: string;
+  side: Side;
+  /** Normalised 0-1 across the view's width, as seen on screen. */
+  x: number;
+  /** Normalised 0-1 down the view's height. */
+  y: number;
+  layer: LayerId;
+  type: MarkingType;
+  /** 0-10 */
+  intensity: number;
+  note: string;
+}
+
+export interface Addendum {
+  id: string;
+  /** ISO 8601 date-time when the addendum was written. */
+  createdAt: string;
+  text: string;
+}
+
+export interface Session {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  reasonForVisit: string;
+  indication: string;
+  informationGiven: string;
+  consent: TriState;
+  checklist: Checklist;
+  markings: Marking[];
+  treatmentNotes: string;
+  clientResponse: string;
+  plan: string;
+  needlesIn: number | null;
+  needlesOut: number | null;
+  addenda: Addendum[];
+}
+
+export interface Client {
+  id: string;
+  clientNumber: string;
+  /** Optional, may be empty. Never written to filenames or PDF metadata. */
+  name: string;
+  backgroundNotes: string;
+  precautions: string;
+  sessions: Session[];
+}
+
+export interface HistoryDocument {
+  format: typeof HISTORY_FORMAT;
+  schemaVersion: typeof SCHEMA_VERSION;
+  exportId: string;
+  /** ISO 8601 date-time of the export. */
+  exportedAt: string;
+  /** 1 for the first export of this client, then +1 per export. */
+  exportVersion: number;
+  /** Name and version of the writing app. Informational only. */
+  generator: string;
+  client: Client;
+}
+
+export function emptyChecklist(): Checklist {
+  return { pregnancy: 'notAsked', bloodThinners: 'notAsked', pacemaker: 'notAsked', recentHeadInjury: 'notAsked' };
+}
+
+export function newId(): string {
+  return crypto.randomUUID();
+}
+
+export function todayIso(now: Date = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function newSession(date: string = todayIso()): Session {
+  return {
+    id: newId(),
+    date,
+    reasonForVisit: '',
+    indication: '',
+    informationGiven: '',
+    consent: 'notAsked',
+    checklist: emptyChecklist(),
+    markings: [],
+    treatmentNotes: '',
+    clientResponse: '',
+    plan: '',
+    needlesIn: null,
+    needlesOut: null,
+    addenda: [],
+  };
+}
+
+export function newClient(clientNumber: string, name = ''): Client {
+  return { id: newId(), clientNumber, name, backgroundNotes: '', precautions: '', sessions: [] };
+}

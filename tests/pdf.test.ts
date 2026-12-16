@@ -1,0 +1,134 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { sampleClient } from '../src/demo/sampleData';
+import { decodeHistory } from '../src/history/codec';
+import { canonicalJson } from '../src/pdf/canonical';
+import { exportClientCopy, exportRecord } from '../src/pdf/exportPipeline';
+import { recordFilename, sanitiseForFilename } from '../src/pdf/filename';
+import { extractPdfText } from '../src/pdf/reader';
+import { nodePdfjs } from './pdfjsNode';
+import { testContext } from './helpers';
+
+const work = mkdtempSync(join(tmpdir(), 'palpanote-pdf-'));
+afterAll(() => rmSync(work, { recursive: true, force: true }));
+
+async function importText(bytes: Uint8Array) {
+  return decodeHistory(await extractPdfText(bytes, await nodePdfjs()));
+}
+
+/**
+ * Independent PDF tools that rewrite the whole file, as a booking system
+ * might when it stores or converts an upload. This simulates such systems; it
+ * does not prove that any specific booking system works.
+ */
+const RESAVERS: Record<string, (input: string, output: string) => void> = {
+  qpdf: (i, o) => execFileSync('qpdf', ['--object-streams=generate', '--linearize', i, o]),
+  mutool: (i, o) => execFileSync('mutool', ['clean', '-gggg', '-z', i, o]),
+  ghostscript: (i, o) => execFileSync('gs', ['-q', '-dBATCH', '-dNOPAUSE', '-dSAFER', '-sDEVICE=pdfwrite', '-dPDFSETTINGS=/printer', `-sOutputFile=${o}`, i]),
+  pikepdf: (i, o) => execFileSync('python3', ['-I', '-c', 'import pikepdf,sys; p=pikepdf.open(sys.argv[1]); p.save(sys.argv[2], compress_streams=True, object_stream_mode=pikepdf.ObjectStreamMode.generate)', i, o]),
+  pypdf: (i, o) => execFileSync('python3', ['-I', '-c', 'import pypdf,sys; r=pypdf.PdfReader(sys.argv[1]); w=pypdf.PdfWriter(clone_from=r); w.compress_identical_objects(); w.write(sys.argv[2])', i, o]),
+};
+
+describe('record PDF', () => {
+  it('embeds a history that reads back exactly, and verifies itself', async () => {
+    const client = sampleClient(5);
+    const result = await exportRecord(client, 3, await testContext('da', new Date('2026-03-04T10:00:00Z')));
+    expect(result.filename).toBe('K-1042_2026-03-04_v3.pdf');
+    const r = await importText(result.bytes);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(canonicalJson(r.document.client)).toBe(canonicalJson(client));
+  });
+
+  it('never puts the client name in the metadata or file name', async () => {
+    const client = sampleClient(1);
+    const { bytes, filename } = await exportRecord(client, 1, await testContext());
+    expect(filename).not.toMatch(/Åse|Ase|Ærø|Aero/i);
+    const path = join(work, 'meta.pdf');
+    writeFileSync(path, bytes);
+    const info = execFileSync('pdfinfo', [path]).toString();
+    expect(info).not.toMatch(/Åse|Ærø|Østergård/);
+    const raw = Buffer.from(bytes).toString('latin1');
+    expect(raw).not.toContain('Ase');
+  });
+
+  it('contains the readable history text in the visible text layer with æ, ø and å', async () => {
+    const { bytes } = await exportRecord(sampleClient(2), 1, await testContext('da'));
+    const text = await extractPdfText(bytes, await nodePdfjs());
+    expect(text).toContain('Historik til appen - må ikke redigeres');
+    expect(text).toContain('IKKE krypteret');
+    expect(text).toContain('Åse Ærø-Østergård');
+    expect(text).toMatch(/PNH1:[A-Z2-7]{10}:0000:/);
+  });
+
+  it('can also be read with poppler pdftotext (an independent extractor)', async () => {
+    const client = sampleClient(4);
+    const { bytes } = await exportRecord(client, 1, await testContext('en'));
+    const path = join(work, 'poppler.pdf');
+    writeFileSync(path, bytes);
+    for (const args of [[], ['-layout'], ['-raw']]) {
+      const text = execFileSync('pdftotext', [...args, path, '-']).toString();
+      const r = await decodeHistory(text);
+      expect(r.ok, `pdftotext ${args.join(' ')}`).toBe(true);
+    }
+  });
+
+  for (const [tool, resave] of Object.entries(RESAVERS)) {
+    it(`imports after re-saving with ${tool}`, async () => {
+      const client = sampleClient(6, 11);
+      const { bytes } = await exportRecord(client, 2, await testContext('da'));
+      const input = join(work, `${tool}-in.pdf`);
+      const output = join(work, `${tool}-out.pdf`);
+      writeFileSync(input, bytes);
+      resave(input, output);
+      const resaved = new Uint8Array(readFileSync(output));
+      expect(Buffer.compare(Buffer.from(resaved), Buffer.from(bytes))).not.toBe(0);
+      const r = await importText(resaved);
+      expect(r.ok, JSON.stringify(!r.ok && r.problem)).toBe(true);
+      if (r.ok) expect(canonicalJson(r.document.client)).toBe(canonicalJson(client));
+    });
+  }
+
+  it('imports after chaining two different tools', async () => {
+    const client = sampleClient(3, 5);
+    const { bytes } = await exportRecord(client, 1, await testContext());
+    const a = join(work, 'chain-a.pdf');
+    const b = join(work, 'chain-b.pdf');
+    const c = join(work, 'chain-c.pdf');
+    writeFileSync(a, bytes);
+    RESAVERS.ghostscript!(a, b);
+    RESAVERS.qpdf!(b, c);
+    const r = await importText(new Uint8Array(readFileSync(c)));
+    expect(r.ok).toBe(true);
+  });
+});
+
+describe('client copy', () => {
+  it('contains no history pages and no unselected sessions', async () => {
+    const client = sampleClient(4, 21);
+    client.sessions[0]!.treatmentNotes = 'UNSELECTED-SESSION-MARKER one';
+    client.sessions[2]!.treatmentNotes = 'SELECTED-SESSION-MARKER three';
+    const { bytes, filename } = await exportClientCopy(client, [client.sessions[2]!], await testContext('en'));
+    expect(filename).toMatch(/^K-1042_\d{4}-\d{2}-\d{2}_client_copy\.pdf$/);
+    const text = await extractPdfText(bytes, await nodePdfjs());
+    expect(text).toContain('SELECTED-SESSION-MARKER three');
+    expect(text).not.toContain('UNSELECTED-SESSION-MARKER');
+    expect(text).not.toContain('PNH1');
+    expect(text).not.toContain('History for the app');
+    expect(text).toContain('Client copy');
+    const r = await decodeHistory(text);
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe('file names', () => {
+  it('sanitises client numbers', () => {
+    expect(sanitiseForFilename('K-1042')).toBe('K-1042');
+    expect(sanitiseForFilename('../../etc/passwd')).toBe('etc_passwd');
+    expect(sanitiseForFilename('Ærø 12/ø')).toBe('AEroe_12_oe');
+    expect(sanitiseForFilename('<>:"|?*')).toBe('client');
+    expect(recordFilename('A B', 'bad', 2)).toBe('A_B_0000-00-00_v2.pdf');
+  });
+});
