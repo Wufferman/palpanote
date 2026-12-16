@@ -32,12 +32,12 @@ export default defineConfig({
       command: 'node server/start.mjs',
       env: { PORT: '4173', BRAND_DIR: './no-brand-mounted' },
       url: 'http://localhost:4173/healthz',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false, // always test the build just made
     },
     {
       command: 'node e2e/static-server.mjs dist-demo 4174 /palpanote/ --plain',
       url: 'http://localhost:4174/palpanote/',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false, // always test the build just made
     },
   ],
 });
