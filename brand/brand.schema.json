@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Wufferman/palpanote/brand/brand.schema.json",
+  "title": "Palpanote brand configuration",
+  "description": "brand.json in the /brand folder. Optional files next to it: logo.svg|png|jpg, icon-192.png, icon-512.png, body-front.svg and body-back.svg. Privacy notices and safety warnings cannot be configured or disabled.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["appName", "colors"],
+  "$defs": {
+    "text": { "type": "string", "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]*$" },
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "httpsUrl": { "anyOf": [{ "const": "" }, { "type": "string", "pattern": "^https://[^\\s<>\"']+$", "maxLength": 300 }] },
+    "email": { "anyOf": [{ "const": "" }, { "type": "string", "pattern": "^[^\\s@<>\"']+@[^\\s@<>\"']+\\.[^\\s@<>\"']+$", "maxLength": 120 }] }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "appName": { "allOf": [{ "$ref": "#/$defs/text" }], "type": "string", "minLength": 1, "maxLength": 40, "pattern": "\\S", "description": "Shown in the header, the window title and the installed app." },
+    "shortName": { "allOf": [{ "$ref": "#/$defs/text" }], "type": "string", "maxLength": 15, "description": "Name under the home-screen icon. Defaults to appName." },
+    "clinicName": { "allOf": [{ "$ref": "#/$defs/text" }], "type": "string", "maxLength": 80 },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "address": { "allOf": [{ "$ref": "#/$defs/text" }], "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40, "pattern": "^[0-9+()./ ]*$" },
+        "email": { "$ref": "#/$defs/email" },
+        "website": { "$ref": "#/$defs/httpsUrl" }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "onPrimary", "accent", "background", "surface", "text"],
+      "description": "Contrast is checked at start. Low contrast gives a warning, not an error.",
+      "properties": {
+        "primary": { "$ref": "#/$defs/color", "description": "Buttons, headings, links." },
+        "onPrimary": { "$ref": "#/$defs/color", "description": "Text on primary buttons." },
+        "accent": { "$ref": "#/$defs/color" },
+        "background": { "$ref": "#/$defs/color" },
+        "surface": { "$ref": "#/$defs/color", "description": "Cards and panels." },
+        "text": { "$ref": "#/$defs/color" }
+      }
+    },
+    "logo": { "type": "string", "pattern": "^(|logo\\.(svg|png|jpe?g))$", "description": "File name of the logo in the brand folder. PNG or JPEG logos are also placed in PDFs." },
+    "defaultLanguage": { "enum": ["da", "en"] },
+    "pdf": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "header": { "allOf": [{ "$ref": "#/$defs/text" }], "type": "string", "maxLength": 120 },
+        "footer": { "allOf": [{ "$ref": "#/$defs/text" }], "type": "string", "maxLength": 200 }
+      }
+    },
+    "privacyPolicyUrl": { "$ref": "#/$defs/httpsUrl" },
+    "support": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "email": { "$ref": "#/$defs/email" },
+        "url": { "$ref": "#/$defs/httpsUrl" }
+      }
+    }
+  }
+}

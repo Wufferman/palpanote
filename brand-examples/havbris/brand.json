@@ -1,0 +1,20 @@
+{
+  "$schema": "../../brand/brand.schema.json",
+  "appName": "Havbris Notes",
+  "shortName": "Havbris",
+  "clinicName": "Havbris Acupuncture (fictional)",
+  "contact": { "address": "1 Example Street, Nowhere", "phone": "", "email": "hello@havbris.example", "website": "" },
+  "colors": {
+    "primary": "#0F5C5A",
+    "onPrimary": "#FFFFFF",
+    "accent": "#2A7F62",
+    "background": "#F3F8F7",
+    "surface": "#FFFFFF",
+    "text": "#102321"
+  },
+  "logo": "logo.svg",
+  "defaultLanguage": "en",
+  "pdf": { "header": "Havbris Acupuncture", "footer": "Havbris Acupuncture · fictional demo clinic" },
+  "privacyPolicyUrl": "",
+  "support": { "email": "", "url": "" }
+}

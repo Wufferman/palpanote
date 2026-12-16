@@ -11,6 +11,8 @@ export const da: Messages = {
   'demo.brand': 'Demo-brand',
   'demo.samplePdf': 'Hent eksempel-PDF',
 
+  'footer.privacyPolicy': 'Privatlivspolitik',
+  'footer.support': 'Support',
   'lang.label': 'Sprog',
   'status.unexported': 'Ændringer er ikke eksporteret',
   'status.exported': 'Alle ændringer er eksporteret',

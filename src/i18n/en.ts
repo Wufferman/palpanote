@@ -9,6 +9,8 @@ export const en = {
   'demo.brand': 'Demo brand',
   'demo.samplePdf': 'Download sample PDF',
 
+  'footer.privacyPolicy': 'Privacy policy',
+  'footer.support': 'Support',
   'lang.label': 'Language',
   'status.unexported': 'Unexported changes',
   'status.exported': 'All changes exported',

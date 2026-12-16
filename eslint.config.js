@@ -30,7 +30,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['server/**/*.{js,mjs}', 'scripts/**/*.{js,mjs,ts}', 'tests/**/*.ts', 'e2e/**/*.ts', '*.config.{js,ts}'],
+    files: ['server/**/*.{js,mjs}', 'scripts/**/*.{js,mjs,ts}', 'tests/**/*.ts', 'e2e/**/*.{ts,mjs}', '*.config.{js,ts}'],
     languageOptions: { globals: { ...globals.node } },
   },
   {
@@ -41,7 +41,7 @@ export default tseslint.config(
     rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_' }] },
   },
   {
-    files: ['public/sw.js', 'server/templates/**/*.js'],
-    languageOptions: { globals: { ...globals.serviceworker, ...globals.browser } },
+    files: ['server/sw-template.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __CACHE_VERSION__: 'readonly', __PRECACHE__: 'readonly' } },
   },
 );

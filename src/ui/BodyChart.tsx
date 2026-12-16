@@ -1,0 +1,321 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { VIEW_BOX, type FigureArt } from '../bodychart/figure';
+import { regionAt, viewerHalfOf, type RegionHit } from '../bodychart/regions';
+import { TYPE_STYLE, isFilled, symbolPath } from '../bodychart/symbols';
+import { describeMarking } from '../domain/markingText';
+import type { LayerId, Marking, ViewId } from '../domain/types';
+import { markingTextLabels } from '../i18n';
+import { useUi } from './context';
+
+export interface BodyChartProps {
+  view: ViewId;
+  figure: FigureArt;
+  markings: Marking[];
+  previous?: Marking[] | undefined;
+  visibleLayers: Record<LayerId, boolean>;
+  readOnly?: boolean;
+  selectedId?: string | null;
+  onPlace?: (x: number, y: number, hit: RegionHit) => void;
+  onMove?: (id: string, x: number, y: number, hit: RegionHit) => void;
+  onSelect?: (id: string | null) => void;
+  onDelete?: (id: string) => void;
+  onOutside?: () => void;
+}
+
+const W = VIEW_BOX.width;
+const H = VIEW_BOX.height;
+const MAX_ZOOM = 4;
+const TAP_SLOP = 8;
+
+interface Zoom {
+  scale: number;
+  cx: number;
+  cy: number;
+}
+
+type Gesture =
+  | { kind: 'none' }
+  | { kind: 'tap'; x: number; y: number; moved: boolean }
+  | { kind: 'drag'; id: string; x: number; y: number; moved: boolean }
+  | { kind: 'pan'; x: number; y: number }
+  | { kind: 'pinch'; dist: number; scale: number };
+
+function clampZoom(z: Zoom): Zoom {
+  const scale = Math.min(MAX_ZOOM, Math.max(1, z.scale));
+  const hw = W / (2 * scale);
+  const hh = H / (2 * scale);
+  return { scale, cx: Math.min(W - hw, Math.max(hw, z.cx)), cy: Math.min(H - hh, Math.max(hh, z.cy)) };
+}
+
+const clamp01 = (n: number) => Math.min(1, Math.max(0, Math.round(n * 10000) / 10000));
+
+export function BodyChart(props: BodyChartProps) {
+  const { view, figure, markings, previous, visibleLayers, readOnly = false, selectedId = null } = props;
+  const { t } = useUi();
+  const labels = markingTextLabels(t);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const gesture = useRef<Gesture>({ kind: 'none' });
+  const [zoom, setZoom] = useState<Zoom>({ scale: 1, cx: W / 2, cy: H / 2 });
+  const [dragPos, setDragPos] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [cursor, setCursor] = useState({ x: 0.5, y: 0.3 });
+  const helpId = useId();
+
+  const vbW = W / zoom.scale;
+  const vbH = H / zoom.scale;
+  const viewBox = `${zoom.cx - vbW / 2} ${zoom.cy - vbH / 2} ${vbW} ${vbH}`;
+
+  function toNormalised(clientX: number, clientY: number): { x: number; y: number } | null {
+    const svg = svgRef.current;
+    const ctm = svg?.getScreenCTM();
+    if (!svg || !ctm) return null;
+    const p = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
+    return { x: p.x / W, y: p.y / H };
+  }
+
+  // Trackpad pinch and ctrl+wheel zoom. Needs a non-passive listener.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      setZoom((z) => clampZoom({ ...z, scale: z.scale * Math.exp(-e.deltaY / 200) }));
+    };
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    return () => svg.removeEventListener('wheel', onWheel);
+  }, []);
+
+  function onPointerDown(e: PointerEvent<SVGSVGElement>) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    svgRef.current?.setPointerCapture(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      gesture.current = { kind: 'pinch', dist: Math.hypot(a.x - b.x, a.y - b.y), scale: zoom.scale };
+      setDragPos(null);
+      return;
+    }
+    if (pointers.current.size > 2) return;
+    const markingEl = (e.target as Element).closest('[data-marking]');
+    const id = markingEl?.getAttribute('data-marking');
+    if (id && !readOnly) gesture.current = { kind: 'drag', id, x: e.clientX, y: e.clientY, moved: false };
+    else if (id && readOnly) {
+      gesture.current = { kind: 'none' };
+      props.onSelect?.(id);
+    } else gesture.current = { kind: 'tap', x: e.clientX, y: e.clientY, moved: false };
+  }
+
+  function onPointerMove(e: PointerEvent<SVGSVGElement>) {
+    if (!pointers.current.has(e.pointerId)) return;
+    const last = pointers.current.get(e.pointerId)!;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const g = gesture.current;
+    if (g.kind === 'pinch' && pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (g.dist > 0) setZoom((z) => clampZoom({ ...z, scale: (g.scale * dist) / g.dist }));
+      return;
+    }
+    if (g.kind === 'drag') {
+      if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) < TAP_SLOP / 2) return;
+      g.moved = true;
+      const p = toNormalised(e.clientX, e.clientY);
+      if (p) setDragPos({ id: g.id, x: clamp01(p.x), y: clamp01(p.y) });
+      return;
+    }
+    if (g.kind === 'tap' && Math.hypot(e.clientX - g.x, e.clientY - g.y) > TAP_SLOP) {
+      gesture.current = zoom.scale > 1 ? { kind: 'pan', x: e.clientX, y: e.clientY } : { ...g, moved: true };
+      return;
+    }
+    if (g.kind === 'pan') {
+      const rect = svgRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const ux = vbW / rect.width;
+      const uy = vbH / rect.height;
+      setZoom((z) => clampZoom({ ...z, cx: z.cx - (e.clientX - last.x) * ux, cy: z.cy - (e.clientY - last.y) * uy }));
+    }
+  }
+
+  function onPointerUp(e: PointerEvent<SVGSVGElement>) {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.delete(e.pointerId);
+    const g = gesture.current;
+    if (g.kind === 'pinch') {
+      if (pointers.current.size === 0) gesture.current = { kind: 'none' };
+      return;
+    }
+    gesture.current = { kind: 'none' };
+    if (e.type === 'pointercancel') {
+      setDragPos(null);
+      return;
+    }
+    if (g.kind === 'drag') {
+      setDragPos(null);
+      if (!g.moved) {
+        props.onSelect?.(g.id);
+        return;
+      }
+      const p = toNormalised(e.clientX, e.clientY);
+      const hit = p ? regionAt(view, p.x, p.y) : null;
+      if (p && hit) props.onMove?.(g.id, clamp01(p.x), clamp01(p.y), hit);
+      else props.onOutside?.();
+      return;
+    }
+    if (g.kind === 'tap' && !g.moved && !readOnly) {
+      const p = toNormalised(e.clientX, e.clientY);
+      if (!p) return;
+      const hit = regionAt(view, p.x, p.y);
+      if (hit) props.onPlace?.(clamp01(p.x), clamp01(p.y), hit);
+      else props.onOutside?.();
+    } else if (g.kind === 'tap' && !g.moved && readOnly) props.onSelect?.(null);
+  }
+
+  function onKeyDown(e: KeyboardEvent<SVGSVGElement>) {
+    const step = e.shiftKey ? 0.005 : 0.02;
+    const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const move = moves[e.key];
+    if (move) {
+      e.preventDefault();
+      setCursor((c) => ({ x: clamp01(c.x + move[0]), y: clamp01(c.y + move[1] * (W / H)) }));
+    } else if ((e.key === 'Enter' || e.key === ' ') && !readOnly) {
+      e.preventDefault();
+      const hit = regionAt(view, cursor.x, cursor.y);
+      if (hit) props.onPlace?.(cursor.x, cursor.y, hit);
+      else props.onOutside?.();
+    } else if (e.key === '+' || e.key === '=') setZoom((z) => clampZoom({ ...z, scale: z.scale * 1.25 }));
+    else if (e.key === '-') setZoom((z) => clampZoom({ ...z, scale: z.scale / 1.25 }));
+  }
+
+  function onMarkingKey(e: KeyboardEvent<SVGGElement>, m: Marking) {
+    const step = e.shiftKey ? 0.005 : 0.01;
+    const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const move = moves[e.key];
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+      props.onSelect?.(m.id);
+    } else if (readOnly) {
+      return;
+    } else if (move) {
+      e.preventDefault();
+      e.stopPropagation();
+      const x = clamp01(m.x + move[0]);
+      const y = clamp01(m.y + move[1] * (W / H));
+      const hit = regionAt(view, x, y);
+      if (hit) props.onMove?.(m.id, x, y, hit);
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      e.stopPropagation();
+      props.onDelete?.(m.id);
+    }
+  }
+
+  const r = 5.5 / zoom.scale;
+  const hitR = 15 / zoom.scale;
+  const stroke = 1.7 / zoom.scale;
+  const shown = markings.filter((m) => m.view === view && visibleLayers[m.layer]);
+  const ghosts = (previous ?? []).filter((m) => m.view === view && visibleLayers[m.layer]);
+  const half = viewerHalfOf(view, 'right');
+  const leftLabel = t(half === 'viewerLeft' ? 'chart.clientRight' : 'chart.clientLeft');
+  const rightLabel = t(half === 'viewerLeft' ? 'chart.clientLeft' : 'chart.clientRight');
+  const viewName = t(view === 'front' ? 'chart.front' : 'chart.back');
+
+  return (
+    <div className="chart">
+      <div className="chart-sides" aria-hidden="true">
+        <span data-testid="label-viewer-left">← {leftLabel}</span>
+        <span className="chart-view-name">{viewName}</span>
+        <span data-testid="label-viewer-right">{rightLabel} →</span>
+      </div>
+      <svg
+        ref={svgRef}
+        className="chart-svg"
+        viewBox={viewBox}
+        role="group"
+        aria-label={t('chart.label', { view: viewName })}
+        aria-describedby={helpId}
+        tabIndex={0}
+        data-testid={`chart-${view}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onKeyDown={onKeyDown}
+      >
+        <rect x={0} y={0} width={W} height={H} className="chart-bg" />
+        {figure.outline.map((d, i) => (
+          <path key={`o${i}`} d={d} className="figure-outline" strokeWidth={1.2 / zoom.scale} />
+        ))}
+        {figure.details.map((d, i) => (
+          <path key={`d${i}`} d={d} className="figure-detail" strokeWidth={0.8 / zoom.scale} />
+        ))}
+        <line x1={W / 2} x2={W / 2} y1={0} y2={H} className="figure-midline" strokeWidth={0.4 / zoom.scale} />
+        {ghosts.map((m) => (
+          <g key={`g${m.id}`} transform={`translate(${m.x * W} ${m.y * H})`} className="marking-ghost" aria-hidden="true">
+            <path d={symbolPath(m.type, r)} fill={isFilled(m.layer) ? TYPE_STYLE[m.type].color : 'white'} stroke={TYPE_STYLE[m.type].color} strokeWidth={stroke} />
+          </g>
+        ))}
+        {shown.map((m) => {
+          const pos = dragPos?.id === m.id ? dragPos : m;
+          const color = TYPE_STYLE[m.type].color;
+          const selected = selectedId === m.id;
+          const text = describeMarking(m, labels);
+          return (
+            <g
+              key={m.id}
+              data-marking={m.id}
+              data-testid="marking"
+              data-type={m.type}
+              data-layer={m.layer}
+              transform={`translate(${pos.x * W} ${pos.y * H})`}
+              className={selected ? 'marking marking-selected' : 'marking'}
+              role="button"
+              tabIndex={0}
+              aria-label={t('chart.markingLabel', { text, layer: t(`layer.${m.layer}`) })}
+              aria-pressed={selected}
+              onKeyDown={(e) => onMarkingKey(e, m)}
+            >
+              <circle r={hitR} className="marking-hit" />
+              {selected && <circle r={r * 1.9} className="marking-ring" strokeWidth={stroke} />}
+              <path d={symbolPath(m.type, r)} fill={isFilled(m.layer) ? color : 'white'} stroke={color} strokeWidth={stroke} />
+              <text x={r * 1.25} y={r * 2.1} className="marking-intensity" fontSize={8 / zoom.scale}>
+                {m.intensity}
+              </text>
+            </g>
+          );
+        })}
+        {!readOnly && (
+          <g className="chart-cursor" transform={`translate(${cursor.x * W} ${cursor.y * H})`} aria-hidden="true">
+            <circle r={6 / zoom.scale} strokeWidth={1 / zoom.scale} />
+            <path d={`M${-9 / zoom.scale},0 L${9 / zoom.scale},0 M0,${-9 / zoom.scale} L0,${9 / zoom.scale}`} strokeWidth={1 / zoom.scale} />
+          </g>
+        )}
+      </svg>
+      <div className="chart-zoom">
+        <button type="button" className="icon-btn" onClick={() => setZoom((z) => clampZoom({ ...z, scale: z.scale * 1.4 }))} aria-label={t('chart.zoomIn')} title={t('chart.zoomIn')}>
+          +
+        </button>
+        <button type="button" className="icon-btn" onClick={() => setZoom((z) => clampZoom({ ...z, scale: z.scale / 1.4 }))} aria-label={t('chart.zoomOut')} title={t('chart.zoomOut')}>
+          −
+        </button>
+        <button type="button" className="icon-btn" onClick={() => setZoom({ scale: 1, cx: W / 2, cy: H / 2 })} aria-label={t('chart.zoomReset')} title={t('chart.zoomReset')} disabled={zoom.scale === 1}>
+          ⤢
+        </button>
+      </div>
+      <p id={helpId} className="sr-only">
+        {readOnly ? '' : `${t('chart.help')} ${t('chart.keyboardHelp')}`}
+      </p>
+    </div>
+  );
+}
+
+/** A small symbol for legends and buttons. */
+export function SymbolIcon({ type, layer = 'client', size = 22 }: { type: Marking['type']; layer?: LayerId; size?: number }) {
+  const color = TYPE_STYLE[type].color;
+  return (
+    <svg width={size} height={size} viewBox="-10 -10 20 20" aria-hidden="true" className="symbol-icon">
+      <path d={symbolPath(type, 6.5)} fill={isFilled(layer) ? color : 'white'} stroke={color} strokeWidth={1.8} />
+    </svg>
+  );
+}

@@ -23,7 +23,9 @@ export interface ExportedFile {
   filename: string;
 }
 
-export class VerificationError extends Error {}
+export class VerificationError extends Error {
+  override name = 'VerificationError';
+}
 
 /**
  * Creates the full record PDF, then reads it back from memory and checks that
