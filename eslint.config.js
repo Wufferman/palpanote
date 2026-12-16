@@ -30,7 +30,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['server/**/*.{js,mjs}', 'scripts/**/*.{js,mjs,ts}', 'tests/**/*.ts', 'e2e/**/*.{ts,mjs}', '*.config.{js,ts}'],
+    files: ['server/**/*.{js,mjs}', 'scripts/**/*.{js,mjs,ts}', 'tools/**/*.mjs', 'tests/**/*.ts', 'e2e/**/*.{ts,mjs}', '*.config.{js,ts}'],
     languageOptions: { globals: { ...globals.node } },
   },
   {

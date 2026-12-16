@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { sampleClient } from '../src/demo/sampleData';
+import { newSession } from '../src/domain/types';
 import { decodeHistory } from '../src/history/codec';
 import { canonicalJson } from '../src/pdf/canonical';
 import { exportClientCopy, exportRecord } from '../src/pdf/exportPipeline';
@@ -41,6 +42,26 @@ describe('record PDF', () => {
     expect(r.ok).toBe(true);
     if (r.ok) expect(canonicalJson(r.document.client)).toBe(canonicalJson(client));
   });
+
+  it('survives 20 consecutive PDF export/import rounds, adding an æøå session each round', async () => {
+    let client = sampleClient(1);
+    for (let round = 1; round <= 20; round++) {
+      const session = {
+        ...newSession(`2026-02-${String(round).padStart(2, '0')}`),
+        reasonForVisit: `Runde ${round}: ømhed i lænden, træt, går på glat føre. ÆØÅ æøå`,
+        treatmentNotes: `Blid behandling. Klienten fortæller om søvn og åndedræt. «${round}»`,
+      };
+      const before = { ...client, sessions: [...client.sessions, session] };
+      const { bytes } = await exportRecord(before, round, await testContext('da'));
+      const r = await importText(bytes);
+      if (!r.ok) throw new Error(`round ${round} failed: ${r.problem.code}`);
+      expect(canonicalJson(r.document.client)).toBe(canonicalJson(before));
+      expect(r.document.exportVersion).toBe(round);
+      client = r.document.client;
+    }
+    expect(client.sessions).toHaveLength(21);
+    expect(client.sessions[20]!.reasonForVisit).toContain('Runde 20: ømhed');
+  }, 180_000);
 
   it('never puts the client name in the metadata or file name', async () => {
     const client = sampleClient(1);

@@ -157,7 +157,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
             >
               {t('marking.delete')}
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => setSelectedId(null)}>
+            <button type="button" className="btn btn-primary" onClick={() => setSelectedId(null)} data-testid="marking-done">
               {t('marking.done')}
             </button>
           </div>
