@@ -3,6 +3,7 @@ import { applyBrandColors, loadBrandBundle } from '../brand/runtime';
 import type { RuntimeBrand } from '../brand/types';
 import { todayIso } from '../domain/types';
 import { createTranslator, LOCALE_IDS, type Locale } from '../i18n';
+import { loadPrefs, savePref, usePref } from '../state/prefs';
 import { hasUnexportedChanges, initialState, reducer } from '../state/store';
 import { ClientCopyDialog } from './ClientCopyDialog';
 import { Ui } from './context';
@@ -21,8 +22,11 @@ type DialogKind = 'export' | 'copy' | 'close' | null;
 
 export function App() {
   const bundle = useMemo(() => loadBrandBundle(), []);
-  const [brand, setBrand] = useState<RuntimeBrand>(bundle.brand);
-  const [locale, setLocale] = useState<Locale>(bundle.brand.defaultLanguage);
+  const [brand, setBrand] = useState<RuntimeBrand>(() => {
+    const saved = loadPrefs().demoBrand;
+    return (saved && bundle.demoBrands?.find((b) => b.id === saved)) || bundle.brand;
+  });
+  const [locale, setLocale] = usePref('locale', bundle.brand.defaultLanguage as Locale);
   const [state, dispatch] = useReducer(reducer, initialState, (s) => (bundle.demo ? reducer(s, { type: 'import', document: demoDocument() }) : s));
   const [screen, setScreen] = useState<Screen>('start');
   const [dialog, setDialog] = useState<DialogKind>(null);
@@ -65,7 +69,10 @@ export function App() {
                 data-testid="demo-brand"
                 onChange={(e) => {
                   const next = bundle.demoBrands?.find((b) => b.id === e.target.value);
-                  if (next) setBrand(next);
+                  if (next) {
+                    setBrand(next);
+                    savePref('demoBrand', next.id);
+                  }
                 }}
               >
                 {bundle.demoBrands.map((b) => (

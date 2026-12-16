@@ -15,6 +15,14 @@ All notable changes are listed here. The format follows
   to the therapist's findings. The app never suggests points.
 * History schema version 2 (new marking type). PDFs from earlier versions
   are migrated on import.
+* Preferences are remembered on the device: language, front/back view,
+  marking type and layer, shown layers, previous-session overlay, display
+  options and the demo brand. They are kept in one localStorage key with
+  fixed values only; client data is still never stored in the browser.
+* Keyboard shortcuts: Ctrl/⌘+Z and Ctrl/⌘+Shift+Z (or Ctrl+Y) undo and redo
+  markings; Escape closes the marking editor.
+* Text fields grow with their text (where the browser supports it), so long
+  notes need no scrolling inside a small box.
 
 ### Changed
 * The client copy contains only what is relevant to the client: their name (if

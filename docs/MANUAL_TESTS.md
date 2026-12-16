@@ -28,7 +28,7 @@ GitHub Pages demo), Safari on iPadOS.
 | 1.9 | Save to Files. Open the PDF in Files. | The readable part, body chart and history pages show correctly, with æ, ø and å. |
 | 1.10 | Close client, then Open PDF and pick the saved file. | The summary shows client number, session count, latest date and version. After confirming, the history is back. |
 | 1.11 | Leave the app untouched for 5 minutes. | Client data is hidden. One tap shows it again. |
-| 1.12 | With unexported changes, close the app from the app switcher and reopen it. | The work is gone (expected: nothing is stored in the browser). This is the documented limitation. |
+| 1.12 | With unexported changes, close the app from the app switcher and reopen it. | The work is gone (expected: no client data is stored in the browser; only preferences such as the language are remembered). This is the documented limitation. |
 | 1.13 | Settings → Safari → Advanced → Website Data. | No stored data for the app other than its offline cache of program files. |
 | 1.14 | Turn on VoiceOver and move through the start screen and session form. | Controls are announced with meaningful names. |
 
@@ -74,7 +74,7 @@ text are expected and are ignored.
 | # | Step | Expected |
 | --- | --- | --- |
 | 4.1 | Desktop browser, developer tools → Network. Use the app with a fictional client, export and import. | Only requests to the app's own files. No request contains client data. |
-| 4.2 | Developer tools → Application → Storage. | No localStorage, sessionStorage, IndexedDB or cookies. Cache Storage contains only program files and brand files. |
+| 4.2 | Developer tools → Application → Storage. | localStorage holds only `palpanote.prefs` with preferences (language, view, marking type, layer, display options, demo brand) and no client data. No sessionStorage, IndexedDB or cookies. Cache Storage contains only program files and brand files. |
 | 4.3 | Open the exported PDF's document properties. | Title has the client number, not the name. No name in the file name. |
 | 4.4 | Check the response headers of the page in your installation. | Content-Security-Policy with `connect-src 'none'` and `frame-ancestors 'none'`. |
 

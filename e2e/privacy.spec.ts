@@ -56,6 +56,10 @@ test('no request carries client data, and no browser storage contains it', async
   await page.goto('/');
 
   await createClient(page, SECRET.number, SECRET.name);
+  // Change some preferences, so their storage is part of the check below.
+  await page.getByTestId('view-back').click();
+  await page.getByTestId('view-front').click();
+  await page.getByTestId('type-pain').click();
   await tapFigure(page, 'front', 70, 92);
   await page.locator('#marking-note').fill(SECRET.note);
   await page.locator('#f-notes').fill(SECRET.note);
@@ -85,7 +89,25 @@ test('no request carries client data, and no browser storage contains it', async
   // Nothing about the client in any browser storage, cookies, the URL or the console.
   const dump = await storageDump(page);
   expect(containsSecret(JSON.stringify(dump)), JSON.stringify(dump).slice(0, 500)).toBeNull();
-  expect(dump.localStorage).toEqual({});
+  // The only thing in localStorage is the device preferences key, holding only
+  // fixed values (src/state/prefs.ts), never client data.
+  const local = dump.localStorage as Record<string, string>;
+  expect(Object.keys(local).filter((k) => k !== 'palpanote.prefs')).toEqual([]);
+  if (local['palpanote.prefs']) {
+    const prefs = JSON.parse(local['palpanote.prefs']) as Record<string, unknown>;
+    const allowed: Record<string, (v: unknown) => boolean> = {
+      locale: (v) => v === 'da' || v === 'en',
+      view: (v) => v === 'front' || v === 'back',
+      type: (v) => ['pain', 'tension', 'reducedMobility', 'scar', 'avoid', 'needle'].includes(v as string),
+      layer: (v) => v === 'client' || v === 'therapist',
+      showClient: (v) => typeof v === 'boolean',
+      showTherapist: (v) => typeof v === 'boolean',
+      showPrevious: (v) => typeof v === 'boolean',
+      optionsOpen: (v) => typeof v === 'boolean',
+      demoBrand: (v) => typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v),
+    };
+    for (const [k, v] of Object.entries(prefs)) expect(allowed[k]?.(v), `${k}=${JSON.stringify(v)}`).toBe(true);
+  }
   expect(dump.sessionStorage).toEqual({});
   expect(dump.cookie).toBe('');
   if (Array.isArray(dump.indexedDB)) expect(dump.indexedDB).toEqual([]);
