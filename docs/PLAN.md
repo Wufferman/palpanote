@@ -81,7 +81,7 @@ Assets: client health records (special-category personal data).
 | Threat | Mitigation |
 | --- | --- |
 | App sends data to a server | No backend; CSP `connect-src 'none'`; no third-party origins; tests watch every request |
-| Data persists on a shared device | No storage APIs used for client data; tests inspect all storage; "Close client" wipes state |
+| Data persists on a shared device | No storage APIs used for client data (only fixed-value preferences, D21); tests inspect all storage; "Close client" wipes state |
 | Shoulder surfing / unattended device | Data hidden after 5 min inactivity; UI explains that the device screen lock is the real protection |
 | XSS from an imported PDF | Strict CSP without unsafe-inline; React escapes all text; imported data is schema-validated and rendered as plain text only |
 | Malicious PDF (zip bomb, huge input) | Line count, Base64 length and decompressed size limits; pdf.js with `isEvalSupported: false` |

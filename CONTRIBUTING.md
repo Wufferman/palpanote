@@ -10,7 +10,9 @@ rules keep it that way.
 * **No network, no storage.** The app must not send client data anywhere or
   store it in the browser. Lint rules ban `fetch`, `XMLHttpRequest`,
   `localStorage`, `indexedDB`, cookies and similar APIs in `src/`. Do not
-  work around them.
+  work around them. The one exception is `src/state/prefs.ts`, which stores
+  device preferences made only of fixed values and booleans; a unit test
+  fails if any other file touches browser storage.
 * **Documentation only.** Palpanote records what the therapist observed and
   did. It must never suggest points, diagnoses or treatments.
 * **The history format is a contract.** Every version must read PDFs written

@@ -59,8 +59,8 @@ history are left out. **Close client** clears everything from the app.
 
 Please read these before using Palpanote with real clients.
 
-* **Unexported work is lost if the app is closed.** Nothing is stored in the
-  browser, on purpose. If the browser, the tab or the iPad closes the app
+* **Unexported work is lost if the app is closed.** No client data is stored
+  in the browser, on purpose. If the browser, the tab or the iPad closes the app
   (including iPadOS ending it in the background), everything since the last
   export is gone. Export before you leave the app. The app warns about
   unexported changes when you close a client or leave the page, but it cannot
@@ -135,6 +135,10 @@ npm run serve          # http://localhost:8080, BRAND_DIR=... for a brand
 * Client data lives in memory and in the PDFs you export, nowhere else: not in
   localStorage, sessionStorage, IndexedDB, cookies, URLs or the console. The
   service worker caches only the program files and brand files.
+* The browser remembers only your preferences on this device: language, front
+  or back view, marking type, layer, display options and (in the demo) the
+  brand. They are fixed choices, never text, so no client data can end up
+  there.
 * Automated tests check that no request carries client data and no browser
   storage contains it, in Chromium and WebKit.
 

@@ -62,7 +62,7 @@ alternatives considered.
 * Alternatives: nginx-unprivileged with an entrypoint script (needs a writable
   tmpfs and a second validator in shell), Caddy (larger, same issue).
 
-## D11. Nothing is stored in the browser, not even the language choice
+## D11. Nothing is stored in the browser, not even the language choice (replaced by D21)
 * Reason: requirement 2 lists the forbidden storage APIs. Even non-client
   settings would need storage, and a lint rule bans those APIs in `src/`,
   which is simpler to audit with no exceptions. The language starts from the
@@ -140,3 +140,25 @@ alternatives considered.
 * The title "Client copy" still labels it clearly, as the brief requires, and
   it still cannot be imported (no history lines). The in-app help says what
   is included.
+
+## D21. Device preferences in localStorage, client data never
+* Reason: the owner asked for the language, chart view and similar choices to
+  be remembered. Requirement 2 forbids storing client data; preferences are
+  not client data. This replaces D11.
+* How it stays safe: one key, `palpanote.prefs`, written only by
+  `src/state/prefs.ts`. Every value is one of a fixed set (language code,
+  front/back, marking type, layer, demo brand id) or a boolean; the object is
+  rebuilt from those values on every read and write, so free text cannot get
+  in even by mistake. The lint rule still bans storage APIs everywhere else,
+  a unit test fails if another file in `src/` touches browser storage, and
+  the privacy browser test checks that localStorage holds nothing else.
+* Stored: language, chart view, chosen marking type and layer, which layers
+  are shown, the previous-session overlay, whether display options are open,
+  and the demo brand.
+
+## D22. No `# syntax=` line in the Dockerfile
+* Reason: the line made every build fetch the Dockerfile frontend from Docker
+  Hub, and CI failed when Docker Hub rate-limited the runner (HTTP 429). The
+  frontend built into current Docker supports everything the Dockerfile uses
+  (including the secret mount, D17), and the base images come from
+  public.ecr.aws, so the build no longer needs Docker Hub at all.

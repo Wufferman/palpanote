@@ -500,6 +500,10 @@ select {
 
 textarea {
   resize: vertical;
+  /* Grows with its text where supported, so long notes need no inner scrolling. */
+  field-sizing: content;
+  min-height: calc(3lh + 1.2rem);
+  max-height: 70vh;
 }
 
 .field-date input {

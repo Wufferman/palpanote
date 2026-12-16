@@ -12,7 +12,7 @@ export type Vars = Record<string, string | number>;
 export type Translate = (key: MessageKey, vars?: Vars) => string;
 
 export function isLocale(value: unknown): value is Locale {
-  return typeof value === 'string' && value in LOCALES;
+  return typeof value === 'string' && Object.hasOwn(LOCALES, value);
 }
 
 export function createTranslator(locale: Locale): Translate {

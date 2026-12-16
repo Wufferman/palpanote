@@ -33,6 +33,9 @@ the browser tests.
 
 * Follow-up: the client copy keeps only what concerns the client (D20).
 
+* Follow-up: device preferences in localStorage (D21), keyboard shortcuts,
+  growing text fields.
+
 ## Next (needs the repository owner, see PUBLISHING.md)
 * Done: merged to `main` (Wufferman/palpanote#1); the Pages demo is live at
   https://wufferman.github.io/palpanote/ and was checked in Chromium (loads,

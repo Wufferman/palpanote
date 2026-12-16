@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DEFAULT_FIGURE, type FigureArt } from '../bodychart/figure';
 import { describeMarking } from '../domain/markingText';
 import { LAYERS, MARKING_TYPES, VIEWS, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
 import { markingTextLabels } from '../i18n';
+import { usePref } from '../state/prefs';
 import { BodyChart, SymbolIcon } from './BodyChart';
 import { useUi } from './context';
 
@@ -25,17 +26,48 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
   const { t } = useUi();
   const figure = useFigure();
   const labels = markingTextLabels(t);
-  const [view, setView] = useState<ViewId>('front');
-  const [type, setType] = useState<MarkingType>('tension');
-  const [layer, setLayer] = useState<LayerId>('therapist');
-  const [visible, setVisible] = useState<Record<LayerId, boolean>>({ client: true, therapist: true });
-  const [showPrevious, setShowPrevious] = useState(false);
+  // Remembered on this device (src/state/prefs.ts): fixed values only, never client data.
+  const [view, setView] = usePref('view', 'front' as ViewId);
+  const [type, setType] = usePref('type', 'tension' as MarkingType);
+  const [layer, setLayer] = usePref('layer', 'therapist' as LayerId);
+  const [showClient, setShowClient] = usePref('showClient', true);
+  const [showTherapist, setShowTherapist] = usePref('showTherapist', true);
+  const visible: Record<LayerId, boolean> = { client: showClient, therapist: showTherapist };
+  const setVisible = (next: Record<LayerId, boolean>) => {
+    if (next.client !== showClient) setShowClient(next.client);
+    if (next.therapist !== showTherapist) setShowTherapist(next.therapist);
+  };
+  const [showPrevious, setShowPrevious] = usePref('showPrevious', false);
+  const [optionsOpen, setOptionsOpen] = usePref('optionsOpen', false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
 
   const selected = markings.find((m) => m.id === selectedId) ?? null;
   const intensity = selected?.intensity ?? null;
   const update = (id: string, patch: Partial<Marking>) => onChange(markings.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+
+  // Keyboard shortcuts for the chart. Text fields keep their own undo, and an
+  // open dialog keeps Escape for itself.
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.closest('input, textarea, select, [contenteditable="true"]') && e.key !== 'Escape') return;
+      if (document.querySelector('dialog[open]')) return;
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+      if (mod && !e.altKey && ((key === 'z' && e.shiftKey) || (key === 'y' && !e.shiftKey))) {
+        e.preventDefault();
+        if (canRedo) onRedo();
+      } else if (mod && !e.altKey && key === 'z') {
+        e.preventDefault();
+        if (canUndo) onUndo();
+      } else if (e.key === 'Escape' && selectedId) {
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [canUndo, canRedo, onUndo, onRedo, selectedId]);
 
   return (
     <section className="chart-panel" aria-label={t('session.markings')}>
@@ -84,10 +116,10 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
           ))}
         </div>
         <div className="btn-row">
-          <button type="button" className="btn" onClick={onUndo} disabled={!canUndo} data-testid="undo">
+          <button type="button" className="btn" onClick={onUndo} disabled={!canUndo} aria-keyshortcuts="Control+Z Meta+Z" title={`${t('chart.undo')} (Ctrl/⌘+Z)`} data-testid="undo">
             ↶ {t('chart.undo')}
           </button>
-          <button type="button" className="btn" onClick={onRedo} disabled={!canRedo} data-testid="redo">
+          <button type="button" className="btn" onClick={onRedo} disabled={!canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" title={`${t('chart.redo')} (Ctrl/⌘+Shift+Z)`} data-testid="redo">
             ↷ {t('chart.redo')}
           </button>
         </div>
@@ -190,7 +222,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
         </div>
       )}
 
-      <details className="options">
+      <details className="options" open={optionsOpen} onToggle={(e) => setOptionsOpen(e.currentTarget.open)}>
         <summary>{t('chart.options')}</summary>
         <fieldset className="options-body">
           <legend className="sr-only">{t('chart.show')}</legend>

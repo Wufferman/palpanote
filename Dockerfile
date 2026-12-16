@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Palpanote: white-label container image.
 # The app is static. A small dependency-free Node server validates the
 # mounted /brand folder at start-up, generates the brand files in memory and

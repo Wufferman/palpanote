@@ -20,7 +20,10 @@ Only the latest release receives fixes.
   and it sends no client data. The page's Content-Security-Policy has
   `connect-src 'none'`.
 * Client data exists only in memory while the app is open and in PDFs the user
-  exports. Nothing is stored in the browser.
+  exports. It is never stored in the browser. The browser keeps only device
+  preferences (language, chart view, marking type, layer and display options,
+  demo brand) in one localStorage key. `src/state/prefs.ts` accepts only fixed
+  values and booleans for it, so it cannot hold client text.
 * **The history in exported PDFs is not encrypted.** Anyone with the PDF can
   read it. Store and share PDFs as you would any client record.
 * The SHA-256 hash and CRC checksums in the history detect damage. They do not
