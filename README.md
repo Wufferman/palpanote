@@ -49,8 +49,11 @@ At the next visit, open the latest PDF and the full history is back, ready to co
 4. **Upload the PDF to your journal or booking system**, then delete local
    copies. Next time, start again at step 1.
 
-A **client copy** contains chosen sessions without the history, for handing to
-the client. **Close client** clears everything from the app.
+A **client copy** is for handing to the client. It contains the chosen sessions
+with only what concerns the client: their name (if entered), reason for visit,
+information given, the body chart, treatment notes, response and plan. The
+client number, consent, safety checklist, needle counts, addenda and the
+history are left out. **Close client** clears everything from the app.
 
 ## Limitations
 

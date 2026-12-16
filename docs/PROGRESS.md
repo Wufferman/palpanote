@@ -31,6 +31,8 @@ the browser tests.
 * Follow-up: needle markings on the chart (D19, schema 2), review fixes
   (Danish demo text, client copy shortening, disclosure arrows).
 
+* Follow-up: the client copy keeps only what concerns the client (D20).
+
 ## Next (needs the repository owner, see PUBLISHING.md)
 * Done: merged to `main` (Wufferman/palpanote#1); the Pages demo is live at
   https://wufferman.github.io/palpanote/ and was checked in Chromium (loads,

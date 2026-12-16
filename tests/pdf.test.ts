@@ -142,6 +142,32 @@ describe('client copy', () => {
     const r = await decodeHistory(text);
     expect(r.ok).toBe(false);
   });
+
+  it('keeps only what is relevant to the client', async () => {
+    const client = sampleClient(2, 5);
+    client.name = 'Fictional Client';
+    const s = client.sessions[1]!;
+    Object.assign(s, {
+      reasonForVisit: 'REASON-MARKER',
+      indication: 'INDICATION-MARKER',
+      informationGiven: 'INFO-MARKER',
+      treatmentNotes: 'TREATMENT-MARKER',
+      clientResponse: 'RESPONSE-MARKER',
+      plan: 'PLAN-MARKER',
+      consent: 'yes',
+      needlesIn: 3,
+      needlesOut: 2,
+      addenda: [{ id: 'a1', createdAt: '2026-01-02T10:00:00.000Z', text: 'ADDENDUM-MARKER' }],
+    });
+    const { bytes } = await exportClientCopy(client, [s], await testContext('en'));
+    const text = await extractPdfText(bytes, await nodePdfjs());
+    for (const kept of ['Client copy', 'Fictional Client', 'REASON-MARKER', 'INFO-MARKER', 'TREATMENT-MARKER', 'RESPONSE-MARKER', 'PLAN-MARKER', 'Body chart']) {
+      expect(text).toContain(kept);
+    }
+    for (const left of ['INDICATION-MARKER', 'ADDENDUM-MARKER', 'K-1042', 'Exported', 'Consent', 'Checklist', 'Needles in', 'imported', 'history']) {
+      expect(text).not.toContain(left);
+    }
+  });
 });
 
 describe('file names', () => {

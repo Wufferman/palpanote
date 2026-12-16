@@ -127,3 +127,16 @@ alternatives considered.
   the "newer version" message.
 * Alternative: a list of point names without a place (rejected: the request
   was to see the place on the chart).
+
+## D20. The client copy holds only what concerns the client
+* Reason: the client copy is handed to the client, so it should read as a
+  summary for them, not as an extract of the clinic's record. It keeps the
+  client's name (if entered), and per session the date, reason for visit,
+  information given, body chart with legend and marking text (including
+  needles), treatment notes, client response and plan.
+* Left out: the history and the note about it, the client number, the export
+  date, indication, consent, the safety checklist, needle counts and the
+  mismatch warning, and addenda. These are the therapist's record-keeping.
+* The title "Client copy" still labels it clearly, as the brief requires, and
+  it still cannot be imported (no history lines). The in-app help says what
+  is included.

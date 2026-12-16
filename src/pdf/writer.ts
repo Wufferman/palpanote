@@ -294,18 +294,33 @@ function drawChartBlock(layout: Layout, session: Session, t: Translate, figure: 
   layout.paragraph(text || t('session.noMarkings'), { size: 9.5, after: 6 });
 }
 
+/**
+ * Draws one session. The record has every field. The client copy has only
+ * what is relevant to the client: why they came, what they were told, the
+ * body chart, what was done, how they responded and the plan. Indication,
+ * consent, the safety checklist, needle counts and addenda are the
+ * therapist's record-keeping and stay out of it.
+ */
 function sessionBody(layout: Layout, session: Session, input: WritePdfInput, figure: Record<ViewId, FigureArt>): void {
   const { t, locale } = input;
+  const forClient = input.kind === 'clientCopy';
   const tri = (v: Session['consent']) => t(`tri.${v}`);
-  const textFields = [
-    ['session.reasonForVisit', session.reasonForVisit],
-    ['session.indication', session.indication],
-    ['session.informationGiven', session.informationGiven],
-  ] as const;
+  const textFields = forClient
+    ? ([
+        ['session.reasonForVisit', session.reasonForVisit],
+        ['session.informationGiven', session.informationGiven],
+      ] as const)
+    : ([
+        ['session.reasonForVisit', session.reasonForVisit],
+        ['session.indication', session.indication],
+        ['session.informationGiven', session.informationGiven],
+      ] as const);
   for (const [key, value] of textFields) if (value.trim()) layout.field(t(key), value);
-  if (session.consent !== 'notAsked') layout.field(t('session.consent'), tri(session.consent));
-  const checklist = CHECKLIST_ITEMS.map((item) => `${t(`check.${item}`)}: ${tri(session.checklist[item])}`).join('   ·   ');
-  layout.field(t('session.checklist'), checklist);
+  if (!forClient) {
+    if (session.consent !== 'notAsked') layout.field(t('session.consent'), tri(session.consent));
+    const checklist = CHECKLIST_ITEMS.map((item) => `${t(`check.${item}`)}: ${tri(session.checklist[item])}`).join('   ·   ');
+    layout.field(t('session.checklist'), checklist);
+  }
   drawChartBlock(layout, session, t, figure);
   const later = [
     ['session.treatmentNotes', session.treatmentNotes],
@@ -313,6 +328,7 @@ function sessionBody(layout: Layout, session: Session, input: WritePdfInput, fig
     ['session.plan', session.plan],
   ] as const;
   for (const [key, value] of later) if (value.trim()) layout.field(t(key), value);
+  if (forClient) return;
   if (session.needlesIn !== null || session.needlesOut !== null) {
     const show = (n: number | null) => (n === null ? t('pdf.notRecorded') : String(n));
     layout.field(`${t('session.needlesIn')} / ${t('session.needlesOut')}`, `${show(session.needlesIn)} / ${show(session.needlesOut)}`);
@@ -358,12 +374,17 @@ export async function writePdf(input: WritePdfInput): Promise<Uint8Array> {
   layout.newPage();
   const title = t(input.kind === 'record' ? 'pdf.title' : 'pdf.clientCopyTitle');
   layout.paragraph(title, { font: fonts.bold, size: 17, color: accent, after: 6 });
-  if (input.kind === 'clientCopy') layout.paragraph(t('pdf.clientCopyNote'), { font: fonts.bold, size: 9.5, after: 8 });
-  const idLine = [`${t('client.number')}: ${client.clientNumber}`, client.name ? `${t('client.name')}: ${client.name}` : '']
-    .filter(Boolean)
-    .join('  ·  ');
-  layout.paragraph(idLine, { size: 10.5, after: 2 });
-  layout.paragraph(`${t('pdf.exportedAt')}: ${formatDate(input.exportedAt.toISOString().slice(0, 10), locale)}`, { size: 9, color: MUTED, after: 8 });
+  if (input.kind === 'record') {
+    const idLine = [`${t('client.number')}: ${client.clientNumber}`, client.name ? `${t('client.name')}: ${client.name}` : '']
+      .filter(Boolean)
+      .join('  ·  ');
+    layout.paragraph(idLine, { size: 10.5, after: 2 });
+    layout.paragraph(`${t('pdf.exportedAt')}: ${formatDate(input.exportedAt.toISOString().slice(0, 10), locale)}`, { size: 9, color: MUTED, after: 8 });
+  } else if (client.name.trim()) {
+    // The client copy is for the client: their name if the therapist entered
+    // one, and none of the clinic's record-keeping (client number, export date).
+    layout.paragraph(client.name, { size: 10.5, after: 8 });
+  }
 
   if (input.kind === 'record') {
     layout.field(t('client.precautions'), client.precautions.trim() || t('client.noPrecautions'));

@@ -240,7 +240,7 @@ export const da: Messages = {
   'export.error': 'PDF’en kunne ikke oprettes.',
 
   'copy.title': 'Klientkopi',
-  'copy.help': 'En læsevenlig kopi til klienten. Den har ingen historiksider og kan ikke importeres.',
+  'copy.help': 'En læsevenlig kopi til klienten med de valgte behandlinger: henvendelsesårsag, information, kropskort, behandling, respons og plan. Klinikkens egne oplysninger (klientnummer, samtykke, tjekliste, antal nåle, tilføjelser) og historikken er udeladt, så den kan ikke importeres.',
   'copy.select': 'Behandlinger der skal med',
   'copy.none': 'Vælg mindst én behandling.',
   'copy.create': 'Opret klientkopi',
@@ -251,7 +251,6 @@ export const da: Messages = {
 
   'pdf.title': 'Behandlingsjournal',
   'pdf.clientCopyTitle': 'Klientkopi',
-  'pdf.clientCopyNote': 'Klientkopi. Dette dokument indeholder ikke historikken og kan ikke importeres i appen.',
   'pdf.session': 'Behandling',
   'pdf.page': 'Side {page} af {pages}',
   'pdf.historyTitle': 'Historik til appen - må ikke redigeres',
