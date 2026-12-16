@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { closeClient, confirmImport, createClient, exportPdf, importPdf, tapFigure, useDownloadSaving } from './helpers';
 
 /** Distinctive fictional values that must never leave the page or be stored. */
@@ -46,9 +46,11 @@ async function storageDump(page: Page) {
 }
 
 test('no request carries client data, and no browser storage contains it', async ({ page, context, baseURL }) => {
-  const requests: Request[] = [];
+  // Recorded synchronously: a request from a worker that has since closed
+  // cannot be inspected later.
+  const requests: Array<{ url: string; method: string; postData: string | null; headers: string }> = [];
   const consoleText: string[] = [];
-  context.on('request', (r) => requests.push(r));
+  context.on('request', (r) => requests.push({ url: r.url(), method: r.method(), postData: r.postData(), headers: JSON.stringify(r.headers()) }));
   page.on('console', (m) => consoleText.push(m.text()));
   await useDownloadSaving(page);
   await page.goto('/');
@@ -71,13 +73,13 @@ test('no request carries client data, and no browser storage contains it', async
   const origin = new URL(baseURL!).origin;
   expect(requests.length).toBeGreaterThan(3);
   for (const r of requests) {
-    const url = r.url();
+    const url = r.url;
     if (url.startsWith('blob:') || url.startsWith('data:')) continue;
     expect(new URL(url).origin, url).toBe(origin);
-    expect(r.method(), url).toBe('GET');
+    expect(r.method, url).toBe('GET');
     expect(containsSecret(url), url).toBeNull();
-    expect(r.postData(), url).toBeNull();
-    expect(containsSecret(JSON.stringify(await r.allHeaders())), url).toBeNull();
+    expect(r.postData, url).toBeNull();
+    expect(containsSecret(r.headers), url).toBeNull();
   }
 
   // Nothing about the client in any browser storage, cookies, the URL or the console.
