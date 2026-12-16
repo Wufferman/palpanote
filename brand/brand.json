@@ -1,0 +1,20 @@
+{
+  "$schema": "./brand.schema.json",
+  "appName": "Palpanote",
+  "shortName": "Palpanote",
+  "clinicName": "",
+  "contact": { "address": "", "phone": "", "email": "", "website": "" },
+  "colors": {
+    "primary": "#1F4E6B",
+    "onPrimary": "#FFFFFF",
+    "accent": "#2F6F5E",
+    "background": "#F6F7F9",
+    "surface": "#FFFFFF",
+    "text": "#14181F"
+  },
+  "logo": "",
+  "defaultLanguage": "da",
+  "pdf": { "header": "Palpanote", "footer": "Palpanote" },
+  "privacyPolicyUrl": "",
+  "support": { "email": "", "url": "" }
+}

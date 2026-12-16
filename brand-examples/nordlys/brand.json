@@ -1,0 +1,28 @@
+{
+  "$schema": "../../brand/brand.schema.json",
+  "appName": "Nordlys Journal",
+  "shortName": "Nordlys",
+  "clinicName": "Klinik Nordlys (fiktiv)",
+  "contact": {
+    "address": "Eksempelvej 12, 9999 Fiktivby",
+    "phone": "+45 00 00 00 00",
+    "email": "kontakt@nordlys.example",
+    "website": "https://nordlys.example"
+  },
+  "colors": {
+    "primary": "#3E2F5B",
+    "onPrimary": "#FFFFFF",
+    "accent": "#7A5C9E",
+    "background": "#F7F5FA",
+    "surface": "#FFFFFF",
+    "text": "#1C1724"
+  },
+  "logo": "logo.svg",
+  "defaultLanguage": "da",
+  "pdf": {
+    "header": "Klinik Nordlys · Kranio-sakral terapi og akupunktur",
+    "footer": "Klinik Nordlys · Eksempelvej 12 · 9999 Fiktivby · CVR 00000000 (fiktivt)"
+  },
+  "privacyPolicyUrl": "https://nordlys.example/privatliv",
+  "support": { "email": "support@nordlys.example", "url": "https://nordlys.example/hjaelp" }
+}

@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+dist
+dist-demo
+.runtime
+test-results
+playwright-report
+coverage
+docs/screenshots
+e2e
+*.log
+.env
+.env.*

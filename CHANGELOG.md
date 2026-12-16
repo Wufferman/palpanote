@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - unreleased
+
+First version.
+
+### Added
+* Body chart with front and back views, client and therapist layers, five
+  marking types with intensity 0-10 and notes, zoom, pan and undo/redo.
+* Session record: reason for visit, indication, information given, consent,
+  safety checklist, treatment notes, client response, plan, needles in/out
+  with mismatch warning, and addenda for earlier sessions.
+* Record PDF generated in the browser: readable record of today's session
+  with body chart and legend, followed by the full history as text lines
+  (format PNH1, see docs/HISTORY_FORMAT.md). Each export is re-read and
+  verified before it can be saved.
+* Import from PDF (drop, pick or paste), with a clear report of missing or
+  damaged lines and no partial imports.
+* Client copy with chosen sessions and no history.
+* Comparison with the previous session (overlay and copy).
+* Danish and English user interface.
+* Offline use as an installable web app.
+* White labelling through one `/brand` folder, validated at container start.
+* Container image (non-root, read-only filesystem, health check) and GitHub
+  Pages demo with fictional data and two example brands.
+* Standalone history decoder (`tools/decode-history.mjs`).

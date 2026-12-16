@@ -1,0 +1,114 @@
+# Decisions
+
+Each entry records a choice made where the brief left room, the reason, and the
+alternatives considered.
+
+## D1. TypeScript 6.0 instead of 7.0
+* Reason: typescript-eslint supports TypeScript up to 6.0 at the time of writing.
+* Alternatives: TypeScript 7 (native compiler) without type-aware lint rules.
+
+## D2. pdf-lib to write PDFs, pdf.js to read them
+* Reason: pdf-lib embeds TrueType fonts with a ToUnicode map, so text is real
+  and selectable. pdf.js is the most widely used browser PDF text extractor and
+  handles re-saved files (object streams, re-encoded fonts).
+* Alternatives: jsPDF (weaker font embedding), writing our own reader (fragile
+  with re-saved PDFs). pdfjs-dist 6.x is used because 5.x has a known XSS
+  advisory (GHSA-hq66-cqwq-w95j); we also disable eval and only extract text.
+
+## D3. Gzip and hashing from the platform
+* Reason: `CompressionStream` and Web Crypto exist in all target browsers and in
+  Node 22, so no compression or hashing library is needed.
+* Alternatives: fflate or pako (one more dependency).
+
+## D4. History line format `PNH1:<id>:<n>:<total>:<data>:<crc>`
+* Reason: colons are not in the Base64 alphabet, so a line can be found again
+  even after all whitespace is removed. Line 0 carries the SHA-256. 64 Base64
+  characters per line keep each line under 100 characters, which fits A4 at
+  8 pt in DejaVu Sans Mono.
+* Alternatives: spaces as separators (lost or added by some extractors),
+  hyphens (forbidden by the brief).
+
+## D5. SHA-256 covers the uncompressed JSON
+* Reason: it checks the whole chain (Base64, gzip and JSON) end to end.
+* Alternatives: hash of the gzip bytes (would not catch a gzip implementation bug).
+
+## D6. Damaged duplicate lines do not block an import
+* Reason: if every line number is present with a valid CRC, the data is
+  complete. Damaged copies are still listed. Missing numbers or two different
+  valid versions of the same line always stop the import.
+
+## D7. Fonts: DejaVu Sans and DejaVu Sans Mono, subset to Latin
+* Reason: permissive licence, covers Danish and other Latin-script languages,
+  and the subset is small enough to inline (no fetch needed under
+  `connect-src 'none'`). Characters outside the subset are shown as "?" in the
+  readable part only; the history keeps the exact text.
+* Alternatives: Noto Sans (larger), the PDF standard fonts (no reliable æøå
+  extraction, not embedded).
+
+## D8. Schema version 0 is a test-only draft
+* Reason: the brief requires migrations; version 1 is the first released
+  schema. A never-shipped version 0 exercises the migration path in tests.
+
+## D9. Scripts run through vite-node
+* Reason: scripts reuse the app's TypeScript (including inlined fonts) without
+  a separate build.
+
+## D10. Container serves the app with a small Node server, not nginx
+* Reason: the brand must be validated (JSON rules, SVG checks, contrast) and
+  turned into brand.js, the manifest, index.html and the service worker at
+  start-up. Doing that in the same dependency-free Node process that serves
+  the files keeps one language, one image layer and no shell templating. The
+  server holds every file in memory, so the root filesystem can be read-only.
+* Alternatives: nginx-unprivileged with an entrypoint script (needs a writable
+  tmpfs and a second validator in shell), Caddy (larger, same issue).
+
+## D11. Nothing is stored in the browser, not even the language choice
+* Reason: requirement 2 lists the forbidden storage APIs. Even non-client
+  settings would need storage, and a lint rule bans those APIs in `src/`,
+  which is simpler to audit with no exceptions. The language starts from the
+  brand's default each time.
+
+## D12. Service worker: cache-first for hashed assets, network-first otherwise
+* Reason: hashed `assets/` files never change. `index.html`, `brand/*` and the
+  manifest are fetched from the network when online, so a brand change or an
+  update shows on the next start; offline they come from the cache. The cache
+  name includes the brand hash, so a brand change always installs a new worker
+  and removes the old cache. The worker only caches URLs on its precache list.
+
+## D13. Custom body figures are drawings only
+* Reason: body regions are defined as geometry on the default figure, so the
+  marking text ("Right shoulder") stays correct and translatable whatever
+  figure a brand draws. A brand supplies only `<path>` data in a 200×440
+  viewBox; nothing else from the SVG is used, so it cannot carry scripts.
+
+## D14. Real offline in tests, by stopping the server
+* Reason: Playwright's `setOffline` and request routing both fail in WebKit
+  when a service worker should answer. Stopping a server the test started is
+  a true network failure in both browsers.
+
+## D15. Relative base path and a CSP meta tag in every build
+* Reason: `base: './'` lets the same build run at the root (container) and
+  under `/palpanote/` (GitHub Pages). Pages cannot send headers, so the CSP is
+  also in a meta tag; the container sends the header too (plus
+  `frame-ancestors`, which a meta tag cannot carry).
+
+## D16. Saving: File System Access API, then a download
+* Reason: `showSaveFilePicker` lets the user pick the folder and gives a
+  reliable "saved" signal (Chromium desktop). Elsewhere (Safari, iPad) the app
+  falls back to a download and asks the user to confirm the file was saved.
+
+## D17. Optional CA certificate as a Docker build secret
+* Reason: `npm ci` inside the build must work behind TLS-intercepting proxies
+  (as in the development environment). A BuildKit secret is mounted only for
+  that step and never stored in a layer; without it the build is unchanged.
+
+## D18. Runtime image: Alpine plus the node binary, with no RUN steps
+* Reason: the final stage copies only `node` and its two C++ libraries from
+  the matching Node image onto plain Alpine. npm, npx, corepack and yarn are
+  never in the image, and with no RUN steps the arm64 image builds without
+  CPU emulation. The build stage runs on the build machine's platform because
+  its output (`dist`) does not depend on the CPU. Verified locally: amd64
+  passes `scripts/docker-test.sh`; an arm64 image builds and contains an
+  aarch64 node binary (not run, as there is no emulator here).
+* Alternative: deleting npm in a RUN step on the Node image (needs emulation
+  for arm64, larger image).

@@ -1,0 +1,11 @@
+# Caddy obtains and renews a TLS certificate automatically.
+# Replace journal.example.org with your own domain.
+journal.example.org {
+	encode gzip
+	reverse_proxy 127.0.0.1:8080
+	# Palpanote sets its own security headers (CSP and others); Caddy passes
+	# them through. Do not add headers that loosen them.
+	log {
+		output discard
+	}
+}

@@ -6,9 +6,167 @@ Palpanote is an open-source body-chart journal for craniosacral therapists, acup
 
 At the next visit, open the latest PDF and the full history is back, ready to compare and continue.
 
-Private by design: the app never sends client data anywhere and stores none in the browser
-Works offline: installs on iPad and desktop
-No lock-in: readable PDFs and a documented history format
-Ready to rebrand: add your own name, logo and colours with one Docker image
+* **Private by design:** the app never sends client data anywhere and stores none in the browser
+* **Works offline:** installs on iPad and desktop
+* **No lock-in:** readable PDFs and a documented history format
+* **Ready to rebrand:** add your own name, logo and colours with one Docker image
 
-Exported PDFs are not encrypted and contain the client's full history, so store them securely. Palpanote is a documentation tool and does not give medical advice.
+> **Data is saved only in the PDF you export.** Exported PDFs are **not encrypted** and contain the client's full history, so store them securely. Palpanote is a documentation tool and does not give medical advice.
+
+**Try the demo:** https://wufferman.github.io/palpanote/ (fictional data only; available once Pages is enabled, see [docs/PUBLISHING.md](docs/PUBLISHING.md)).
+
+![Palpanote on an iPad in portrait: the body chart with markings](docs/screenshots/ipad-portrait.png)
+
+<table>
+<tr>
+<td><img src="docs/screenshots/ipad-landscape.png" alt="iPad landscape: chart with the previous session shown underneath, next to the session form"></td>
+<td><img src="docs/screenshots/history.png" alt="Desktop: an earlier session, read-only, with front and back views"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/pdf-page-1.png" alt="First page of a record PDF: today's session with body chart and legend"></td>
+<td><img src="docs/screenshots/pdf-history-page.png" alt="History page of a record PDF: machine-readable text lines"></td>
+</tr>
+</table>
+
+## How it works
+
+1. **New client or open PDF.** Start a new client with a client number, or open
+   the latest PDF for this client. Palpanote shows the client number, the
+   number of sessions, the latest date and the export version, and you confirm
+   that it is the right client and the latest PDF.
+2. **Today's session.** Mark the body chart (front and back; the client's
+   experience and your findings as separate layers; pain, tension, reduced
+   mobility, scar and "avoid here", each with intensity 0-10 and a note). Fill
+   in reason for visit, consent, the safety checklist, treatment notes, client
+   response, plan and needles in/out. Show the previous session underneath, or
+   copy its markings.
+3. **Export PDF.** The PDF has today's readable record with the body chart,
+   then "History for the app - do not edit": the whole record, all sessions, as
+   lines of text. Palpanote re-reads the PDF and checks the history before you
+   save it. File name: `<client-number>_<date>_v<n>.pdf`, never the client's
+   name.
+4. **Upload the PDF to your journal or booking system**, then delete local
+   copies. Next time, start again at step 1.
+
+A **client copy** contains chosen sessions without the history, for handing to
+the client. **Close client** clears everything from the app.
+
+## Limitations
+
+Please read these before using Palpanote with real clients.
+
+* **Unexported work is lost if the app is closed.** Nothing is stored in the
+  browser, on purpose. If the browser, the tab or the iPad closes the app
+  (including iPadOS ending it in the background), everything since the last
+  export is gone. Export before you leave the app. The app warns about
+  unexported changes when you close a client or leave the page, but it cannot
+  warn when the system ends it.
+* **The history in the PDF is not encrypted.** Anyone who has the PDF can read
+  the full record. Store and share it as you would any client record. The
+  checksums detect damage, not tampering.
+* **Your booking system must keep the PDF's text.** Palpanote's tests re-save
+  PDFs with five independent PDF tools and import them again. This simulates a
+  booking system but does not prove that yours works. Run the round trip in
+  [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md) first. If a system flattens PDFs
+  to images, the history cannot be read; the copy/paste fallback needs the text.
+* **Always open the latest PDF.** Palpanote cannot know whether a newer PDF
+  exists. It shows the export version and date so you can check.
+* **One client at a time, one device at a time.** There is no sync, no
+  multi-user support and no merging of two PDFs edited in parallel.
+* **Saving on iPad** goes through Safari's download or share sheet. The app
+  cannot tell whether the file was saved and asks you to confirm.
+* **Screen privacy.** Client data is hidden after 5 minutes of inactivity, but
+  the device's own screen lock is the real protection.
+* **Documentation only.** Palpanote never suggests points, diagnoses or
+  treatments. Marking text ("Right shoulder: tension 7/10") only restates what
+  you recorded.
+* **Your obligations.** Palpanote helps you keep records but does not make
+  your practice compliant with data-protection or record-keeping rules. Check
+  what applies to you. Do not enter CPR or other national identification
+  numbers; the app never asks for them.
+* Not in this version: meridians, acupuncture points, cranial layers, photos,
+  calendar, payments.
+
+## Run it
+
+### With Docker (recommended)
+
+```bash
+docker run -d --name palpanote --read-only -p 127.0.0.1:8080:8080 ghcr.io/wufferman/palpanote:latest
+```
+
+Open http://localhost:8080. To use it from an iPad, put it behind HTTPS (see
+[deploy/](deploy/)): browsers only install the app and keep it offline on
+`https://` or `localhost`. `docker-compose.yml` has a complete setup.
+
+The image is published once the first release is tagged; until then build it
+with `docker build -t palpanote .`.
+
+### Your own brand
+
+Put `brand.json` (and optionally a logo, icons and body figures) in a folder
+and mount it at `/brand`. No rebuild needed. See
+[docs/WHITE_LABEL.md](docs/WHITE_LABEL.md) and the examples in
+[brand-examples/](brand-examples/).
+
+```bash
+docker run -d -p 127.0.0.1:8080:8080 -v "$PWD/my-brand:/brand:ro" ghcr.io/wufferman/palpanote:latest
+```
+
+### Without Docker
+
+Requires Node.js 22.
+
+```bash
+npm ci
+npm run build
+npm run serve          # http://localhost:8080, BRAND_DIR=... for a brand
+```
+
+## Privacy and security
+
+* No backend, accounts, analytics, error reporting, CDNs or external fonts.
+  The page's Content-Security-Policy has `default-src 'none'` and
+  `connect-src 'none'`: the page cannot make network requests at all.
+* Client data lives in memory and in the PDFs you export, nowhere else: not in
+  localStorage, sessionStorage, IndexedDB, cookies, URLs or the console. The
+  service worker caches only the program files and brand files.
+* Automated tests check that no request carries client data and no browser
+  storage contains it, in Chromium and WebKit.
+
+See [SECURITY.md](SECURITY.md) and the threat model in
+[docs/PLAN.md](docs/PLAN.md). The GitHub Pages demo lacks some HTTP headers;
+see [docs/DEMO.md](docs/DEMO.md).
+
+## Documentation
+
+| Document | Content |
+| --- | --- |
+| [docs/WHITE_LABEL.md](docs/WHITE_LABEL.md) | Brand folder, Docker, HTTPS, reverse proxy. |
+| [docs/HISTORY_FORMAT.md](docs/HISTORY_FORMAT.md) | The PNH1 history format and the standalone decoder `tools/decode-history.mjs`. |
+| [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md) | Checks on a real iPad, with your booking system and with PDF viewers. |
+| [docs/PAGE_COUNT.md](docs/PAGE_COUNT.md) | How many pages the history takes at 5, 20 and 50 sessions. |
+| [docs/DEMO.md](docs/DEMO.md) | The GitHub Pages demo and how it differs from the container. |
+| [docs/PLAN.md](docs/PLAN.md), [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture, threat model and design decisions. |
+| [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | Libraries, licences and bundle sizes. |
+| [docs/PUBLISHING.md](docs/PUBLISHING.md) | Steps to publish the demo and the image. |
+
+## Development
+
+```bash
+npm ci
+npm run dev            # development server
+npm run check          # lint, type check, unit tests
+npm run test:e2e       # build + Playwright (Chromium and WebKit)
+npm run docker:test    # build the image and run the container checks
+```
+
+The unit tests re-save PDFs with qpdf, mutool, Ghostscript, pypdf and pikepdf
+and extract text with pdftotext; see [CONTRIBUTING.md](CONTRIBUTING.md) for
+how to install them. The browser tests need
+`npx playwright install chromium webkit` once.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Third-party licences, including the embedded
+DejaVu fonts, are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
