@@ -101,3 +101,14 @@ alternatives considered.
 * Reason: `npm ci` inside the build must work behind TLS-intercepting proxies
   (as in the development environment). A BuildKit secret is mounted only for
   that step and never stored in a layer; without it the build is unchanged.
+
+## D18. Runtime image: Alpine plus the node binary, with no RUN steps
+* Reason: the final stage copies only `node` and its two C++ libraries from
+  the matching Node image onto plain Alpine. npm, npx, corepack and yarn are
+  never in the image, and with no RUN steps the arm64 image builds without
+  CPU emulation. The build stage runs on the build machine's platform because
+  its output (`dist`) does not depend on the CPU. Verified locally: amd64
+  passes `scripts/docker-test.sh`; an arm64 image builds and contains an
+  aarch64 node binary (not run, as there is no emulator here).
+* Alternative: deleting npm in a RUN step on the Node image (needs emulation
+  for arm64, larger image).

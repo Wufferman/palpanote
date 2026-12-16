@@ -14,7 +14,7 @@ the browser tests.
   from last), full export with verification, client copy, PWA and offline.
   E2E in Chromium and WebKit, including real offline and privacy checks.
 * M5: white labelling (brand folder, validator, JSON Schema, generator),
-  Dockerfile (read-only, non-root, no npm, health check), docker-compose,
+  Dockerfile (read-only, non-root, no npm, health check, amd64 and arm64), docker-compose,
   reverse-proxy examples, `scripts/docker-test.sh` (all checks pass locally),
   brand and server unit tests, brand-update e2e test, CI, Pages and release
   workflows (actionlint clean), Dependabot, templates, LICENSE, notices.

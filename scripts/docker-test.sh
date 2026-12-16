@@ -103,6 +103,18 @@ CODE=$?
 set -e
 check "unknown key is refused" '[ "$CODE" -ne 0 ] && printf "%s" "$OUT" | grep -q hidePrivacyNotice'
 
+echo "6. A brand baked in with a Dockerfile FROM the image"
+mkdir -p "$WORK/from/my-brand"
+cp -r "$ROOT/brand-examples/havbris/." "$WORK/from/my-brand/"
+printf 'FROM %s\nCOPY --chown=root:root my-brand/ /brand/\n' "$IMAGE" > "$WORK/from/Dockerfile"
+docker build -q -t "$NAME-from" "$WORK/from" >/dev/null
+docker rm -f "$NAME" >/dev/null 2>&1 || true
+docker run -d --name "$NAME" --read-only -p "127.0.0.1:$PORT:8080" "$NAME-from" >/dev/null
+for _ in $(seq 1 50); do curl -fsS "http://127.0.0.1:$PORT/healthz" >/dev/null 2>&1 && break; sleep 0.2; done
+check "baked-in brand is applied" 'get /brand/brand.js | grep -q "Havbris Notes"'
+docker rm -f "$NAME" >/dev/null 2>&1 || true
+docker rmi "$NAME-from" >/dev/null 2>&1 || true
+
 echo
 if [ "$FAILURES" -gt 0 ]; then echo "$FAILURES check(s) failed"; exit 1; fi
 echo "All Docker checks passed"
