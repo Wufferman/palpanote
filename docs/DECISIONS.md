@@ -155,3 +155,10 @@ alternatives considered.
 * Stored: language, chart view, chosen marking type and layer, which layers
   are shown, the previous-session overlay, whether display options are open,
   and the demo brand.
+
+## D22. No `# syntax=` line in the Dockerfile
+* Reason: the line made every build fetch the Dockerfile frontend from Docker
+  Hub, and CI failed when Docker Hub rate-limited the runner (HTTP 429). The
+  frontend built into current Docker supports everything the Dockerfile uses
+  (including the secret mount, D17), and the base images come from
+  public.ecr.aws, so the build no longer needs Docker Hub at all.

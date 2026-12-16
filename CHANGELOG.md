@@ -36,6 +36,7 @@ All notable changes are listed here. The format follows
 * The client copy dialog shortens long reasons for visit at a word, with an
   ellipsis.
 * The "Paste history text" and options sections show an open/closed arrow.
+* The container build no longer depends on Docker Hub (rate limits broke CI).
 
 ## [0.1.0] - unreleased
 
