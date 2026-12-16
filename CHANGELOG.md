@@ -6,6 +6,22 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+* Needle markings: tap the body chart with "Needle" to record where each
+  needle was placed, with an optional note (for example point name, depth or
+  retention time). Needles are shown with a plus symbol on screen and in the
+  PDF, listed under "Needles" in the treatment notes, and counted under
+  needles in/out ("Use as needles in"). Needles have no intensity and belong
+  to the therapist's findings. The app never suggests points.
+* History schema version 2 (new marking type). PDFs from earlier versions
+  are migrated on import.
+
+### Fixed
+* Danish demo data no longer mixes in English text.
+* The client copy dialog shortens long reasons for visit at a word, with an
+  ellipsis.
+* The "Paste history text" and options sections show an open/closed arrow.
+
 ## [0.1.0] - unreleased
 
 First version.

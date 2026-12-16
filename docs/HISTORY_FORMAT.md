@@ -78,12 +78,12 @@ A reader must:
 
 Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
 
-## JSON document, schema version 1
+## JSON document, schema version 2
 
 ```jsonc
 {
   "format": "palpanote-history",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "exportId": "I4CHDR4IOK",           // same as in the lines
   "exportedAt": "2026-01-15T09:30:00.000Z",
   "exportVersion": 5,                 // 1 for the first export, +1 per export
@@ -111,9 +111,9 @@ Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
             "regionId": "shoulder",   // region of the default figure
             "side": "right",          // the CLIENT's side: "right" | "left" | "center"
             "x": 0.35, "y": 0.21,     // 0-1 across and down the view, as drawn
-            "layer": "client",        // "client" | "therapist"
-            "type": "tension",        // "pain" | "tension" | "reducedMobility" | "scar" | "avoid"
-            "intensity": 7,           // 0-10
+            "layer": "client",        // "client" | "therapist"; always "therapist" for "needle"
+            "type": "tension",        // "pain" | "tension" | "reducedMobility" | "scar" | "avoid" | "needle"
+            "intensity": 7,           // 0-10; null for "needle" (a needle has a place, not an intensity)
             "note": ""
           }
         ],
@@ -140,6 +140,10 @@ The authoritative definitions are `src/domain/types.ts` and
 * A change to the JSON raises `schemaVersion`. Readers migrate older versions
   forward (`src/domain/migrations.ts`) and refuse newer ones with a clear
   message ("This PDF was made by a newer version of the app").
+* Version history: 1 was the first public version. Version 2 (Palpanote
+  0.2.0) added the marking type `"needle"`, whose `intensity` is `null` and
+  whose `layer` is `"therapist"`. A version 1 document is a valid version 2
+  document, so the migration only raises the number.
 * The reading and writing of lines sits behind the `HistoryCarrier` interface
   (`src/history/carrier.ts`), so another carrier, such as QR codes, can be
   added without changing the JSON layer.

@@ -112,3 +112,18 @@ alternatives considered.
   aarch64 node binary (not run, as there is no emulator here).
 * Alternative: deleting npm in a RUN step on the Node image (needs emulation
   for arm64, larger image).
+
+## D19. Needles as a marking type (schema version 2)
+* Reason: therapists asked to see where needles were placed, not only how
+  many. A needle is a marking with type `"needle"`: a place on the figure and
+  an optional free-text note. It has no intensity (`null`) and always belongs
+  to the therapist's findings layer. The point name, if any, is typed by the
+  therapist; the app never proposes points, keeping it documentation-only.
+* The count of needle markings is shown next to "needles in" with a button to
+  copy it, but the fields stay separate because a therapist may chart only
+  some needles.
+* Compatibility: schemaVersion 2, with a migration from 1 that only raises the
+  number. Older PDFs still import; an older app refuses a version 2 PDF with
+  the "newer version" message.
+* Alternative: a list of point names without a place (rejected: the request
+  was to see the place on the chart).

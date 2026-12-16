@@ -31,7 +31,9 @@ const URL_ = 'http://127.0.0.1:4199/';
 
 /** @param {import('playwright').Page} page @param {number} fx @param {number} fy */
 async function tap(page, fx, fy) {
-  const p = await page.locator('[data-testid^="chart-"]:visible').first().evaluate((el, [x, y]) => {
+  const chart = page.locator('[data-testid^="chart-"]:visible').first();
+  await chart.scrollIntoViewIfNeeded();
+  const p = await chart.evaluate((el, [x, y]) => {
     const pt = new DOMPoint(x, y).matrixTransform(/** @type {SVGSVGElement} */ (el).getScreenCTM() ?? undefined);
     return { x: pt.x, y: pt.y };
   }, [fx, fy]);
@@ -52,6 +54,13 @@ async function prepare(/** @type {import('playwright').Page} */ page) {
   await page.getByTestId('type-reducedMobility').click();
   await tap(page, 100, 60);
   await page.getByTestId('marking-done').click();
+  await page.getByTestId('type-needle').click();
+  /** @type {Array<[number, number]>} */
+  const needles = [[160, 214], [40, 214], [85, 385]];
+  for (const [x, y] of needles) {
+    await tap(page, x, y);
+    await page.getByTestId('marking-done').click();
+  }
 }
 
 /** Scrolls so the session tabs sit just below the (sticky) demo banner. */

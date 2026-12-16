@@ -176,3 +176,49 @@ test('a confirmed save through the file picker needs no question', async ({ page
   expect(await page.evaluate(() => (window as unknown as { __saved: number }).__saved)).toBeGreaterThan(10_000);
   await expect(page.getByTestId('export-status')).toHaveText('Alle ændringer er eksporteret');
 });
+
+test('needles: placed on the chart, counted, described, exported and imported', async ({ page }) => {
+  await createClient(page, 'K-3100');
+  await page.getByTestId('type-needle').click();
+  // Needles are always the therapist's: the client layer cannot be chosen for them.
+  await expect(page.getByTestId('layer-client')).toBeDisabled();
+  await expect(page.getByTestId('layer-therapist')).toHaveAttribute('aria-checked', 'true');
+
+  await tapFigure(page, 'front', 160, 210); // client's left forearm
+  await expect(page.getByTestId('marking-editor')).toContainText('Venstre underarm: nål');
+  await expect(page.getByTestId('intensity-value')).toHaveCount(0);
+  await page.locator('#marking-note').fill('LI4, 20 min');
+  await page.getByTestId('marking-done').click();
+  await tapFigure(page, 'front', 85, 380); // client's right lower leg
+  await page.getByTestId('marking-done').click();
+
+  const needles = page.locator('[data-testid="marking"][data-type="needle"]');
+  await expect(needles).toHaveCount(2);
+  await expect(needles.first()).toHaveAttribute('data-layer', 'therapist');
+  await expect(needles.first().locator('text')).toHaveCount(0); // no intensity number
+
+  await expect(page.getByTestId('needles-on-chart')).toContainText('2 nåle markeret på kortet.');
+  await page.getByTestId('use-chart-count').click();
+  await expect(page.locator('#needles-in')).toHaveValue('2');
+  await expect(page.getByTestId('use-chart-count')).toHaveCount(0);
+  await page.locator('#needles-out').fill('2');
+  await expect(page.getByTestId('needles-warning')).toHaveCount(0);
+
+  await page.getByTestId('insert-from-markings').click();
+  await expect(page.locator('#f-notes')).toHaveValue('Nåle (2):\n- Venstre underarm (LI4, 20 min)\n- Højre underben');
+
+  // Changing a needle to another type gives it an intensity again.
+  await needles.last().click();
+  await page.getByTestId('edit-type-pain').click();
+  await expect(page.getByTestId('intensity-value')).toHaveText('5');
+  await page.getByTestId('undo').click();
+  await expect(needles).toHaveCount(2);
+
+  const { bytes } = await exportPdf(page);
+  await closeClient(page);
+  await importPdf(page, bytes);
+  await confirmImport(page);
+  await page.getByTestId('tab-history').click();
+  await page.getByTestId('history-item').first().click();
+  await expect(page.locator('[data-testid="marking"][data-type="needle"]')).toHaveCount(2);
+});

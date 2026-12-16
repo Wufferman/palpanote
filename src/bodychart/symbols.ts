@@ -11,6 +11,7 @@ export const TYPE_STYLE: Record<MarkingType, { color: string; shape: string }> =
   reducedMobility: { color: '#1D4ED8', shape: 'triangle' },
   scar: { color: '#6B21A8', shape: 'diamond' },
   avoid: { color: '#1F2937', shape: 'octagon' },
+  needle: { color: '#0F766E', shape: 'plus' },
 };
 
 /** SVG path data for a symbol centred on (0, 0) with radius r. */
@@ -33,6 +34,12 @@ export function symbolPath(type: MarkingType, r: number): string {
         return `${f(Math.cos(a) * r * 1.05)},${f(Math.sin(a) * r * 1.05)}`;
       });
       return `M${pts.join(' L')} Z`;
+    }
+    case 'needle': {
+      // A plus sign: where a needle was placed. Narrow arms keep the exact spot visible.
+      const a = r * 1.15;
+      const w = r * 0.32;
+      return `M${f(-w)},${f(-a)} L${f(w)},${f(-a)} L${f(w)},${f(-w)} L${f(a)},${f(-w)} L${f(a)},${f(w)} L${f(w)},${f(w)} L${f(w)},${f(a)} L${f(-w)},${f(a)} L${f(-w)},${f(w)} L${f(-a)},${f(w)} L${f(-a)},${f(-w)} L${f(-w)},${f(-w)} Z`;
     }
   }
 }

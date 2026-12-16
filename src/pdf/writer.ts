@@ -4,7 +4,7 @@ import { DEFAULT_FIGURE, VIEW_BOX, type FigureArt } from '../bodychart/figure';
 import { viewerHalfOf } from '../bodychart/regions';
 import { TYPE_STYLE, isFilled, symbolPath } from '../bodychart/symbols';
 import { describeMarkings } from '../domain/markingText';
-import { CHECKLIST_ITEMS, MARKING_TYPES, VIEWS, type Client, type Marking, type Session, type ViewId } from '../domain/types';
+import { CHECKLIST_ITEMS, MARKING_TYPES, VIEWS, hasIntensity, type Client, type Marking, type Session, type ViewId } from '../domain/types';
 import { formatDate, markingTextLabels, type Locale, type Translate } from '../i18n';
 import { pdfFonts } from './fonts';
 
@@ -247,7 +247,7 @@ function drawFigure(
     const mx = x + m.x * width;
     const my = top - 6 - m.y * height;
     drawSymbol(page, m, mx, my, 4.2);
-    page.drawText(String(m.intensity), { x: mx + 5.5, y: my - 9, size: 6.5, font: fonts.bold, color: TEXT });
+    if (m.intensity !== null) page.drawText(String(m.intensity), { x: mx + 5.5, y: my - 9, size: 6.5, font: fonts.bold, color: TEXT });
   }
   const labelY = top - 6 - height - 12;
   const right = layout.clean(fonts.sans, t('chart.clientRight'));
@@ -272,13 +272,13 @@ function drawChartBlock(layout: Layout, session: Session, t: Translate, figure: 
   page.drawText(layout.clean(fonts.bold, t('chart.legend')), { x: lx, y: ly, size: 9, font: fonts.bold, color: TEXT });
   ly -= 18;
   for (const type of MARKING_TYPES) {
-    drawSymbol(page, { type, layer: 'client' }, lx + 5, ly + 3, 4.2);
+    if (hasIntensity(type)) drawSymbol(page, { type, layer: 'client' }, lx + 5, ly + 3, 4.2);
     drawSymbol(page, { type, layer: 'therapist' }, lx + 18, ly + 3, 4.2);
     page.drawText(layout.clean(fonts.sans, t(`typeLabel.${type}`)), { x: lx + 30, y: ly, size: 8.5, font: fonts.sans, color: TEXT });
     ly -= 16;
   }
   ly -= 4;
-  for (const key of ['legend.filled', 'legend.outline'] as const) {
+  for (const key of ['legend.filled', 'legend.outline', 'legend.needle'] as const) {
     for (const line of layout.wrap(fonts.sans, t(key), 7.5, PAGE.w - MARGIN - lx)) {
       page.drawText(line, { x: lx, y: ly, size: 7.5, font: fonts.sans, color: MUTED });
       ly -= 10;

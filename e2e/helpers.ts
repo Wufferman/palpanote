@@ -11,6 +11,8 @@ export async function tapFigure(page: Page, view: 'front' | 'back', fx: number, 
 export async function figurePoint(page: Page, view: 'front' | 'back', fx: number, fy: number): Promise<{ x: number; y: number }> {
   const svg = page.getByTestId(`chart-${view}`);
   await expect(svg).toBeVisible();
+  // mouse.click does not scroll: bring the whole chart into the viewport first.
+  await svg.scrollIntoViewIfNeeded();
   return svg.evaluate(
     (el, [x, y]) => {
       const ctm = (el as SVGSVGElement).getScreenCTM()!;

@@ -9,9 +9,9 @@ does not grow with the number of sessions. Only the history part does.
 
 | Sessions | Total pages | Readable record pages | History pages | History lines | History JSON | PDF size |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 5 | 3 | 2 | 1 | 45 | 6 KB | 69 KB |
-| 20 | 4 | 2 | 2 | 106 | 26 KB | 78 KB |
-| 50 | 6 | 2 | 4 | 210 | 66 KB | 94 KB |
+| 5 | 4 | 2 | 2 | 60 | 9 KB | 72 KB |
+| 20 | 5 | 2 | 3 | 143 | 37 KB | 84 KB |
+| 50 | 7 | 2 | 5 | 284 | 89 KB | 106 KB |
 
 Each history line carries 64 characters of Base64 data (48 bytes of gzip-compressed
 JSON) plus a 30-character header and checksum. A history page holds up to

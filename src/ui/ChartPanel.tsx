@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DEFAULT_FIGURE, type FigureArt } from '../bodychart/figure';
 import { describeMarking } from '../domain/markingText';
-import { LAYERS, MARKING_TYPES, VIEWS, newId, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
+import { LAYERS, MARKING_TYPES, VIEWS, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
 import { markingTextLabels } from '../i18n';
 import { BodyChart, SymbolIcon } from './BodyChart';
 import { useUi } from './context';
@@ -34,6 +34,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
   const [message, setMessage] = useState('');
 
   const selected = markings.find((m) => m.id === selectedId) ?? null;
+  const intensity = selected?.intensity ?? null;
   const update = (id: string, patch: Partial<Marking>) => onChange(markings.map((m) => (m.id === id ? { ...m, ...patch } : m)));
 
   return (
@@ -50,7 +51,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
               onClick={() => setType(mt)}
               data-testid={`type-${mt}`}
             >
-              <SymbolIcon type={mt} layer={layer} />
+              <SymbolIcon type={mt} layer={layerFor(mt, layer)} />
               <span>{t(`typeLabel.${mt}`)}</span>
             </button>
           ))}
@@ -59,7 +60,16 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
       <div className="toolbar">
         <div className="segmented" role="radiogroup" aria-label={t('chart.layer')}>
           {LAYERS.map((l) => (
-            <button key={l} type="button" role="radio" aria-checked={layer === l} className={layer === l ? 'seg seg-on' : 'seg'} onClick={() => setLayer(l)} data-testid={`layer-${l}`}>
+            <button
+              key={l}
+              type="button"
+              role="radio"
+              aria-checked={layerFor(type, layer) === l}
+              className={layerFor(type, layer) === l ? 'seg seg-on' : 'seg'}
+              onClick={() => setLayer(l)}
+              disabled={!hasIntensity(type) && l !== 'therapist'}
+              data-testid={`layer-${l}`}
+            >
               {t(`layer.${l}`)}
             </button>
           ))}
@@ -91,7 +101,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
         visibleLayers={visible}
         selectedId={selectedId}
         onPlace={(x, y, hit) => {
-          const m: Marking = { id: newId(), view, regionId: hit.regionId, side: hit.side, x, y, layer, type, intensity: 5, note: '' };
+          const m: Marking = { id: newId(), view, regionId: hit.regionId, side: hit.side, x, y, layer: layerFor(type, layer), type, intensity: hasIntensity(type) ? 5 : null, note: '' };
           onChange([...markings, m]);
           setSelectedId(m.id);
           setMessage('');
@@ -116,35 +126,51 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
           <p className="editor-title">{describeMarking(selected, labels)}</p>
           <div className="segmented" role="radiogroup" aria-label={t('marking.type')}>
             {MARKING_TYPES.map((mt) => (
-              <button key={mt} type="button" role="radio" aria-checked={selected.type === mt} className={selected.type === mt ? 'seg seg-on type-btn' : 'seg type-btn'} onClick={() => update(selected.id, { type: mt })} aria-label={t(`typeLabel.${mt}`)} title={t(`typeLabel.${mt}`)}>
-                <SymbolIcon type={mt} layer={selected.layer} />
+              <button key={mt} type="button" role="radio" aria-checked={selected.type === mt} className={selected.type === mt ? 'seg seg-on type-btn' : 'seg type-btn'} onClick={() => onChange(markings.map((m) => (m.id === selected.id ? withType(m, mt) : m)))} aria-label={t(`typeLabel.${mt}`)} title={t(`typeLabel.${mt}`)} data-testid={`edit-type-${mt}`}>
+                <SymbolIcon type={mt} layer={layerFor(mt, selected.layer)} />
               </button>
             ))}
           </div>
-          <div className="segmented" role="radiogroup" aria-label={t('marking.layer')}>
-            {LAYERS.map((l) => (
-              <button key={l} type="button" role="radio" aria-checked={selected.layer === l} className={selected.layer === l ? 'seg seg-on' : 'seg'} onClick={() => update(selected.id, { layer: l })}>
-                {t(`layer.${l}`)}
-              </button>
-            ))}
-          </div>
-          <div className="intensity">
-            <label htmlFor="intensity">
-              {t('marking.intensity')}: <strong data-testid="intensity-value">{selected.intensity}</strong>/10
-            </label>
-            <div className="intensity-row">
-              <button type="button" className="icon-btn" aria-label="−1" onClick={() => update(selected.id, { intensity: Math.max(0, selected.intensity - 1) })}>
-                −
-              </button>
-              <input id="intensity" type="range" min={0} max={10} step={1} value={selected.intensity} onChange={(e) => update(selected.id, { intensity: Number(e.target.value) })} />
-              <button type="button" className="icon-btn" aria-label="+1" onClick={() => update(selected.id, { intensity: Math.min(10, selected.intensity + 1) })}>
-                +
-              </button>
+          {intensity !== null && (
+            <>
+            <div className="segmented" role="radiogroup" aria-label={t('marking.layer')}>
+              {LAYERS.map((l) => (
+                <button key={l} type="button" role="radio" aria-checked={selected.layer === l} className={selected.layer === l ? 'seg seg-on' : 'seg'} onClick={() => update(selected.id, { layer: l })}>
+                  {t(`layer.${l}`)}
+                </button>
+              ))}
             </div>
-          </div>
+            <div className="intensity">
+              <label htmlFor="intensity">
+                {t('marking.intensity')}: <strong data-testid="intensity-value">{intensity}</strong>/10
+              </label>
+              <div className="intensity-row">
+                <button type="button" className="icon-btn" aria-label="−1" onClick={() => update(selected.id, { intensity: Math.max(0, intensity - 1) })}>
+                  −
+                </button>
+                <input id="intensity" type="range" min={0} max={10} step={1} value={intensity} onChange={(e) => update(selected.id, { intensity: Number(e.target.value) })} />
+                <button type="button" className="icon-btn" aria-label="+1" onClick={() => update(selected.id, { intensity: Math.min(10, intensity + 1) })}>
+                  +
+                </button>
+              </div>
+            </div>
+            </>
+          )}
           <div className="field">
             <label htmlFor="marking-note">{t('marking.note')}</label>
-            <input id="marking-note" type="text" maxLength={1000} value={selected.note} onChange={(e) => update(selected.id, { note: e.target.value })} />
+            <input
+              id="marking-note"
+              type="text"
+              maxLength={1000}
+              value={selected.note}
+              onChange={(e) => update(selected.id, { note: e.target.value })}
+              aria-describedby={intensity === null ? 'marking-note-hint' : undefined}
+            />
+            {intensity === null && (
+              <p id="marking-note-hint" className="help">
+                {t('marking.needleNoteHint')}
+              </p>
+            )}
           </div>
           <div className="btn-row">
             <button
@@ -207,13 +233,14 @@ export function Legend() {
     <div className="legend" aria-label={t('chart.legend')} role="group">
       {MARKING_TYPES.map((mt) => (
         <span key={mt} className="legend-item">
-          <SymbolIcon type={mt} size={18} />
+          {hasIntensity(mt) && <SymbolIcon type={mt} size={18} />}
           <SymbolIcon type={mt} layer="therapist" size={18} />
           {t(`typeLabel.${mt}`)}
         </span>
       ))}
       <span className="legend-item legend-note">{t('legend.filled')}</span>
       <span className="legend-item legend-note">{t('legend.outline')}</span>
+      <span className="legend-item legend-note">{t('legend.needle')}</span>
     </div>
   );
 }

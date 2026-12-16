@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { REGIONS, VIEW_BOX } from '../src/bodychart/figure';
 import { allRegionIds, clientSideAt, regionAt, viewerHalfOf } from '../src/bodychart/regions';
 import { sampleClient } from '../src/demo/sampleData';
-import { appendToNotes, describeMarking, describeMarkings } from '../src/domain/markingText';
+import { appendToNotes, describeMarking, describeMarkings, needleCount } from '../src/domain/markingText';
 import { migrate } from '../src/domain/migrations';
-import { newSession, type Marking } from '../src/domain/types';
+import { SCHEMA_VERSION, newSession, withType, type Marking } from '../src/domain/types';
 import { validateHistoryDocument } from '../src/domain/validate';
 import { buildHistoryDocument } from '../src/history/codec';
 import { createTranslator, hasKey, markingTextLabels } from '../src/i18n';
@@ -80,6 +80,24 @@ describe('text generated from markings', () => {
     expect(describeMarkings({ markings: [] }, en)).toBe('');
   });
 
+  it('lists needles in their own block, by place and the therapist\'s note, without intensity', () => {
+    const n1: Marking = { ...m, id: 'n1', type: 'needle', intensity: null, regionId: 'forearm', side: 'left', note: 'LI4, 20 min' };
+    const n2: Marking = { ...m, id: 'n2', type: 'needle', intensity: null, regionId: 'lowerLeg', side: 'right' };
+    expect(describeMarking(n1, en)).toBe('Left forearm: needle (LI4, 20 min)');
+    expect(describeMarkings({ markings: [m, n1, n2] }, en)).toBe(
+      "Therapist's findings:\n- Right shoulder: tension 7/10\n\nNeedles (2):\n- Left forearm (LI4, 20 min)\n- Right lower leg",
+    );
+    expect(describeMarkings({ markings: [n2] }, da)).toBe('Nåle (1):\n- Højre underben');
+    expect(needleCount({ markings: [m, n1, n2] })).toBe(2);
+  });
+
+  it('keeps intensity and layer consistent when the type changes', () => {
+    const needle = withType({ ...m, layer: 'client' }, 'needle');
+    expect(needle).toMatchObject({ type: 'needle', intensity: null, layer: 'therapist' });
+    expect(withType(needle, 'pain')).toMatchObject({ type: 'pain', intensity: 5, layer: 'therapist' });
+    expect(withType(m, 'pain').intensity).toBe(7);
+  });
+
   it('never overwrites existing notes', () => {
     expect(appendToNotes('', 'gen')).toBe('gen');
     expect(appendToNotes('Mine  \n', 'gen')).toBe('Mine\n\ngen');
@@ -90,8 +108,10 @@ describe('text generated from markings', () => {
 describe('schema validation', () => {
   const valid = () => buildHistoryDocument(sampleClient(3), 1, 'test');
 
-  it('accepts generated documents', () => {
-    expect(validateHistoryDocument(valid()).ok).toBe(true);
+  it('accepts generated documents, including needles', () => {
+    const d = valid();
+    expect(d.client.sessions.some((s) => s.markings.some((mk) => mk.type === 'needle'))).toBe(true);
+    expect(validateHistoryDocument(d).ok).toBe(true);
   });
 
   it.each([
@@ -107,6 +127,9 @@ describe('schema validation', () => {
     ['control characters in client number', (d: any) => (d.client.clientNumber = 'A\u0000B')],
     ['wrong format', (d: any) => (d.format = 'other')],
     ['negative needles', (d: any) => (d.client.sessions[0].needlesIn = -1)],
+    ['missing intensity on a non-needle marking', (d: any) => (d.client.sessions[0].markings[0].intensity = null)],
+    ['needle with an intensity', (d: any) => Object.assign(d.client.sessions[0].markings[0], { type: 'needle', layer: 'therapist', intensity: 3 })],
+    ['needle on the client layer', (d: any) => Object.assign(d.client.sessions[0].markings[0], { type: 'needle', layer: 'client', intensity: null })],
   ])('rejects %s', (_name, mutate) => {
     const d = valid();
     mutate(d);
@@ -123,7 +146,7 @@ describe('schema validation', () => {
 });
 
 describe('migrations', () => {
-  it('migrates the version 0 draft layout to version 1', () => {
+  it('migrates the version 0 draft layout to the current version', () => {
     const v1 = buildHistoryDocument(sampleClient(1), 1, 'test');
     const s = v1.client.sessions[0]!;
     const v0 = {
@@ -146,6 +169,21 @@ describe('migrations', () => {
     }
   });
 
+  it('reads version 1 documents (before needles) as version 2', () => {
+    expect(SCHEMA_VERSION).toBe(2);
+    const v2 = buildHistoryDocument(sampleClient(3), 1, 'test');
+    const v1 = {
+      ...v2,
+      schemaVersion: 1,
+      client: { ...v2.client, sessions: v2.client.sessions.map((s) => ({ ...s, markings: s.markings.filter((mk) => mk.type !== 'needle') })) },
+    };
+    const m1 = migrate(v1);
+    expect(m1.ok && m1.from).toBe(1);
+    const r = validateHistoryDocument(m1.ok ? m1.value : null);
+    expect(r.ok && r.value.schemaVersion).toBe(2);
+    expect(r.ok && r.value.client).toEqual(v1.client);
+  });
+
   it('refuses documents from a newer schema', () => {
     expect(migrate({ schemaVersion: 99 })).toEqual({ ok: false, reason: 'newer' });
     expect(migrate({})).toEqual({ ok: false, reason: 'unknown' });
@@ -154,5 +192,14 @@ describe('migrations', () => {
   it('defaults checklist answers to not asked', () => {
     expect(Object.values(newSession().checklist).every((v) => v === 'notAsked')).toBe(true);
     expect(newSession().consent).toBe('notAsked');
+  });
+});
+
+describe('shortening text for lists', () => {
+  it('cuts at a word boundary and adds an ellipsis', async () => {
+    const { shorten } = await import('../src/ui/ClientCopyDialog');
+    expect(shorten('Kort tekst', 60)).toBe('Kort tekst');
+    expect(shorten('Stivhed i højre hofte efter løb; værst om morgenen og om aftenen.', 40)).toBe('Stivhed i højre hofte efter løb; værst…');
+    expect(shorten('x'.repeat(80), 10)).toBe(`${'x'.repeat(10)}…`);
   });
 });

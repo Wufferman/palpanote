@@ -1,3 +1,4 @@
+import { regionAt } from '../bodychart/regions';
 import type { Client, LayerId, Marking, MarkingType, Session, Side, ViewId } from '../domain/types';
 import { emptyChecklist } from '../domain/types';
 
@@ -22,29 +23,28 @@ const REASONS = [
   'Hovedpine i tindingerne om eftermiddagen, værst i hverdagene.',
   'Ondt i lænden efter flytning. Svært ved at sidde længe.',
   'Opfølgning. Søvnen er blevet bedre, men kæben er stadig øm.',
-  'Stiffness in the right hip after running; worse in the morning.',
+  'Stivhed i højre hofte efter løb; værst om morgenen.',
   'Uro og træthed. Ønsker en rolig behandling.',
   'Smerter under venstre skulderblad ved løft af børn.',
 ];
 const NOTES = [
   'Arbejdede med kraniel rytme og diafragmer. Mærkbar frigørelse ved occiput. Klienten faldt til ro efter ca. 15 minutter.',
   'Blid kontakt ved sacrum og lænd. Vævet blødere mod slutningen. Ingen ubehag undervejs.',
-  'Akupunktur efter aftale. Nåle placeret og fjernet, antal kontrolleret. Klienten hvilede 20 minutter.',
   'Fokus på skulderåg og nakke. Højre side mere spændt end venstre. Kort snak om pauser og vejrtrækning.',
-  'Treatment focused on the pelvic floor diaphragm and thoracic inlet. Client reported warmth in both feet.',
+  'Arbejde med bækkenbund og thoraxåbning. Klienten mærkede varme i begge fødder.',
   'Rolig session. Arbejde med temporalben og kæbeled; tydelig forskel mellem højre og venstre.',
 ];
 const RESPONSES = [
   'Føler sig lettere og mere afslappet.',
   'Lidt øm bagefter, ellers godt.',
   'Sov godt natten efter sidste behandling.',
-  'Felt calm and a bit tired. No discomfort.',
+  'Rolig og lidt træt. Intet ubehag.',
   'Mærker mere bevægelighed i nakken.',
 ];
 const PLANS = [
   'Ny tid om 2 uger. Klienten prøver daglige strækøvelser for nakken.',
   'Følg op om 3 uger. Vurder behov for akupunktur.',
-  'Next visit in one week, then evaluate.',
+  'Ny tid om en uge, derefter vurdering.',
   'Fortsæt forløb; kontakt egen læge hvis smerterne tiltager.',
 ];
 const MARK_POINTS: Array<{ view: ViewId; regionId: string; x: number; y: number; side: Side }> = [
@@ -60,6 +60,12 @@ const MARK_POINTS: Array<{ view: ViewId; regionId: string; x: number; y: number;
   { view: 'back', regionId: 'sacrum', x: 0.5, y: 0.53, side: 'center' },
 ];
 const TYPES: MarkingType[] = ['pain', 'tension', 'reducedMobility', 'scar', 'avoid'];
+/** Fictional needle positions (view, x, y). Region and side are looked up from the chart. */
+const NEEDLE_SPOTS: Array<[ViewId, number, number]> = [
+  ['front', 0.22, 0.47], ['front', 0.78, 0.47], ['front', 0.18, 0.56], ['front', 0.82, 0.56],
+  ['front', 0.42, 0.84], ['front', 0.58, 0.84], ['front', 0.4, 0.95], ['front', 0.6, 0.95],
+  ['back', 0.4, 0.2], ['back', 0.6, 0.2], ['back', 0.44, 0.42], ['back', 0.56, 0.42],
+];
 const LAYERS: LayerId[] = ['client', 'therapist'];
 
 function pick<T>(r: () => number, list: readonly T[]): T {
@@ -95,6 +101,23 @@ export function sampleSession(r: () => number, date: string, variant: number): S
     });
   }
   const needles = r() < 0.4 ? 4 + Math.floor(r() * 8) : null;
+  for (let i = 0; i < (needles ?? 0); i++) {
+    const [view, x, y] = NEEDLE_SPOTS[(i * 5 + variant) % NEEDLE_SPOTS.length]!;
+    const hit = regionAt(view, x, y);
+    if (!hit) continue;
+    markings.push({
+      id: uuid(r),
+      view,
+      regionId: hit.regionId,
+      side: hit.side,
+      x,
+      y,
+      layer: 'therapist',
+      type: 'needle',
+      intensity: null,
+      note: r() < 0.3 ? pick(r, ['Liggetid 20 min', 'Dybde ca. 1 cm', 'Fjernet efter 15 min']) : '',
+    });
+  }
   return {
     id: uuid(r),
     date,
@@ -104,7 +127,7 @@ export function sampleSession(r: () => number, date: string, variant: number): S
     consent: 'yes',
     checklist: { ...emptyChecklist(), pregnancy: 'no', bloodThinners: r() < 0.2 ? 'yes' : 'no', pacemaker: 'no' },
     markings,
-    treatmentNotes: `${pick(r, NOTES)} ${variant % 2 === 0 ? pick(r, NOTES) : ''}`.trim(),
+    treatmentNotes: [pick(r, NOTES), variant % 2 === 0 ? pick(r, NOTES) : '', needles ? 'Akupunktur efter aftale. Nåle placeret og fjernet, antal kontrolleret.' : ''].filter(Boolean).join(' '),
     clientResponse: pick(r, RESPONSES),
     plan: pick(r, PLANS),
     needlesIn: needles,

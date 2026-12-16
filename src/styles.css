@@ -795,6 +795,33 @@ fieldset {
   font-weight: 600;
 }
 
+/* display: flex hides the native disclosure arrow, so draw one. */
+.options > summary,
+.paste > summary {
+  list-style: none;
+  gap: 0.5rem;
+}
+
+.options > summary::-webkit-details-marker,
+.paste > summary::-webkit-details-marker {
+  display: none;
+}
+
+.options > summary::before,
+.paste > summary::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.35rem 0 0.35rem 0.55rem;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.options[open] > summary::before,
+.paste[open] > summary::before {
+  transform: rotate(90deg);
+}
+
 .options-body {
   display: flex;
   flex-direction: column;
