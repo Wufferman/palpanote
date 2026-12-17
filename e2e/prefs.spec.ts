@@ -53,3 +53,34 @@ test('keyboard shortcuts: Escape closes the marking editor, Ctrl+Z and Ctrl+Shif
   await page.locator('#f-notes').press('ControlOrMeta+z');
   await expect(page.getByTestId('marking')).toHaveCount(1);
 });
+
+test('front and back side by side: place on either view, counts on the view buttons', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('lang-en').click();
+  await createClient(page, 'BOTH-1');
+  await page.getByTestId('view-both').click();
+  await expect(page.getByTestId('chart-front')).toBeVisible();
+  await expect(page.getByTestId('chart-back')).toBeVisible();
+  await expect(page.getByTestId('label-viewer-left').first()).toHaveText('← Right');
+
+  await page.getByTestId('type-needle').click();
+  await tapFigure(page, 'back', 100, 200);
+  await expect(page.getByTestId('marking-editor')).toContainText('needle');
+  await tapFigure(page, 'front', 100, 200);
+  await expect(page.getByTestId('chart-back').getByTestId('marking')).toHaveCount(1);
+  await expect(page.getByTestId('chart-front').getByTestId('marking')).toHaveCount(1);
+  await expect(page.getByTestId('view-count-front')).toHaveText('1');
+  await expect(page.getByTestId('view-count-back')).toHaveText('1');
+
+  // Single view again: the count still shows markings on the hidden side.
+  await page.getByTestId('view-front').click();
+  await expect(page.getByTestId('chart-back')).toHaveCount(0);
+  await expect(page.getByTestId('view-count-back')).toHaveText('1');
+  await page.getByTestId('view-both').click();
+  await page.reload();
+  await page.getByTestId('start-new').click();
+  await page.getByTestId('new-number').fill('BOTH-2');
+  await page.getByTestId('new-create').click();
+  await expect(page.getByTestId('view-both')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('chart-back')).toBeVisible();
+});

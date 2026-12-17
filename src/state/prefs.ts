@@ -3,21 +3,25 @@
  *
  * Requirement 2 forbids storing client data. Preferences are not client data,
  * and this module makes sure they cannot carry any: every value is one of a
- * fixed set (a language code, "front"/"back", a marking type, a layer id, a
+ * fixed set (a language code, "front"/"back"/"both", a marking type, a layer id, a
  * demo brand id) or a boolean. Free text never gets in, whatever a caller
  * passes, because `sanitizePrefs` rebuilds the object from the allowed values
  * on every read and write. This file is the only one in `src/` allowed to
  * touch browser storage (lint rule plus a unit test).
  */
 import { useCallback, useState } from 'react';
-import { LAYERS, MARKING_TYPES, VIEWS, type LayerId, type MarkingType, type ViewId } from '../domain/types';
+import { LAYERS, MARKING_TYPES, VIEWS, type LayerId, type MarkingType } from '../domain/types';
 import { LOCALE_IDS, type Locale } from '../i18n';
 
 export const PREFS_KEY = 'palpanote.prefs';
 
+/** What the chart shows while editing: one view, or front and back side by side. */
+export const CHART_VIEWS = [...VIEWS, 'both'] as const;
+export type ChartView = (typeof CHART_VIEWS)[number];
+
 export interface Prefs {
   locale: Locale;
-  view: ViewId;
+  view: ChartView;
   type: MarkingType;
   layer: LayerId;
   showClient: boolean;
@@ -40,7 +44,7 @@ const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
 
 const CHECKS: { [K in PrefKey]: (v: unknown) => v is Prefs[K] } = {
   locale: oneOf(LOCALE_IDS),
-  view: oneOf(VIEWS),
+  view: oneOf(CHART_VIEWS),
   type: oneOf(MARKING_TYPES),
   layer: oneOf(LAYERS),
   showClient: isBool,

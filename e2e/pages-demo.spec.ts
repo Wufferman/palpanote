@@ -47,3 +47,27 @@ test('GitHub Pages demo works under the repository subpath', async ({ page }) =>
   await expect(page.getByTestId('confirm-sessions')).toHaveText('5');
   expect(failed).toEqual([]);
 });
+
+test('history: search and step between earlier sessions', async ({ page }) => {
+  await page.goto(DEMO);
+  await page.getByTestId('lang-en').click();
+  await page.getByTestId('tab-history').click();
+  await expect(page.getByTestId('history-item')).toHaveCount(5);
+  await page.getByTestId('history-search').fill('HOFTE');
+  await expect(page.getByTestId('history-item')).toHaveCount(1);
+  await page.getByTestId('history-search').fill('behov akupunktur');
+  await expect(page.getByTestId('history-item')).toHaveCount(2);
+  await expect(page.locator('#history-search-count')).toHaveText('2 of 5 sessions match');
+  await page.getByTestId('history-search').fill('');
+  await expect(page.getByTestId('history-item')).toHaveCount(5);
+
+  // The list is newest first; open the newest and step back through the others.
+  await page.getByTestId('history-item').first().click();
+  await expect(page.getByTestId('history-position')).toHaveText('5 of 5');
+  await expect(page.getByTestId('history-newer')).toBeDisabled();
+  await page.getByTestId('history-older').click();
+  await expect(page.getByTestId('history-position')).toHaveText('4 of 5');
+  await expect(page.locator('.col-fields h3')).toHaveText('1 March 2025');
+  await page.getByTestId('history-back').click();
+  await expect(page.getByTestId('history-item')).toHaveCount(5);
+});

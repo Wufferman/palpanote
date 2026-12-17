@@ -3,7 +3,7 @@ import { DEFAULT_FIGURE, type FigureArt } from '../bodychart/figure';
 import { describeMarking } from '../domain/markingText';
 import { LAYERS, MARKING_TYPES, VIEWS, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
 import { markingTextLabels } from '../i18n';
-import { usePref } from '../state/prefs';
+import { CHART_VIEWS, usePref, type ChartView } from '../state/prefs';
 import { BodyChart, SymbolIcon } from './BodyChart';
 import { useUi } from './context';
 
@@ -27,7 +27,9 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
   const figure = useFigure();
   const labels = markingTextLabels(t);
   // Remembered on this device (src/state/prefs.ts): fixed values only, never client data.
-  const [view, setView] = usePref('view', 'front' as ViewId);
+  const [view, setView] = usePref('view', 'front' as ChartView);
+  const shownViews: ViewId[] = view === 'both' ? [...VIEWS] : [view];
+  const countOn = (v: ViewId) => markings.filter((m) => m.view === v).length;
   const [type, setType] = usePref('type', 'tension' as MarkingType);
   const [layer, setLayer] = usePref('layer', 'therapist' as LayerId);
   const [showClient, setShowClient] = usePref('showClient', true);
@@ -109,11 +111,19 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
       </div>
       <div className="toolbar toolbar-split">
         <div className="segmented" role="radiogroup" aria-label={t('session.view')}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'seg seg-on' : 'seg'} onClick={() => setView(v)} data-testid={`view-${v}`}>
-              {t(v === 'front' ? 'chart.front' : 'chart.back')}
-            </button>
-          ))}
+          {CHART_VIEWS.map((v) => {
+            const count = v === 'both' ? 0 : countOn(v);
+            return (
+              <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'seg seg-on' : 'seg'} onClick={() => setView(v)} data-testid={`view-${v}`}>
+                {t(v === 'front' ? 'chart.front' : v === 'back' ? 'chart.back' : 'chart.both')}
+                {count > 0 && (
+                  <span className="seg-count" data-testid={`view-count-${v}`} aria-label={t('chart.markingsOnView', { count })}>
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
         <div className="btn-row">
           <button type="button" className="btn" onClick={onUndo} disabled={!canUndo} aria-keyshortcuts="Control+Z Meta+Z" title={`${t('chart.undo')} (Ctrl/⌘+Z)`} data-testid="undo">
@@ -125,27 +135,33 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
         </div>
       </div>
 
-      <BodyChart
-        view={view}
-        figure={figure[view]}
-        markings={markings}
-        previous={showPrevious && previous ? previous : undefined}
-        visibleLayers={visible}
-        selectedId={selectedId}
-        onPlace={(x, y, hit) => {
-          const m: Marking = { id: newId(), view, regionId: hit.regionId, side: hit.side, x, y, layer: layerFor(type, layer), type, intensity: hasIntensity(type) ? 5 : null, note: '' };
-          onChange([...markings, m]);
-          setSelectedId(m.id);
-          setMessage('');
-        }}
-        onMove={(id, x, y, hit) => update(id, { x, y, regionId: hit.regionId, side: hit.side })}
-        onSelect={(id) => setSelectedId(id)}
-        onDelete={(id) => {
-          onChange(markings.filter((m) => m.id !== id));
-          setSelectedId(null);
-        }}
-        onOutside={() => setMessage(t('chart.outside'))}
-      />
+      <div className={view === 'both' ? 'chart-pair chart-pair-edit' : 'chart-single'}>
+        {shownViews.map((v) => (
+          <BodyChart
+            key={v}
+            view={v}
+            compact={view === 'both'}
+            figure={figure[v]}
+            markings={markings}
+            previous={showPrevious && previous ? previous : undefined}
+            visibleLayers={visible}
+            selectedId={selectedId}
+            onPlace={(x, y, hit) => {
+              const m: Marking = { id: newId(), view: v, regionId: hit.regionId, side: hit.side, x, y, layer: layerFor(type, layer), type, intensity: hasIntensity(type) ? 5 : null, note: '' };
+              onChange([...markings, m]);
+              setSelectedId(m.id);
+              setMessage('');
+            }}
+            onMove={(id, x, y, hit) => update(id, { x, y, regionId: hit.regionId, side: hit.side })}
+            onSelect={(id) => setSelectedId(id)}
+            onDelete={(id) => {
+              onChange(markings.filter((m) => m.id !== id));
+              setSelectedId(null);
+            }}
+            onOutside={() => setMessage(t('chart.outside'))}
+          />
+        ))}
+      </div>
       <p className="help">{t('chart.help')}</p>
       {message && (
         <p className="notice" role="status">
@@ -193,6 +209,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
             <input
               id="marking-note"
               type="text"
+              autoComplete="off"
               maxLength={1000}
               value={selected.note}
               onChange={(e) => update(selected.id, { note: e.target.value })}

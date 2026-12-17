@@ -1,5 +1,6 @@
 import { useState, type Dispatch } from 'react';
-import { todayIso } from '../domain/types';
+import { todayIso, type Session } from '../domain/types';
+import { needleCount } from '../domain/markingText';
 import { formatDate } from '../i18n';
 import { isEditable, type Action, type AppState } from '../state/store';
 import { useUi } from './context';
@@ -12,11 +13,17 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
   const { t, locale } = useUi();
   const [tab, setTab] = useState<Tab>('today');
   const [openSessionId, setOpenSessionId] = useState<string | null>(null);
+  // Kept in memory only, like all client data.
+  const [query, setQuery] = useState('');
   const client = state.client!;
   const current = client.sessions.find((s) => isEditable(state, s.id)) ?? null;
   const earlier = client.sessions.filter((s) => !isEditable(state, s.id));
   const previous = earlier.at(-1) ?? null;
   const opened = earlier.find((s) => s.id === openSessionId) ?? null;
+  const openedIndex = opened ? earlier.indexOf(opened) : -1;
+  const older = openedIndex > 0 ? earlier[openedIndex - 1]! : null;
+  const newer = openedIndex >= 0 && openedIndex < earlier.length - 1 ? earlier[openedIndex + 1]! : null;
+  const matches = [...earlier].reverse().filter((s) => matchesQuery(s, query, formatDate(s.date, locale)));
 
   const tabs: Array<[Tab, string]> = [
     ['today', t('tab.today')],
@@ -66,23 +73,46 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
         {tab === 'history' &&
           (opened ? (
             <div>
-              <button type="button" className="btn" onClick={() => setOpenSessionId(null)}>
-                ← {t('history.back')}
-              </button>
+              <div className="btn-row history-nav">
+                <button type="button" className="btn" onClick={() => setOpenSessionId(null)} data-testid="history-back">
+                  ← {t('history.back')}
+                </button>
+                <span className="history-nav-steps">
+                  <button type="button" className="btn" disabled={!older} onClick={() => older && setOpenSessionId(older.id)} data-testid="history-older">
+                    ‹ {t('history.older')}
+                  </button>
+                  <span className="history-position" data-testid="history-position">
+                    {t('history.position', { n: openedIndex + 1, total: earlier.length })}
+                  </span>
+                  <button type="button" className="btn" disabled={!newer} onClick={() => newer && setOpenSessionId(newer.id)} data-testid="history-newer">
+                    {t('history.newer')} ›
+                  </button>
+                </span>
+              </div>
               <SessionView session={opened} newAddendumIds={state.newAddendumIds} onAddAddendum={(text) => dispatch({ type: 'addAddendum', sessionId: opened.id, text, now: new Date().toISOString() })} />
             </div>
           ) : (
             <section className="card" aria-labelledby="history-title">
               <h2 id="history-title">{t('history.title')}</h2>
               {earlier.length === 0 && <p>{t('history.empty')}</p>}
+              {earlier.length > 1 && (
+                <div className="field history-search">
+                  <label htmlFor="history-search">{t('history.search')}</label>
+                  <input id="history-search" type="search" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} aria-describedby="history-search-count" data-testid="history-search" />
+                  <p id="history-search-count" className="help" role="status">
+                    {query.trim() ? t('history.searchCount', { count: matches.length, total: earlier.length }) : ''}
+                  </p>
+                </div>
+              )}
               <ul className="session-list">
-                {[...earlier].reverse().map((s) => (
+                {matches.map((s) => (
                   <li key={s.id}>
                     <button type="button" className="session-item" onClick={() => setOpenSessionId(s.id)} data-testid="history-item">
                       <span className="session-date">{formatDate(s.date, locale)}</span>
                       <span className="session-reason">{s.reasonForVisit || t('session.empty')}</span>
                       <span className="session-meta">
-                        {s.markings.length} · {t('session.markings').toLowerCase()}
+                        {t('history.markingCount', { count: s.markings.filter((m) => m.type !== 'needle').length })}
+                        {needleCount(s) > 0 && ` · ${t('history.needleCount', { count: needleCount(s) })}`}
                         {s.addenda.length ? ` · ${s.addenda.length} ${t('session.addenda').toLowerCase()}` : ''}
                       </span>
                     </button>
@@ -100,7 +130,7 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
             </p>
             <div className="field">
               <label htmlFor="client-name">{t('client.name')}</label>
-              <input id="client-name" type="text" maxLength={200} value={client.name} onChange={(e) => dispatch({ type: 'updateClient', patch: { name: e.target.value } })} />
+              <input id="client-name" type="text" autoComplete="off" maxLength={200} value={client.name} onChange={(e) => dispatch({ type: 'updateClient', patch: { name: e.target.value } })} />
               <p className="help">{t('privacy.noCpr')}</p>
             </div>
             <TextArea label={t('client.precautions')} value={client.precautions} onChange={(v) => dispatch({ type: 'updateClient', patch: { precautions: v } })} id="client-precautions" />
@@ -110,4 +140,26 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
       </div>
     </div>
   );
+}
+
+/** Case- and accent-insensitive search over a session's text, its marking notes, addenda and date. */
+export function matchesQuery(session: Session, query: string, displayDate: string): boolean {
+  const fold = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase();
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = fold(
+    [
+      session.date,
+      displayDate,
+      session.reasonForVisit,
+      session.indication,
+      session.informationGiven,
+      session.treatmentNotes,
+      session.clientResponse,
+      session.plan,
+      ...session.markings.map((m) => m.note),
+      ...session.addenda.map((a) => a.text),
+    ].join('\n'),
+  );
+  return words.every((w) => haystack.includes(w));
 }

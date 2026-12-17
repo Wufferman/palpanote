@@ -38,7 +38,7 @@ export function SessionForm({ session, previous, canUndo, canRedo, onPatch, onMa
       <div className="col-chart">
         <ChartPanel markings={session.markings} previous={previous?.markings ?? null} canUndo={canUndo} canRedo={canRedo} onChange={onMarkings} onUndo={onUndo} onRedo={onRedo} />
       </div>
-      <form className="col-fields" onSubmit={(e) => e.preventDefault()} aria-label={t('tab.today')}>
+      <form className="col-fields" autoComplete="off" onSubmit={(e) => e.preventDefault()} aria-label={t('tab.today')}>
         <div className="field field-date">
           <label htmlFor="session-date">{t('session.date')}</label>
           <input id="session-date" type="date" required value={session.date} onChange={(e) => e.target.value && onPatch({ date: e.target.value })} />
@@ -129,8 +129,8 @@ export function SessionView({ session, newAddendumIds, onAddAddendum }: ViewProp
     <article className="workspace-grid" aria-label={`${t('pdf.session')} ${formatDate(session.date, locale)}`}>
       <div className="col-chart">
         <div className="chart-pair">
-          <BodyChart view="front" figure={figure.front} markings={session.markings} visibleLayers={visible} readOnly />
-          <BodyChart view="back" figure={figure.back} markings={session.markings} visibleLayers={visible} readOnly />
+          <BodyChart view="front" figure={figure.front} markings={session.markings} visibleLayers={visible} readOnly compact />
+          <BodyChart view="back" figure={figure.back} markings={session.markings} visibleLayers={visible} readOnly compact />
         </div>
         <Legend />
       </div>
@@ -163,7 +163,7 @@ export function SessionView({ session, newAddendumIds, onAddAddendum }: ViewProp
           <p className="help">{t('session.addendumHelp')}</p>
           <div className="field">
             <label htmlFor={`addendum-${session.id}`}>{t('session.addAddendum')}</label>
-            <textarea id={`addendum-${session.id}`} rows={2} maxLength={20000} value={draft} onChange={(e) => setDraft(e.target.value)} />
+            <textarea id={`addendum-${session.id}`} rows={2} maxLength={20000} value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" />
           </div>
           <button
             type="button"

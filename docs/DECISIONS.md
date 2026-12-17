@@ -152,7 +152,7 @@ alternatives considered.
   in even by mistake. The lint rule still bans storage APIs everywhere else,
   a unit test fails if another file in `src/` touches browser storage, and
   the privacy browser test checks that localStorage holds nothing else.
-* Stored: language, chart view, chosen marking type and layer, which layers
+* Stored: language, chart view (front, back or both), chosen marking type and layer, which layers
   are shown, the previous-session overlay, whether display options are open,
   and the demo brand.
 

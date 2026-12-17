@@ -486,6 +486,7 @@ fieldset > legend,
 input[type='text'],
 input[type='number'],
 input[type='date'],
+input[type='search'],
 textarea,
 select {
   font: inherit;
@@ -751,12 +752,76 @@ fieldset {
 
 .chart-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.5rem;
   background: var(--brand-surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 0.5rem;
+}
+
+/* Two charts side by side: each fits its column and the viewport height. */
+.chart-pair .chart-svg {
+  width: min(100%, max(160px, calc((100dvh - 12rem) * 200 / 440)));
+}
+
+/* Side by side, the view name gets its own line so the side labels never collide. */
+.chart-pair .chart-sides {
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  row-gap: 0;
+}
+
+.chart-pair .chart-view-name {
+  order: -1;
+  flex-basis: 100%;
+  text-align: center;
+}
+
+.chart-pair-edit {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+.seg-count {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-left: 0.4em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  background: var(--line);
+  color: var(--brand-text);
+}
+
+.seg-on .seg-count {
+  background: rgba(255, 255, 255, 0.25);
+  color: inherit;
+}
+
+.history-nav {
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.history-nav-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.history-position {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-search {
+  max-width: 28rem;
 }
 
 .marking-editor {
