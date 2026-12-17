@@ -203,3 +203,25 @@ describe('shortening text for lists', () => {
     expect(shorten('x'.repeat(80), 10)).toBe(`${'x'.repeat(10)}…`);
   });
 });
+
+describe('history search', () => {
+  it('matches every word, case-insensitively, across text, marking notes, addenda and date', async () => {
+    const { matchesQuery } = await import('../src/ui/Workspace');
+    const { sampleClient } = await import('../src/demo/sampleData');
+    const s = structuredClone(sampleClient(1).sessions[0]!);
+    s.reasonForVisit = 'Stivhed i højre hofte';
+    s.plan = 'Følg op om 3 uger';
+    s.markings = s.markings.slice(0, 1).map((m) => ({ ...m, note: 'LI4 20 min' }));
+    s.addenda = [{ id: 'a', createdAt: '2026-01-02T10:00:00.000Z', text: 'Rettelse: venstre side' }];
+    expect(matchesQuery(s, '', '')).toBe(true);
+    expect(matchesQuery(s, '  ', '')).toBe(true);
+    expect(matchesQuery(s, 'HOFTE', '')).toBe(true);
+    expect(matchesQuery(s, 'hofte uger', '')).toBe(true);
+    expect(matchesQuery(s, 'hofte zebrafisk', '')).toBe(false);
+    expect(matchesQuery(s, 'li4', '')).toBe(true);
+    expect(matchesQuery(s, 'rettelse', '')).toBe(true);
+    expect(matchesQuery(s, 'januar', '8. januar 2025')).toBe(true);
+    expect(matchesQuery(s, s.date, '')).toBe(true);
+    expect(matchesQuery({ ...s, reasonForVisit: 'Café' }, 'cafe', '')).toBe(true);
+  });
+});

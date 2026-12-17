@@ -23,6 +23,13 @@ All notable changes are listed here. The format follows
   markings; Escape closes the marking editor.
 * Text fields grow with their text (where the browser supports it), so long
   notes need no scrolling inside a small box.
+* "Both" view: front and back side by side while marking today's session, as
+  in the history. The Front and Back buttons show how many markings are on
+  each side, so markings on the hidden side are not forgotten.
+* History search: find earlier sessions by any word in their text, marking
+  notes, addenda or date. The search text is kept in memory only.
+* Older/Newer buttons step through earlier sessions without going back to
+  the list. History items show the number of markings and needles.
 
 ### Changed
 * The client copy contains only what is relevant to the client: their name (if
@@ -37,6 +44,8 @@ All notable changes are listed here. The format follows
   ellipsis.
 * The "Paste history text" and options sections show an open/closed arrow.
 * The container build no longer depends on Docker Hub (rate limits broke CI).
+* Every text field has `autocomplete="off"`, so the browser does not keep
+  typed client text in its own autofill list.
 
 ## [0.1.0] - unreleased
 

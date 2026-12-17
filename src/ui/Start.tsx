@@ -29,6 +29,7 @@ export function NewClientForm({ onCreate, onCancel }: { onCreate: (clientNumber:
   return (
     <form
       className="card"
+      autoComplete="off"
       aria-labelledby="new-title"
       onSubmit={(e) => {
         e.preventDefault();

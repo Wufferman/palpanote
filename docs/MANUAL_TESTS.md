@@ -29,7 +29,8 @@ GitHub Pages demo), Safari on iPadOS.
 | 1.10 | Close client, then Open PDF and pick the saved file. | The summary shows client number, session count, latest date and version. After confirming, the history is back. |
 | 1.11 | Leave the app untouched for 5 minutes. | Client data is hidden. One tap shows it again. |
 | 1.12 | With unexported changes, close the app from the app switcher and reopen it. | The work is gone (expected: no client data is stored in the browser; only preferences such as the language are remembered). This is the documented limitation. |
-| 1.13 | Settings → Safari → Advanced → Website Data. | No stored data for the app other than its offline cache of program files. |
+| 1.13 | Settings → Safari → Advanced → Website Data. | No stored client data: only the offline cache of program files and the small preferences entry (language, view and similar). |
+| 1.15 | In iPad portrait, choose "Both" and place markings on front and back with a finger. | Both figures are large enough to tap accurately; zoom works on each. |
 | 1.14 | Turn on VoiceOver and move through the start screen and session form. | Controls are announced with meaningful names. |
 
 ## 2. Booking-system round trip
@@ -77,6 +78,7 @@ text are expected and are ignored.
 | 4.2 | Developer tools → Application → Storage. | localStorage holds only `palpanote.prefs` with preferences (language, view, marking type, layer, display options, demo brand) and no client data. No sessionStorage, IndexedDB or cookies. Cache Storage contains only program files and brand files. |
 | 4.3 | Open the exported PDF's document properties. | Title has the client number, not the name. No name in the file name. |
 | 4.4 | Check the response headers of the page in your installation. | Content-Security-Policy with `connect-src 'none'` and `frame-ancestors 'none'`. |
+| 4.5 | On the iPad, type in the session fields, export, start a new client and tap a field. | Safari offers no earlier client text as an autofill suggestion. |
 
 ## Results
 

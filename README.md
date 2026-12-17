@@ -34,7 +34,7 @@ At the next visit, open the latest PDF and the full history is back, ready to co
    the latest PDF for this client. Palpanote shows the client number, the
    number of sessions, the latest date and the export version, and you confirm
    that it is the right client and the latest PDF.
-2. **Today's session.** Mark the body chart (front and back; the client's
+2. **Today's session.** Mark the body chart (front, back, or both side by side; the client's
    experience and your findings as separate layers; pain, tension, reduced
    mobility, scar and "avoid here", each with intensity 0-10 and a note, and
    the needles you placed, each with an optional note such as the point). Fill

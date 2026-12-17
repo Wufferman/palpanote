@@ -27,7 +27,7 @@ export function TextArea({ label, value, onChange, rows = 3, help, id }: { label
   return (
     <div className="field">
       <label htmlFor={fieldId}>{label}</label>
-      <textarea id={fieldId} rows={rows} value={value} maxLength={SCHEMA_LIMITS.longText} onChange={(e) => onChange(e.target.value)} spellCheck />
+      <textarea id={fieldId} rows={rows} value={value} maxLength={SCHEMA_LIMITS.longText} onChange={(e) => onChange(e.target.value)} autoComplete="off" spellCheck />
       {help && <p className="help">{help}</p>}
     </div>
   );

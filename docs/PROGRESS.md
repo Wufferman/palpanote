@@ -36,6 +36,9 @@ the browser tests.
 * Follow-up: device preferences in localStorage (D21), keyboard shortcuts,
   growing text fields.
 
+* Follow-up: "Both" chart view with per-side counts, history search and
+  Older/Newer navigation, autocomplete off on every text field.
+
 ## Next (needs the repository owner, see PUBLISHING.md)
 * Done: merged to `main` (Wufferman/palpanote#1); the Pages demo is live at
   https://wufferman.github.io/palpanote/ and was checked in Chromium (loads,

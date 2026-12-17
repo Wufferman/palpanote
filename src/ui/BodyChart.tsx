@@ -14,6 +14,8 @@ export interface BodyChartProps {
   previous?: Marking[] | undefined;
   visibleLayers: Record<LayerId, boolean>;
   readOnly?: boolean;
+  /** Short side labels, for two charts side by side. The sides are always the client's. */
+  compact?: boolean;
   selectedId?: string | null;
   onPlace?: (x: number, y: number, hit: RegionHit) => void;
   onMove?: (id: string, x: number, y: number, hit: RegionHit) => void;
@@ -217,8 +219,10 @@ export function BodyChart(props: BodyChartProps) {
   const shown = markings.filter((m) => m.view === view && visibleLayers[m.layer]);
   const ghosts = (previous ?? []).filter((m) => m.view === view && visibleLayers[m.layer]);
   const half = viewerHalfOf(view, 'right');
-  const leftLabel = t(half === 'viewerLeft' ? 'chart.clientRight' : 'chart.clientLeft');
-  const rightLabel = t(half === 'viewerLeft' ? 'chart.clientLeft' : 'chart.clientRight');
+  const right = props.compact ? 'chart.clientRightShort' : 'chart.clientRight';
+  const left = props.compact ? 'chart.clientLeftShort' : 'chart.clientLeft';
+  const leftLabel = t(half === 'viewerLeft' ? right : left);
+  const rightLabel = t(half === 'viewerLeft' ? left : right);
   const viewName = t(view === 'front' ? 'chart.front' : 'chart.back');
 
   return (

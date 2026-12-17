@@ -61,6 +61,8 @@ describe('preferences', () => {
     expect(sanitizePrefs(null)).toEqual({});
     expect(sanitizePrefs(['en'])).toEqual({});
     expect(sanitizePrefs({ locale: 'constructor' })).toEqual({});
+    expect(sanitizePrefs({ view: 'both' })).toEqual({ view: 'both' });
+    expect(sanitizePrefs({ view: 'sideways' })).toEqual({});
   });
 
   it('are saved under one key and read back', () => {
