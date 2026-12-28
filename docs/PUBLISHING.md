@@ -2,8 +2,8 @@
 
 The repository `Wufferman/palpanote` exists. Development happened on the
 branch `claude/elegant-keller-id3oph`, where CI runs. Merging to `main`,
-enabling GitHub Pages, tagging a release and making the image public are left
-to the repository owner. These are the exact steps.
+enabling GitHub Pages and making the image public are left to the repository
+owner (releases are automatic, see section 3). These are the exact steps.
 
 ## 0. Before publishing: scan for secrets and personal data
 
@@ -53,26 +53,28 @@ The demo is then at https://wufferman.github.io/palpanote/. Check that:
 * the brand switcher changes to "Nordlys Journal" and "Havbris Notes";
 * after one visit, the demo also loads with the network turned off.
 
-## 3. Release v0.1.0 and publish the container image
+## 3. Releases are automatic
 
-Only after CI is green on `main`:
+Nobody tags by hand. After each successful CI run on `main`, the "Publish"
+workflow:
 
-```bash
-git checkout main && git pull
-git tag -a v0.1.0 -m "Palpanote 0.1.0"
-git push origin v0.1.0
-```
+1. publishes the image `ghcr.io/wufferman/palpanote` for linux/amd64 and
+   linux/arm64 as `latest`, `main` and `sha-<commit>` (CI has already
+   smoke-tested it);
+2. reads `version` from `package.json`. If there is no `v<version>` tag yet,
+   it also publishes the image as `<version>` and `<major>.<minor>`, creates
+   the tag and the GitHub release with that version's CHANGELOG section as
+   notes, and attaches the static-hosting downloads:
+   `palpanote-<version>-static.zip` (neutral brand, ready to upload),
+   `palpanote-<version>-static-kit.zip` (export with your own brand using
+   Node.js only) and `SHA256SUMS`. See docs/STATIC_HOSTING.md.
 
-The "Release image" workflow smoke-tests the image, then builds it for
-linux/amd64 and linux/arm64 and pushes it to
-`ghcr.io/wufferman/palpanote` with the tags `0.1.0` and `0.1`. (The same
-workflow also runs after each successful CI run on `main` and publishes
-`latest`, `main` and `sha-<commit>`, so the image exists without a release.)
-Its second job creates the GitHub release for the tag (with generated notes)
-and attaches the static-hosting downloads: `palpanote-0.1.0-static.zip`
-(neutral brand, ready to upload), `palpanote-0.1.0-static-kit.zip` (export
-with your own brand using Node.js only) and `SHA256SUMS`. See
-docs/STATIC_HOSTING.md.
+To release a new version, in a pull request:
+
+* raise `version` in `package.json` (and run `npm install` so the lockfile
+  matches), following semantic versioning;
+* move the CHANGELOG's Unreleased items under `## [<version>] - <date>`;
+* merge once CI is green. The release follows by itself.
 
 New packages on GHCR are private, including the one the first push to `main`
 creates. To make the image public (once; later pushes keep the setting): github.com →
