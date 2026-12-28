@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-demo/
+dist-static/
 .runtime/
 test-results/
 playwright-report/
@@ -12,3 +13,4 @@ coverage/
 .env.*
 *.tsbuildinfo
 /tmp/
+out/

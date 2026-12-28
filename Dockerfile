@@ -34,7 +34,7 @@ WORKDIR /app
 COPY --from=build /src/dist ./dist
 COPY --from=build /src/server ./server
 COPY --from=build /src/brand ./brand
-COPY --from=build /src/LICENSE /src/THIRD_PARTY_NOTICES.md ./
+COPY --from=build /src/package.json /src/LICENSE /src/THIRD_PARTY_NOTICES.md ./
 ENV NODE_ENV=production PORT=8080 BRAND_DIR=/brand
 # Unprivileged user (uid 1000). Every file above is owned by root and read-only to it.
 USER 1000:1000
