@@ -50,6 +50,19 @@ All notable changes are listed here. The format follows
   ellipsis.
 * The "Paste history text" and options sections show an open/closed arrow.
 * The container build no longer depends on Docker Hub (rate limits broke CI).
+* The container image is published to `ghcr.io/wufferman/palpanote` after
+  each successful CI run on `main` (`latest`, `main`, `sha-<commit>`) as well
+  as for version tags, so it can be used without cloning the repository.
+* Fewer GitHub Actions runs: CI runs once per pull request commit (not also
+  for the branch push) and once per merge, older runs of a pull request are
+  cancelled, pure documentation changes skip CI, publishing reuses CI's
+  Docker test, and Dependabot proposes one grouped update a month per
+  ecosystem.
+
+### Security
+* The Pages deploy (and the new image publish) only follow CI runs for pushes
+  to this repository's `main`, never a pull request from a fork branch that
+  is also named `main`.
 * Test tooling: Playwright 1.66. `@types/node` stays on Node.js 22, the oldest
   supported version.
 * Every text field has `autocomplete="off"`, so the browser does not keep

@@ -65,14 +65,17 @@ git push origin v0.1.0
 
 The "Release image" workflow smoke-tests the image, then builds it for
 linux/amd64 and linux/arm64 and pushes it to
-`ghcr.io/wufferman/palpanote` with the tags `0.1.0`, `0.1` and `latest`.
+`ghcr.io/wufferman/palpanote` with the tags `0.1.0` and `0.1`. (The same
+workflow also runs after each successful CI run on `main` and publishes
+`latest`, `main` and `sha-<commit>`, so the image exists without a release.)
 Its second job creates the GitHub release for the tag (with generated notes)
 and attaches the static-hosting downloads: `palpanote-0.1.0-static.zip`
 (neutral brand, ready to upload), `palpanote-0.1.0-static-kit.zip` (export
 with your own brand using Node.js only) and `SHA256SUMS`. See
 docs/STATIC_HOSTING.md.
 
-New packages on GHCR are private. To make the image public: github.com →
+New packages on GHCR are private, including the one the first push to `main`
+creates. To make the image public (once; later pushes keep the setting): github.com →
 your profile → Packages → palpanote → Package settings → Change visibility →
 Public. Then check that it can be pulled without logging in:
 
