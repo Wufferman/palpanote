@@ -12,6 +12,10 @@ updates:
       # Upgrade TypeScript by hand once typescript-eslint supports the new major.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # Type definitions follow the oldest supported Node.js (22, see engines),
+      # so code that only works on newer Node.js fails the type check.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

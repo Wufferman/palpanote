@@ -18,12 +18,17 @@ the app, the package, the Docker image and the docs.
 - Conventional Commits. Run lint, type check and tests before each commit.
 - Never put personal data, emails, local paths or private hostnames in the repo.
 
-## Environment notes (checked 2026-12-16)
-- Node 22 and npm 10. Use the preinstalled Playwright Chromium; do not reinstall it.
-- WebKit for Playwright: install it with
-  `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npx playwright install webkit`
-  and `... npx playwright install-deps webkit`. Pin `@playwright/test` to the
-  version of the preinstalled `playwright` package.
+## Environment notes (checked 2026-12-28)
+- Node 22 and npm 10.
+- Playwright: the project's `@playwright/test` (1.66) is newer than the
+  preinstalled browsers in `/opt/pw-browsers` (1.63). Leave those alone and
+  download the matching browsers to the default cache instead:
+  `env -u PLAYWRIGHT_BROWSERS_PATH npx playwright install chromium webkit`
+  and `env -u PLAYWRIGHT_BROWSERS_PATH npx playwright install-deps chromium webkit`.
+  Run the browser tests and `scripts/screenshots.mjs` with
+  `env -u PLAYWRIGHT_BROWSERS_PATH` in front as well. CI installs its own browsers.
+- Keep `@types/node` on the oldest supported Node.js major (22); Dependabot
+  skips its major updates.
 - Docker: the daemon is not started automatically. Start it with `dockerd &`.
   Docker Hub rate-limits pulls (HTTP 429), so pull base images from
   `public.ecr.aws/docker/library/...` (for example `node:22-alpine`) and
