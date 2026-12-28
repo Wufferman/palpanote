@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react';
+import { useEffect, useState, type DragEvent } from 'react';
 import { decodeHistory, type DecodeProblem, type DecodeResult } from '../history/codec';
 import type { HistoryDocument } from '../domain/types';
 import { formatDate } from '../i18n';
@@ -59,7 +59,14 @@ export function ProblemReport({ problem }: { problem: DecodeProblem | { code: 'n
   );
 }
 
-export function ImportPanel({ onImport, onCancel }: { onImport: (doc: HistoryDocument) => void; onCancel: () => void }) {
+interface ImportPanelProps {
+  onImport: (doc: HistoryDocument) => void;
+  onCancel: () => void;
+  /** A PDF dropped on the window, read as soon as the panel opens. */
+  file?: File | null;
+}
+
+export function ImportPanel({ onImport, onCancel, file }: ImportPanelProps) {
   const { t, locale } = useUi();
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const [pasted, setPasted] = useState('');
@@ -86,6 +93,14 @@ export function ImportPanel({ onImport, onCancel }: { onImport: (doc: HistoryDoc
       })(),
     );
   }
+
+  useEffect(() => {
+    // Reading reports back through state once the file has been read.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (file) void readFile(file);
+    // Only a newly dropped file starts a read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [file]);
 
   async function readPasted() {
     await handle(decodeHistory(pasted));

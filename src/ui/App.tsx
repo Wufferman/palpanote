@@ -16,6 +16,14 @@ import { Workspace } from './Workspace';
 import { demoDocument } from './demo';
 
 export const IDLE_MS = 5 * 60 * 1000;
+/** How long changes may stay unexported before the app reminds the user. */
+export const NUDGE_MS = 15 * 60 * 1000;
+const MINUTE = 60 * 1000;
+
+/** Whether a drag carries files (not text or a link). */
+function hasFiles(e: DragEvent): boolean {
+  return e.dataTransfer?.types.includes('Files') ?? false;
+}
 
 type Screen = 'start' | 'new' | 'import';
 type DialogKind = 'export' | 'copy' | 'close' | null;
@@ -33,6 +41,77 @@ export function App() {
   const t = useMemo(() => createTranslator(locale), [locale]);
   const dirty = useMemo(() => hasUnexportedChanges(state), [state]);
   const [hidden, reveal] = useIdle(IDLE_MS, state.client !== null);
+  const [dropped, setDropped] = useState<File | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  // Time since the changes became unexported. Only times are kept, in memory.
+  const [dirtySince, setDirtySince] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [snoozedUntil, setSnoozedUntil] = useState(0);
+  useEffect(() => {
+    if (!dirty) return;
+    const start = Date.now();
+    const tick = () => setNow(Date.now());
+    const first = window.setTimeout(() => {
+      setDirtySince((d) => d ?? start);
+      tick();
+    }, 0);
+    const timer = window.setInterval(tick, 30 * 1000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(timer);
+      setDirtySince(null);
+      setSnoozedUntil(0);
+    };
+  }, [dirty]);
+  const unexportedMs = dirty && dirtySince !== null ? Math.max(0, now - dirtySince) : 0;
+  const nudge = dirty && unexportedMs >= NUDGE_MS && now >= snoozedUntil && dialog === null && !hidden;
+
+  // A PDF dropped anywhere on the window opens it, when no client is open.
+  // With a client open a drop does nothing: the browser must not replace the
+  // app with the PDF, which would lose the unexported work.
+  const acceptsDrop = state.client === null && !hidden;
+  useEffect(() => {
+    let depth = 0;
+    const onEnter = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth += 1;
+      if (acceptsDrop) setDragging(true);
+    };
+    const onLeave = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    };
+    const onOver = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = acceptsDrop ? 'copy' : 'none';
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth = 0;
+      setDragging(false);
+      // The import screen's own drop zone has handled it already.
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      const file = e.dataTransfer?.files[0];
+      if (acceptsDrop && file) {
+        setDropped(file);
+        setScreen('import');
+      }
+    };
+    window.addEventListener('dragenter', onEnter);
+    window.addEventListener('dragleave', onLeave);
+    window.addEventListener('dragover', onOver);
+    window.addEventListener('drop', onDrop);
+    return () => {
+      window.removeEventListener('dragenter', onEnter);
+      window.removeEventListener('dragleave', onLeave);
+      window.removeEventListener('dragover', onOver);
+      window.removeEventListener('drop', onDrop);
+    };
+  }, [acceptsDrop]);
 
   useEffect(() => applyBrandColors(brand), [brand]);
   useEffect(() => {
@@ -51,7 +130,16 @@ export function App() {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
 
-  const status = !state.client ? null : dirty ? t('status.unexported') : state.baseline ? t('status.exported') : t('status.noChanges');
+  const minutes = Math.floor(unexportedMs / MINUTE);
+  const status = !state.client
+    ? null
+    : dirty
+      ? minutes >= 1
+        ? t('status.unexportedFor', { min: minutes })
+        : t('status.unexported')
+      : state.baseline
+        ? t('status.exported')
+        : t('status.noChanges');
 
   return (
     <Ui.Provider value={{ t, locale, brand }}>
@@ -121,6 +209,12 @@ export function App() {
         🔒 {t('privacy.notice')}. {t('privacy.notEncrypted')}
       </p>
 
+      {dragging && (
+        <div className="drop-overlay" aria-hidden="true" data-testid="drop-overlay">
+          <p>{t('import.dropWindow')}</p>
+        </div>
+      )}
+
       <main className="main" id="main">
         {hidden ? (
           <section className="card idle" role="alertdialog" aria-labelledby="idle-title" data-testid="idle-overlay">
@@ -144,6 +238,19 @@ export function App() {
                 {t('client.close')}
               </button>
             </div>
+            {nudge && (
+              <div className="nudge" role="alert" data-testid="export-nudge">
+                <p>{t('nudge.text', { min: minutes })}</p>
+                <div className="btn-row">
+                  <button type="button" className="btn" onClick={() => setSnoozedUntil(now + NUDGE_MS)} data-testid="nudge-later">
+                    {t('nudge.later')}
+                  </button>
+                  <button type="button" className="btn btn-primary" onClick={() => setDialog('export')} data-testid="nudge-export">
+                    {t('nudge.export')}
+                  </button>
+                </div>
+              </div>
+            )}
             <Workspace state={state} dispatch={dispatch} />
           </>
         ) : screen === 'new' ? (
@@ -155,7 +262,17 @@ export function App() {
             }}
           />
         ) : screen === 'import' ? (
-          <ImportPanel onCancel={() => setScreen('start')} onImport={(document) => dispatch({ type: 'import', document })} />
+          <ImportPanel
+            file={dropped}
+            onCancel={() => {
+              setDropped(null);
+              setScreen('start');
+            }}
+            onImport={(document) => {
+              setDropped(null);
+              dispatch({ type: 'import', document });
+            }}
+          />
         ) : (
           <StartScreen onNew={() => setScreen('new')} onImport={() => setScreen('import')} />
         )}
@@ -182,7 +299,17 @@ export function App() {
       </footer>
 
       {state.client && dialog === 'export' && (
-        <ExportDialog client={state.client} nextVersion={state.exportVersion + 1} onExported={(document) => dispatch({ type: 'exported', document })} onClose={() => setDialog(null)} />
+        <ExportDialog
+          client={state.client}
+          nextVersion={state.exportVersion + 1}
+          onExported={(document) => dispatch({ type: 'exported', document })}
+          onClose={() => setDialog(null)}
+          onCloseClient={() => {
+            dispatch({ type: 'close' });
+            setDialog(null);
+            setScreen('start');
+          }}
+        />
       )}
       {state.client && dialog === 'copy' && <ClientCopyDialog client={state.client} onClose={() => setDialog(null)} />}
       {state.client && dialog === 'close' && (

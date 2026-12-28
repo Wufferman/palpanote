@@ -24,7 +24,7 @@ GitHub Pages demo), Safari on iPadOS.
 | 1.5 | Pinch to zoom, drag with two fingers, place a marking while zoomed, drag a marking. | Zoom and pan work; the page itself does not zoom or scroll by accident. |
 | 1.6 | Rotate between portrait and landscape. | Layout adapts; no data lost; the chart stays usable. |
 | 1.7 | Fill every field, including æ, ø and å, and a needles-in/out mismatch. | The mismatch warning shows; export asks for confirmation. |
-| 1.8 | Export PDF (still offline). | Safari shows a download or share sheet. The app asks whether the file was saved. |
+| 1.8 | Export PDF (still offline), then Share PDF → Save to Files. | The share sheet opens with the PDF; after saving, the app says the PDF was shared and the header says all changes are exported. With Save PDF instead, the app asks whether the file was saved. |
 | 1.9 | Save to Files. Open the PDF in Files. | The readable part, body chart and history pages show correctly, with æ, ø and å. |
 | 1.10 | Close client, then Open PDF and pick the saved file. | The summary shows client number, session count, latest date and version. After confirming, the history is back. |
 | 1.11 | Leave the app untouched for 5 minutes. | Client data is hidden. One tap shows it again. |
