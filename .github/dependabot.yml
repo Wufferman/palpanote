@@ -1,12 +1,14 @@
 version: 2
 updates:
+# Monthly, one pull request per ecosystem, to keep CI runs few. Security
+# updates are not affected by this and still arrive as soon as needed.
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
-      dev-dependencies:
-        dependency-type: development
+      npm:
+        patterns: ["*"]
     ignore:
       # typescript-eslint supports TypeScript up to 6.x (docs/DECISIONS.md, D1).
       # Upgrade TypeScript by hand once typescript-eslint supports the new major.
@@ -20,6 +22,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /
     schedule:

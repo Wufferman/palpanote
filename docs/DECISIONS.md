@@ -183,3 +183,17 @@ alternatives considered.
   (never outside the folder). Other files are never deleted.
 * Trade-off: the brand is applied at export, not at start; changing it means
   exporting and uploading again.
+
+## D24. GitHub Actions: one run per change, publishing after CI
+* CI runs for pull requests and for pushes to `main`, not for every branch
+  push, so each pull request commit is tested once. A newer commit cancels
+  the older run of the same pull request; runs on `main` are never cancelled.
+  Pure documentation changes (docs/, README and similar) skip CI.
+* The Pages demo and the container image (`latest`, `main`, `sha-<commit>`)
+  are published from `workflow_run` after CI succeeds on `main`, so the image
+  build reuses CI's Docker smoke test. Version tags still run the smoke test
+  themselves, as no CI run precedes a tag.
+* `workflow_run` filters on the branch name of the triggering run, which a
+  fork can also call `main`. Both publishing workflows therefore require a
+  successful run for a `push` event in this repository.
+* Dependabot: monthly, one grouped pull request per ecosystem.

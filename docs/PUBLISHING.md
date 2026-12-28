@@ -66,8 +66,8 @@ git push origin v0.1.0
 The "Release image" workflow smoke-tests the image, then builds it for
 linux/amd64 and linux/arm64 and pushes it to
 `ghcr.io/wufferman/palpanote` with the tags `0.1.0` and `0.1`. (The same
-workflow also runs on every push to `main` and publishes `latest`, `main` and
-`sha-<commit>`, so the image exists without a release.)
+workflow also runs after each successful CI run on `main` and publishes
+`latest`, `main` and `sha-<commit>`, so the image exists without a release.)
 Its second job creates the GitHub release for the tag (with generated notes)
 and attaches the static-hosting downloads: `palpanote-0.1.0-static.zip`
 (neutral brand, ready to upload), `palpanote-0.1.0-static-kit.zip` (export

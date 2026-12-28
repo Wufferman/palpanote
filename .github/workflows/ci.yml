@@ -1,17 +1,33 @@
 name: CI
 
+# Runs once per pull request commit and once per merge to main (the Pages
+# demo and the published image wait for the run on main). Branch pushes
+# without a pull request are not tested; open a pull request, or start the
+# workflow by hand. Pure documentation changes do not run it.
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
+    paths-ignore: &docs-only
+      - "docs/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "CONTRIBUTING.md"
+      - "SECURITY.md"
+      - "CLAUDE.md"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/pull_request_template.md"
   pull_request:
+    paths-ignore: *docs-only
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A newer commit on the same pull request cancels the older run. Runs on main
+# are never cancelled, so every merge is tested and can be published.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
