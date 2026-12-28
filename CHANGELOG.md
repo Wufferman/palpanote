@@ -31,6 +31,12 @@ All notable changes are listed here. The format follows
 * Older/Newer buttons step through earlier sessions without going back to
   the list. History items show the number of markings and needles.
 
+* Static hosting: `npm run export -- --brand <folder> --out <folder>` (also
+  from the Docker image or a Node.js-only kit) writes the app with a brand
+  built in, for any web server that serves files. Includes `.htaccess`,
+  `_headers` and an nginx example for the security headers. Releases attach
+  a ready-to-upload zip and the kit. See docs/STATIC_HOSTING.md.
+
 ### Changed
 * The client copy contains only what is relevant to the client: their name (if
   entered), reason for visit, information given, the body chart, treatment

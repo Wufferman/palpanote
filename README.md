@@ -117,6 +117,23 @@ and mount it at `/brand`. No rebuild needed. See
 docker run -d -p 127.0.0.1:8080:8080 -v "$PWD/my-brand:/brand:ro" ghcr.io/wufferman/palpanote:latest
 ```
 
+### On a static web server (no Docker, no Node.js on the server)
+
+Palpanote is only files, so any web server that serves files can host it:
+Apache, nginx, IIS, a NAS, Netlify, Cloudflare Pages and similar. Export it
+with your brand built in, then upload the folder:
+
+```bash
+npm run build && npm run export -- --brand ./my-brand --out ./site
+```
+
+The export can also run from the Docker image or from a small kit that needs
+only Node.js. The release page has a ready-to-upload zip with the neutral
+brand. The page's security policy travels inside the page; `.htaccess` (Apache)
+and `_headers` (Netlify, Cloudflare Pages) add the remaining headers, and
+[deploy/nginx-static.conf](deploy/nginx-static.conf) does the same for nginx.
+See [docs/STATIC_HOSTING.md](docs/STATIC_HOSTING.md).
+
 ### Without Docker
 
 Requires Node.js 22.
@@ -151,6 +168,7 @@ see [docs/DEMO.md](docs/DEMO.md).
 | Document | Content |
 | --- | --- |
 | [docs/WHITE_LABEL.md](docs/WHITE_LABEL.md) | Brand folder, Docker, HTTPS, reverse proxy. |
+| [docs/STATIC_HOSTING.md](docs/STATIC_HOSTING.md) | Exporting with your brand for a static web server (Apache, nginx, IIS, Netlify, ...). |
 | [docs/HISTORY_FORMAT.md](docs/HISTORY_FORMAT.md) | The PNH1 history format and the standalone decoder `tools/decode-history.mjs`. |
 | [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md) | Checks on a real iPad, with your booking system and with PDF viewers. |
 | [docs/PAGE_COUNT.md](docs/PAGE_COUNT.md) | How many pages the history takes at 5, 20 and 50 sessions. |

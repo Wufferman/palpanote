@@ -162,3 +162,24 @@ alternatives considered.
   frontend built into current Docker supports everything the Dockerfile uses
   (including the secret mount, D17), and the base images come from
   public.ecr.aws, so the build no longer needs Docker Hub at all.
+
+## D23. Static export with the brand built in
+* Reason: some clinics can only host plain files. The app needs no server
+  code, so `server/export-static.mjs` writes the built app plus the files the
+  container would generate for a brand (`index.html`, `manifest.webmanifest`,
+  `sw.js`, `brand/`), using the same generator and the same brand validation.
+  It uses Node.js built-ins only, so it runs from the source tree, from the
+  Docker image (no Node.js on the host) and from a release kit.
+* Headers: the page CSP is written as a meta tag (as on GitHub Pages), so the
+  no-network rule holds on every server. `frame-ancestors` and the other
+  headers cannot be set from a meta tag; the export adds `.htaccess` (Apache)
+  and `_headers` (Netlify, Cloudflare Pages), and `deploy/nginx-static.conf`
+  covers nginx. `_headers` sets the page policy only on the HTML paths,
+  because those hosts merge every matching rule and `sw.js` needs
+  `connect-src 'self'`. Verified on Apache 2.4 and nginx 1.24 in Chromium.
+* Safety: the export validates the brand before touching the output folder,
+  refuses a folder with other files unless `--force` is given, and on
+  re-export deletes only the files listed in its `.palpanote-export` file
+  (never outside the folder). Other files are never deleted.
+* Trade-off: the brand is applied at export, not at start; changing it means
+  exporting and uploading again.

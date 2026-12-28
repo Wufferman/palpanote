@@ -2,7 +2,9 @@
 
 Palpanote can carry a clinic's own name, colours, logo, icons, PDF header and
 footer, and body figure. Everything is set in one folder, mounted at `/brand`
-in the container. No rebuild is needed.
+in the container. No rebuild is needed. For a static web server, the same
+folder is built into the files by the export command; see
+[STATIC_HOSTING.md](STATIC_HOSTING.md).
 
 The privacy behaviour cannot be changed by a brand. A brand cannot add
 scripts, fonts, analytics or external requests, and cannot hide the privacy
@@ -46,7 +48,7 @@ English).
 * `colors` (required): six `#RRGGBB` colours. Contrast is checked at start-up.
   Text below WCAG AA contrast gives a warning in the log, not an error.
 * `defaultLanguage`: `da` or `en`. Users can switch language in the app; the
-  choice is not stored (the app stores nothing in the browser).
+  choice is remembered on that device as a preference (never client data).
 * `pdf.header` and `pdf.footer`: printed on every PDF page. They default to
   the clinic name and address.
 * `privacyPolicyUrl` and `support.url` must be `https://` links. They open in

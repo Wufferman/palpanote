@@ -115,6 +115,22 @@ check "baked-in brand is applied" 'get /brand/brand.js | grep -q "Havbris Notes"
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 docker rmi "$NAME-from" >/dev/null 2>&1 || true
 
+echo "7. Static export from the image (no Node.js needed on the host)"
+mkdir -p "$WORK/static-out"
+set +e
+OUT="$(docker run --rm --read-only --network none --user "$(id -u):$(id -g)" -v "$ROOT/brand-examples/nordlys:/brand:ro" -v "$WORK/static-out:/out" "$IMAGE" node /app/server/export-static.mjs --out /out 2>&1)"
+CODE=$?
+set -e
+check "export exits cleanly" '[ "$CODE" -eq 0 ]'
+check "exported page carries the brand and a CSP meta tag" 'grep -q "<title>Nordlys Journal</title>" "$WORK/static-out/index.html" && grep -q "http-equiv=\"Content-Security-Policy\"" "$WORK/static-out/index.html"'
+check "exported files include the brand script, service worker and header files" '[ -f "$WORK/static-out/brand/brand.js" ] && [ -f "$WORK/static-out/sw.js" ] && [ -f "$WORK/static-out/.htaccess" ] && [ -f "$WORK/static-out/_headers" ]'
+set +e
+OUT="$(docker run --rm --read-only --network none --user "$(id -u):$(id -g)" -v "$WORK/hide:/brand:ro" -v "$WORK/static-out:/out" "$IMAGE" node /app/server/export-static.mjs --out /out 2>&1)"
+CODE=$?
+set -e
+check "an invalid brand stops the export" '[ "$CODE" -ne 0 ] && printf "%s" "$OUT" | grep -q hidePrivacyNotice'
+check "the earlier export is left as it was" 'grep -q "<title>Nordlys Journal</title>" "$WORK/static-out/index.html"'
+
 echo
 if [ "$FAILURES" -gt 0 ]; then echo "$FAILURES check(s) failed"; exit 1; fi
 echo "All Docker checks passed"
