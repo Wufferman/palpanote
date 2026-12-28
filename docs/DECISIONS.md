@@ -212,3 +212,8 @@ alternatives considered.
   client open, the drop is stopped and ignored: replacing the current client
   by a drop would be easy to do by accident, and the browser's own handling
   (showing the PDF instead of the app) would lose unexported work.
+* After a successful export, "Close client" is the focused, primary button
+  and "Keep working" the other choice. The client is not closed on its own:
+  the done screen keeps the upload and delete reminder readable, and closing
+  the dialog in any other way (Escape, the close button) keeps the client
+  open, so nothing is cleared by accident.

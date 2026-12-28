@@ -65,6 +65,8 @@ First release.
 * The header shows how long changes have been unexported ("Not exported ·
   12 min"), and after 15 minutes a reminder offers "Export now" or "Later".
   Only times are kept, in memory.
+* After a successful export, "Close client" is the default next step (with
+  "Keep working" beside it), so a visit reads as open, edit, save and close.
 * Drop a PDF anywhere on the window to open it. While a client is open a
   drop does nothing, so a stray PDF can no longer replace the app and lose
   unexported work.

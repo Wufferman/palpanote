@@ -299,7 +299,17 @@ export function App() {
       </footer>
 
       {state.client && dialog === 'export' && (
-        <ExportDialog client={state.client} nextVersion={state.exportVersion + 1} onExported={(document) => dispatch({ type: 'exported', document })} onClose={() => setDialog(null)} />
+        <ExportDialog
+          client={state.client}
+          nextVersion={state.exportVersion + 1}
+          onExported={(document) => dispatch({ type: 'exported', document })}
+          onClose={() => setDialog(null)}
+          onCloseClient={() => {
+            dispatch({ type: 'close' });
+            setDialog(null);
+            setScreen('start');
+          }}
+        />
       )}
       {state.client && dialog === 'copy' && <ClientCopyDialog client={state.client} onClose={() => setDialog(null)} />}
       {state.client && dialog === 'close' && (

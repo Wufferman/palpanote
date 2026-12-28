@@ -46,7 +46,8 @@ At the next visit, open the latest PDF and the full history is back, ready to co
    lines of text. Palpanote re-reads the PDF and checks the history before you
    save it. On iPad, **Share PDF** hands it straight to Files or your booking
    system's app. The header shows how long changes have been unexported, and
-   after 15 minutes the app reminds you to export. File name: `<client-number>_<date>_v<n>.pdf`, never the client's
+   after 15 minutes the app reminds you to export. Once the PDF is saved,
+   **Close client** is the default next step (or choose Keep working). File name: `<client-number>_<date>_v<n>.pdf`, never the client's
    name.
 4. **Upload the PDF to your journal or booking system**, then delete local
    copies. Next time, start again at step 1.

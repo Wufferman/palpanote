@@ -19,9 +19,11 @@ interface Props {
   nextVersion: number;
   onExported: (doc: HistoryDocument) => void;
   onClose: () => void;
+  /** Closes the client after a successful export (the default next step). */
+  onCloseClient: () => void;
 }
 
-export function ExportDialog({ client, nextVersion, onExported, onClose }: Props) {
+export function ExportDialog({ client, nextVersion, onExported, onClose, onCloseClient }: Props) {
   const { t, locale, brand } = useUi();
   const [phase, setPhase] = useState<Phase>({ kind: 'confirm' });
   const [needlesOk, setNeedlesOk] = useState(false);
@@ -172,9 +174,13 @@ export function ExportDialog({ client, nextVersion, onExported, onClose }: Props
               <li>{t('export.reminderUpload', { file: phase.filename })}</li>
               <li>{t('export.reminderDelete')}</li>
             </ol>
+            <p className="help">{t('export.closeClientHelp')}</p>
             <div className="btn-row">
-              <button type="button" className="btn btn-primary" onClick={onClose} data-testid="export-close">
-                {t('export.close')}
+              <button type="button" className="btn" onClick={onClose} data-testid="export-close">
+                {t('export.keepWorking')}
+              </button>
+              <button type="button" className="btn btn-primary" onClick={onCloseClient} autoFocus data-testid="export-close-client">
+                {t('export.closeClient')}
               </button>
             </div>
           </>

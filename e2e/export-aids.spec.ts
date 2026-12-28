@@ -141,3 +141,22 @@ test('a PDF dropped anywhere on the window opens it; with a client open a drop d
   await expect(page.getByTestId('client-id')).toContainText('DROP-1');
   await closeClient(page);
 });
+
+test('after a successful export, closing the client is the default next step', async ({ page }) => {
+  await useDownloadSaving(page);
+  await page.goto('/');
+  await createClient(page, 'CL-1');
+  await tapFigure(page, 'front', 100, 200);
+  await page.getByTestId('export-open').click();
+  await page.getByTestId('export-create').click();
+  await expect(page.getByTestId('export-verified')).toBeVisible({ timeout: 60_000 });
+  await Promise.all([page.waitForEvent('download'), page.getByTestId('export-save').click()]);
+  await page.getByTestId('export-yes-saved').click();
+  const closeClient = page.getByTestId('export-close-client');
+  await expect(closeClient).toBeFocused();
+  await expect(closeClient).toHaveClass(/btn-primary/);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('start-new')).toBeVisible();
+  await expect(page.getByTestId('client-id')).toHaveCount(0);
+  await expect(page.getByText('CL-1')).toHaveCount(0);
+});
