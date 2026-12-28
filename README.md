@@ -103,8 +103,15 @@ Open http://localhost:8080. To use it from an iPad, put it behind HTTPS (see
 [deploy/](deploy/)): browsers only install the app and keep it offline on
 `https://` or `localhost`. `docker-compose.yml` has a complete setup.
 
-The image is published once the first release is tagged; until then build it
-with `docker build -t palpanote .`.
+No clone or build needed: the image is published to the GitHub container
+registry for linux/amd64 and linux/arm64 (Intel and ARM, such as a Raspberry
+Pi or an Apple silicon Mac).
+
+| Tag | Contains |
+| --- | --- |
+| `latest`, `main` | The newest version on `main` (only changes after all tests pass). |
+| `0.1.0`, `0.1` | A released version. Pin one of these for a fixed version. |
+| `sha-<commit>` | An exact build of `main`. |
 
 ### Your own brand
 
