@@ -31,7 +31,7 @@ At the next visit, open the latest PDF and the full history is back, ready to co
 ## How it works
 
 1. **New client or open PDF.** Start a new client with a client number, or open
-   the latest PDF for this client. Palpanote shows the client number, the
+   the latest PDF for this client (or drop it anywhere on the window). Palpanote shows the client number, the
    number of sessions, the latest date and the export version, and you confirm
    that it is the right client and the latest PDF.
 2. **Today's session.** Mark the body chart (front, back, or both side by side; the client's
@@ -44,7 +44,9 @@ At the next visit, open the latest PDF and the full history is back, ready to co
 3. **Export PDF.** The PDF has today's readable record with the body chart,
    then "History for the app - do not edit": the whole record, all sessions, as
    lines of text. Palpanote re-reads the PDF and checks the history before you
-   save it. File name: `<client-number>_<date>_v<n>.pdf`, never the client's
+   save it. On iPad, **Share PDF** hands it straight to Files or your booking
+   system's app. The header shows how long changes have been unexported, and
+   after 15 minutes the app reminds you to export. File name: `<client-number>_<date>_v<n>.pdf`, never the client's
    name.
 4. **Upload the PDF to your journal or booking system**, then delete local
    copies. Next time, start again at step 1.
@@ -77,8 +79,9 @@ Please read these before using Palpanote with real clients.
   exists. It shows the export version and date so you can check.
 * **One client at a time, one device at a time.** There is no sync, no
   multi-user support and no merging of two PDFs edited in parallel.
-* **Saving on iPad** goes through Safari's download or share sheet. The app
-  cannot tell whether the file was saved and asks you to confirm.
+* **Saving on iPad:** with Share PDF the app knows when the share was
+  completed. With Save PDF (a download) it cannot tell whether the file was
+  kept and asks you to confirm.
 * **Screen privacy.** Client data is hidden after 5 minutes of inactivity, but
   the device's own screen lock is the real protection.
 * **Documentation only.** Palpanote never suggests points, diagnoses or

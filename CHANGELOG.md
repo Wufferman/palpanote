@@ -6,7 +6,30 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-28
+
+First release.
+
 ### Added
+* Body chart with front and back views, client and therapist layers, five
+  marking types with intensity 0-10 and notes, zoom, pan and undo/redo.
+* Session record: reason for visit, indication, information given, consent,
+  safety checklist, treatment notes, client response, plan, needles in/out
+  with mismatch warning, and addenda for earlier sessions.
+* Record PDF generated in the browser: readable record of today's session
+  with body chart and legend, followed by the full history as text lines
+  (format PNH1, see docs/HISTORY_FORMAT.md). Each export is re-read and
+  verified before it can be saved.
+* Import from PDF (drop, pick or paste), with a clear report of missing or
+  damaged lines and no partial imports.
+* Client copy with chosen sessions and no history.
+* Comparison with the previous session (overlay and copy).
+* Danish and English user interface.
+* Offline use as an installable web app.
+* White labelling through one `/brand` folder, validated at container start.
+* Container image (non-root, read-only filesystem, health check) and GitHub
+  Pages demo with fictional data and two example brands.
+* Standalone history decoder (`tools/decode-history.mjs`).
 * Needle markings: tap the body chart with "Needle" to record where each
   needle was placed, with an optional note (for example point name, depth or
   retention time). Needles are shown with a plus symbol on screen and in the
@@ -30,12 +53,21 @@ All notable changes are listed here. The format follows
   notes, addenda or date. The search text is kept in memory only.
 * Older/Newer buttons step through earlier sessions without going back to
   the list. History items show the number of markings and needles.
-
 * Static hosting: `npm run export -- --brand <folder> --out <folder>` (also
   from the Docker image or a Node.js-only kit) writes the app with a brand
   built in, for any web server that serves files. Includes `.htaccess`,
   `_headers` and an nginx example for the security headers. Releases attach
   a ready-to-upload zip and the kit. See docs/STATIC_HOSTING.md.
+* Share PDF (on iPad, iPhone and browsers with a system share sheet): hands
+  the verified PDF to Files or the booking system's app. A completed share
+  counts as exported, so the app no longer has to ask whether it was saved.
+  Palpanote itself still sends nothing.
+* The header shows how long changes have been unexported ("Not exported ·
+  12 min"), and after 15 minutes a reminder offers "Export now" or "Later".
+  Only times are kept, in memory.
+* Drop a PDF anywhere on the window to open it. While a client is open a
+  drop does nothing, so a stray PDF can no longer replace the app and lose
+  unexported work.
 
 ### Changed
 * The client copy contains only what is relevant to the client: their name (if
@@ -43,13 +75,6 @@ All notable changes are listed here. The format follows
   notes, response and plan. The note about history and import, the client
   number, export date, indication, consent, safety checklist, needle counts
   and addenda are no longer in it.
-
-### Fixed
-* Danish demo data no longer mixes in English text.
-* The client copy dialog shortens long reasons for visit at a word, with an
-  ellipsis.
-* The "Paste history text" and options sections show an open/closed arrow.
-* The container build no longer depends on Docker Hub (rate limits broke CI).
 * The container image is published to `ghcr.io/wufferman/palpanote` after
   each successful CI run on `main` (`latest`, `main`, `sha-<commit>`) as well
   as for version tags, so it can be used without cloning the repository.
@@ -58,37 +83,19 @@ All notable changes are listed here. The format follows
   cancelled, pure documentation changes skip CI, publishing reuses CI's
   Docker test, and Dependabot proposes one grouped update a month per
   ecosystem.
+* Test tooling: Playwright 1.66. `@types/node` stays on Node.js 22, the oldest
+  supported version.
+
+### Fixed
+* Danish demo data no longer mixes in English text.
+* The client copy dialog shortens long reasons for visit at a word, with an
+  ellipsis.
+* The "Paste history text" and options sections show an open/closed arrow.
+* The container build no longer depends on Docker Hub (rate limits broke CI).
 
 ### Security
 * The Pages deploy (and the new image publish) only follow CI runs for pushes
   to this repository's `main`, never a pull request from a fork branch that
   is also named `main`.
-* Test tooling: Playwright 1.66. `@types/node` stays on Node.js 22, the oldest
-  supported version.
 * Every text field has `autocomplete="off"`, so the browser does not keep
   typed client text in its own autofill list.
-
-## [0.1.0] - unreleased
-
-First version.
-
-### Added
-* Body chart with front and back views, client and therapist layers, five
-  marking types with intensity 0-10 and notes, zoom, pan and undo/redo.
-* Session record: reason for visit, indication, information given, consent,
-  safety checklist, treatment notes, client response, plan, needles in/out
-  with mismatch warning, and addenda for earlier sessions.
-* Record PDF generated in the browser: readable record of today's session
-  with body chart and legend, followed by the full history as text lines
-  (format PNH1, see docs/HISTORY_FORMAT.md). Each export is re-read and
-  verified before it can be saved.
-* Import from PDF (drop, pick or paste), with a clear report of missing or
-  damaged lines and no partial imports.
-* Client copy with chosen sessions and no history.
-* Comparison with the previous session (overlay and copy).
-* Danish and English user interface.
-* Offline use as an installable web app.
-* White labelling through one `/brand` folder, validated at container start.
-* Container image (non-root, read-only filesystem, health check) and GitHub
-  Pages demo with fictional data and two example brands.
-* Standalone history decoder (`tools/decode-history.mjs`).

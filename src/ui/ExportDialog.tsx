@@ -3,7 +3,7 @@ import type { Client, HistoryDocument } from '../domain/types';
 import { useUi } from './context';
 import { Dialog } from './Dialog';
 import { browserExportContext } from './exportContext';
-import { savePdf } from './save';
+import { canSharePdf, savePdf, sharePdf } from './save';
 import { needlesMismatch } from './SessionForm';
 
 type Phase =
@@ -11,7 +11,7 @@ type Phase =
   | { kind: 'working'; step: 'generating' | 'verifying' }
   | { kind: 'ready'; bytes: Uint8Array; filename: string; document: HistoryDocument }
   | { kind: 'ask'; bytes: Uint8Array; filename: string; document: HistoryDocument }
-  | { kind: 'done'; filename: string; confirmed: boolean }
+  | { kind: 'done'; filename: string; via: 'save' | 'share' }
   | { kind: 'failed'; verify: boolean };
 
 interface Props {
@@ -27,6 +27,8 @@ export function ExportDialog({ client, nextVersion, onExported, onClose }: Props
   const [needlesOk, setNeedlesOk] = useState(false);
   const latest = client.sessions.at(-1);
   const mismatch = latest ? needlesMismatch(latest) : false;
+  const [canShare] = useState(canSharePdf);
+  const [shareFailed, setShareFailed] = useState(false);
 
   async function create() {
     setPhase({ kind: 'working', step: 'generating' });
@@ -44,8 +46,17 @@ export function ExportDialog({ client, nextVersion, onExported, onClose }: Props
     const outcome = await savePdf(p.bytes, p.filename);
     if (outcome === 'saved') {
       onExported(p.document);
-      setPhase({ kind: 'done', filename: p.filename, confirmed: true });
+      setPhase({ kind: 'done', filename: p.filename, via: 'save' });
     } else if (outcome === 'unknown') setPhase({ ...p, kind: 'ask' });
+  }
+
+  async function share(p: Extract<Phase, { kind: 'ready' }>) {
+    setShareFailed(false);
+    const outcome = await sharePdf(p.bytes, p.filename);
+    if (outcome === 'shared') {
+      onExported(p.document);
+      setPhase({ kind: 'done', filename: p.filename, via: 'share' });
+    } else if (outcome === 'failed') setShareFailed(true);
   }
 
   const busy = phase.kind === 'working';
@@ -105,12 +116,23 @@ export function ExportDialog({ client, nextVersion, onExported, onClose }: Props
             <p>
               {t('export.filename')}: <strong data-testid="export-filename">{phase.filename}</strong>
             </p>
+            {phase.kind === 'ready' && canShare && <p className="help">{t('export.shareHelp')}</p>}
+            {shareFailed && phase.kind === 'ready' && (
+              <p className="warning" role="alert" data-testid="export-share-failed">
+                {t('export.shareFailed')}
+              </p>
+            )}
             {phase.kind === 'ready' ? (
               <div className="btn-row">
                 <button type="button" className="btn" onClick={onClose}>
                   {t('export.cancel')}
                 </button>
-                <button type="button" className="btn btn-primary" onClick={() => void save(phase)} data-testid="export-save">
+                {canShare && (
+                  <button type="button" className="btn btn-primary" onClick={() => void share(phase)} data-testid="export-share">
+                    {t('export.share')}
+                  </button>
+                )}
+                <button type="button" className={canShare ? 'btn' : 'btn btn-primary'} onClick={() => void save(phase)} data-testid="export-save">
                   {t('export.save')}
                 </button>
               </div>
@@ -130,7 +152,7 @@ export function ExportDialog({ client, nextVersion, onExported, onClose }: Props
                     data-testid="export-yes-saved"
                     onClick={() => {
                       onExported(phase.document);
-                      setPhase({ kind: 'done', filename: phase.filename, confirmed: true });
+                      setPhase({ kind: 'done', filename: phase.filename, via: 'save' });
                     }}
                   >
                     {t('export.yesSaved')}
@@ -143,7 +165,7 @@ export function ExportDialog({ client, nextVersion, onExported, onClose }: Props
         {phase.kind === 'done' && (
           <>
             <p className="ok" role="status">
-              ✓ {t('export.saved')}
+              ✓ {t(phase.via === 'share' ? 'export.shared' : 'export.saved')}
             </p>
             <h3>{t('export.reminderTitle')}</h3>
             <ol className="steps" data-testid="export-reminder">
