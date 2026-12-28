@@ -50,6 +50,8 @@ All notable changes are listed here. The format follows
   ellipsis.
 * The "Paste history text" and options sections show an open/closed arrow.
 * The container build no longer depends on Docker Hub (rate limits broke CI).
+* Test tooling: Playwright 1.66. `@types/node` stays on Node.js 22, the oldest
+  supported version.
 * Every text field has `autocomplete="off"`, so the browser does not keep
   typed client text in its own autofill list.
 
