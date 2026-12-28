@@ -78,8 +78,12 @@ First release.
   number, export date, indication, consent, safety checklist, needle counts
   and addenda are no longer in it.
 * The container image is published to `ghcr.io/wufferman/palpanote` after
-  each successful CI run on `main` (`latest`, `main`, `sha-<commit>`) as well
-  as for version tags, so it can be used without cloning the repository.
+  each successful CI run on `main` (`latest`, `main`, `sha-<commit>`), so it
+  can be used without cloning the repository.
+* Releases are automatic: when a new `version` in package.json reaches `main`
+  and CI passes, the Publish workflow tags it, publishes the image as
+  `<version>` and `<major>.<minor>`, and creates the GitHub release with the
+  CHANGELOG notes and the static-hosting downloads.
 * Fewer GitHub Actions runs: CI runs once per pull request commit (not also
   for the branch push) and once per merge, older runs of a pull request are
   cancelled, pure documentation changes skip CI, publishing reuses CI's

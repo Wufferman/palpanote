@@ -191,8 +191,7 @@ alternatives considered.
   Pure documentation changes (docs/, README and similar) skip CI.
 * The Pages demo and the container image (`latest`, `main`, `sha-<commit>`)
   are published from `workflow_run` after CI succeeds on `main`, so the image
-  build reuses CI's Docker smoke test. Version tags still run the smoke test
-  themselves, as no CI run precedes a tag.
+  build reuses CI's Docker smoke test. Releases follow the same path (D26).
 * `workflow_run` filters on the branch name of the triggering run, which a
   fork can also call `main`. Both publishing workflows therefore require a
   successful run for a `push` event in this repository.
@@ -217,3 +216,16 @@ alternatives considered.
   the done screen keeps the upload and delete reminder readable, and closing
   the dialog in any other way (Escape, the close button) keeps the client
   open, so nothing is cleared by accident.
+
+## D26. Releases from the version in package.json
+* The Publish workflow (after CI on `main`) releases when package.json has a
+  version without a `v<version>` tag: versioned image tags, then the tag and
+  the GitHub release, made with the workflow's own token. Releasing is a
+  reviewed change (version and CHANGELOG in a pull request), not a manual
+  tag push, and nothing outside Actions needs permission to create tags.
+* The tag is created last, after the image, so a failed image build can be
+  retried by re-running the workflow. Only a "not found" answer for the tag
+  counts as new; any other error stops, so an existing version's image tags
+  are never overwritten.
+* Tag pushes no longer trigger anything. A tag made by the workflow's token
+  would not start other workflows anyway.

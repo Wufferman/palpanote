@@ -12,8 +12,9 @@ the app, the package, the Docker image and the docs.
 ## Repository and git
 - GitHub repository: `Wufferman/palpanote` (public, default branch `main`).
 - Commit and push work to the session's `claude/...` development branch. Pushing
-  to `main`, tagging releases, enabling Pages or opening a PR needs explicit
-  approval from the user. Until then, write the exact steps in
+  to `main`, enabling Pages or opening a PR needs explicit approval from the
+  user. Releases are made by the Publish workflow when a new `version` in
+  package.json reaches `main` (docs/PUBLISHING.md); never push tags. Until then, write the exact steps in
   `docs/PUBLISHING.md` (the brief's fallback when REPO is empty).
 - Conventional Commits. Run lint, type check and tests before each commit.
 - Never put personal data, emails, local paths or private hostnames in the repo.
