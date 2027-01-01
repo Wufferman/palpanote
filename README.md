@@ -131,7 +131,7 @@ Pi or an Apple silicon Mac).
 | Tag | Contains |
 | --- | --- |
 | `latest`, `main` | The newest version on `main` (only changes after all tests pass). |
-| `0.5.0`, `0.5` | A released version. Pin one of these for a fixed version. |
+| `0.6.0`, `0.6` | A released version. Pin one of these for a fixed version. |
 | `sha-<commit>` | An exact build of `main`. |
 
 ### Your own brand

@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-01
+
 ### Changed
 * The history in the PDF is shorter: 3 pages instead of 5 for a sample client
   with 50 sessions. Records from 0.4.0 and 0.5.0 get shorter the next time they
