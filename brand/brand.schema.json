@@ -61,6 +61,13 @@
         "url": { "$ref": "#/$defs/httpsUrl" }
       }
     },
+    "checklistQuestions": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "description": "The clinic's own yes/no questions, added to the safety checklist of new sessions.",
+      "items": { "allOf": [{ "$ref": "#/$defs/text" }], "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" }
+    },
     "quickTexts": {
       "type": "object",
       "additionalProperties": false,

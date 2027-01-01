@@ -289,3 +289,29 @@ alternatives considered.
   are stored as ids.
 * The app starts in the clinic's `defaultLanguage`, not the browser's, so a
   record does not change language with the device.
+
+## D32. "Last time" restates, in a fixed order
+* Plan, client response, treatment notes and addenda, unshortened (it
+  scrolls). Addenda are always included, because they can correct the text.
+* Only whether it is folded is kept on the device, never its content.
+
+## D33. The booking system test
+* It uses a fictional record with a fixed client id. Coming back readable with
+  that id is a pass: the history's checksum already proves every character.
+* Another client's PDF is reported as "not the test PDF" and not shown.
+* Palpanote cannot know that the file really went through the booking system,
+  so the text asks for the downloaded file, not the one saved first.
+
+## D34. Before and after
+* `intensityAfter` belongs to the same marking, so place and kind always
+  match. Null means not recorded; the app never fills it in by itself.
+* Shown as two numbers, without a difference, arrow up or down, or a word such
+  as "improved". Symbol size and shading keep following the first number.
+* Copying markings from the last session leaves the second number behind.
+
+## D35. A clinic's own questions are stored with the answer
+* The record keeps the question's wording instead of an id, so it can be read
+  without the clinic's settings and in any installation.
+* The list is taken when a session starts. They are the clinic's words, so
+  they are not translated. Like the rest of the checklist, they stay out of
+  the client copy.

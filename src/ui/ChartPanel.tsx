@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { figureWith, type FigureArt } from '../bodychart/figure';
 import { describeMarking } from '../domain/markingText';
 import { BODY_VIEWS, LAYERS, MARKING_TYPES, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
 import { markingTextLabels } from '../i18n';
+import { copiedMarkings } from '../state/store';
 import { CHART_VIEWS, usePref, type ChartView } from '../state/prefs';
 import { BodyChart, SymbolIcon } from './BodyChart';
 import { useUi } from './context';
@@ -147,7 +148,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
             visibleLayers={visible}
             selectedId={selectedId}
             onPlace={(x, y, hit) => {
-              const m: Marking = { id: newId(), view: v, regionId: hit.regionId, side: hit.side, x, y, layer: layerFor(type, layer), type, intensity: hasIntensity(type) ? 5 : null, note: '' };
+              const m: Marking = { id: newId(), view: v, regionId: hit.regionId, side: hit.side, x, y, layer: layerFor(type, layer), type, intensity: hasIntensity(type) ? 5 : null, intensityAfter: null, note: '' };
               onChange([...markings, m]);
               setSelectedId(m.id);
               setMessage('');
@@ -188,20 +189,18 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
                 </button>
               ))}
             </div>
-            <div className="intensity">
-              <label htmlFor="intensity">
-                {t('marking.intensity')}: <strong data-testid="intensity-value">{intensity}</strong>/10
-              </label>
-              <div className="intensity-row">
-                <button type="button" className="icon-btn" aria-label="−1" onClick={() => update(selected.id, { intensity: Math.max(0, intensity - 1) })}>
-                  −
+            <IntensityField id="intensity" label={t('marking.intensity')} value={intensity} onChange={(v) => update(selected.id, { intensity: v })} />
+            {selected.intensityAfter === null ? (
+              <button type="button" className="btn btn-small" onClick={() => update(selected.id, { intensityAfter: intensity })} data-testid="add-after">
+                {t('marking.addAfter')}
+              </button>
+            ) : (
+              <IntensityField id="intensity-after" label={t('marking.intensityAfter')} value={selected.intensityAfter} onChange={(v) => update(selected.id, { intensityAfter: v })}>
+                <button type="button" className="btn btn-small" onClick={() => update(selected.id, { intensityAfter: null })} data-testid="remove-after">
+                  {t('marking.removeAfter')}
                 </button>
-                <input id="intensity" type="range" min={0} max={10} step={1} value={intensity} onChange={(e) => update(selected.id, { intensity: Number(e.target.value) })} />
-                <button type="button" className="icon-btn" aria-label="+1" onClick={() => update(selected.id, { intensity: Math.min(10, intensity + 1) })}>
-                  +
-                </button>
-              </div>
-            </div>
+              </IntensityField>
+            )}
             </>
           )}
           <div className="field">
@@ -263,7 +262,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
                 setMessage(t('chart.nothingToCopy'));
                 return;
               }
-              onChange([...markings, ...previous.map((m) => ({ ...m, id: newId() }))]);
+              onChange([...markings, ...copiedMarkings(previous)]);
               setMessage(t('chart.copied', { count: previous.length }));
             }}
           >
@@ -273,6 +272,35 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
       </details>
       <Legend />
     </section>
+  );
+}
+
+interface IntensityProps {
+  id: string;
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  children?: ReactNode;
+}
+
+/** An intensity from 0 to 10: a slider with − and + beside it. */
+function IntensityField({ id, label, value, onChange, children }: IntensityProps) {
+  return (
+    <div className="intensity">
+      <label htmlFor={id}>
+        {label}: <strong data-testid={`${id}-value`}>{value}</strong>/10
+      </label>
+      <div className="intensity-row">
+        <button type="button" className="icon-btn" aria-label={`${label} −1`} onClick={() => onChange(Math.max(0, value - 1))}>
+          −
+        </button>
+        <input id={id} type="range" min={0} max={10} step={1} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+        <button type="button" className="icon-btn" aria-label={`${label} +1`} onClick={() => onChange(Math.min(10, value + 1))}>
+          +
+        </button>
+        {children}
+      </div>
+    </div>
   );
 }
 

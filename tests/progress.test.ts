@@ -7,7 +7,7 @@ import { createTranslator, markingTextLabels } from '../src/i18n';
 let n = 0;
 function mark(p: Partial<Marking>): Marking {
   n += 1;
-  return { id: `m${n}`, view: 'front', regionId: 'shoulder', side: 'right', x: 0.3, y: 0.2, layer: 'client', type: 'tension', intensity: 5, note: '', ...p };
+  return { id: `m${n}`, view: 'front', regionId: 'shoulder', side: 'right', x: 0.3, y: 0.2, layer: 'client', type: 'tension', intensity: 5, intensityAfter: null, note: '', ...p };
 }
 function session(date: string, markings: Marking[]): Session {
   return { ...newSession(date), markings };
@@ -70,5 +70,16 @@ describe('progress table', () => {
     expect(REGIONS_IN_SEVERAL_VIEWS.has('chest')).toBe(false);
     expect(describeProgressRow(mark({ view: 'back' }), l, view, several)).toBe('Right shoulder (back) · tension');
     expect(describeProgressRow(mark({ regionId: 'chest', side: 'left', type: 'pain' }), l, view, several)).toBe('Left chest · pain');
+  });
+
+  it('keeps before and after from the same marking, never mixed from two', () => {
+    const table = progressTable([
+      session('2026-01-01', [mark({ intensity: 4, intensityAfter: 9 }), mark({ intensity: 7, intensityAfter: 3 })]),
+      session('2026-02-01', [mark({ intensity: 5 })]),
+      session('2026-03-01', [mark({ intensity: 6, intensityAfter: 2 }), mark({ intensity: 6 })]),
+    ]);
+    expect(table.rows).toHaveLength(1);
+    expect(table.rows[0]!.values).toEqual([7, 5, 6]);
+    expect(table.rows[0]!.after).toEqual([3, null, 2]);
   });
 });

@@ -13,10 +13,12 @@ const LOGO_FILE = /^logo\.(svg|png|jpe?g)$/;
 const MAX_LOGO_BYTES = 512 * 1024;
 const MAX_ICON_BYTES = 1024 * 1024;
 const MAX_SVG_BYTES = 256 * 1024;
-/** Mirrors QUICK_TEXT_FIELDS in src/brand/types.ts. */
 /** The languages of the user interface (src/i18n). */
 export const LANGUAGES = ['en', 'da', 'sv', 'nb', 'de'];
+/** The clinic's own checklist questions. */
+export const QUESTION_LIMITS = { count: 20, length: 120 };
 
+/** Mirrors QUICK_TEXT_FIELDS in src/brand/types.ts. */
 export const QUICK_TEXT_FIELDS = ['reasonForVisit', 'indication', 'informationGiven', 'treatmentNotes', 'clientResponse', 'plan'];
 export const QUICK_TEXT_LIMITS = { perField: 30, length: 200 };
 const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]+$/;
@@ -144,7 +146,7 @@ export function loadBrandDir(brandDir) {
     return { errors, warnings, config: null, files };
   }
 
-  const top = obj(raw, '$', ['$schema', 'appName', 'shortName', 'clinicName', 'contact', 'colors', 'logo', 'defaultLanguage', 'pdf', 'privacyPolicyUrl', 'support', 'quickTexts'], errors, ['appName', 'colors']);
+  const top = obj(raw, '$', ['$schema', 'appName', 'shortName', 'clinicName', 'contact', 'colors', 'logo', 'defaultLanguage', 'pdf', 'privacyPolicyUrl', 'support', 'quickTexts', 'checklistQuestions'], errors, ['appName', 'colors']);
   const quick = obj(top.quickTexts, '$.quickTexts', QUICK_TEXT_FIELDS, errors);
   /** @type {Record<string, string[]>} */
   const quickTexts = {};
@@ -159,6 +161,13 @@ export function loadBrandDir(brandDir) {
     if (list.length > QUICK_TEXT_LIMITS.perField) errors.push({ path, message: `must have at most ${QUICK_TEXT_LIMITS.perField} texts` });
     quickTexts[field] = list.map((item, i) => str(item, `${path}[${i}]`, errors, QUICK_TEXT_LIMITS.length, { required: true }));
   }
+  /** @type {string[]} */
+  let checklistQuestions = [];
+  if (Array.isArray(top.checklistQuestions)) {
+    checklistQuestions = top.checklistQuestions.map((item, i) => str(item, `$.checklistQuestions[${i}]`, errors, QUESTION_LIMITS.length, { required: true }));
+    if (checklistQuestions.length > QUESTION_LIMITS.count) errors.push({ path: '$.checklistQuestions', message: `must have at most ${QUESTION_LIMITS.count} questions` });
+    if (new Set(checklistQuestions).size !== checklistQuestions.length) errors.push({ path: '$.checklistQuestions', message: 'must not have the same question twice' });
+  } else if (top.checklistQuestions !== undefined) errors.push({ path: '$.checklistQuestions', message: 'must be a list of questions' });
   const contact = obj(top.contact, '$.contact', ['address', 'phone', 'email', 'website'], errors);
   const colors = obj(top.colors, '$.colors', ['primary', 'onPrimary', 'accent', 'background', 'surface', 'text'], errors, ['primary', 'onPrimary', 'accent', 'background', 'surface', 'text']);
   const pdf = obj(top.pdf, '$.pdf', ['header', 'footer'], errors);
@@ -183,6 +192,7 @@ export function loadBrandDir(brandDir) {
     privacyPolicyUrl: str(top.privacyPolicyUrl, '$.privacyPolicyUrl', errors, 300, { url: true }),
     support: { email: str(support.email, '$.support.email', errors, 120, { email: true }), url: str(support.url, '$.support.url', errors, 300, { url: true }) },
     quickTexts,
+    checklistQuestions,
   };
   if (typeof config.defaultLanguage !== 'string' || !LANGUAGES.includes(config.defaultLanguage)) errors.push({ path: '$.defaultLanguage', message: `must be one of: ${LANGUAGES.join(', ')}` });
 

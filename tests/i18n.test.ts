@@ -60,7 +60,7 @@ describe('translations', () => {
   });
 
   it('puts the side where each language needs it', () => {
-    const knee = { id: 'a', view: 'front', regionId: 'knee', side: 'right', x: 0.4, y: 0.76, layer: 'client', type: 'pain', intensity: 4, note: '' } as const;
+    const knee = { id: 'a', view: 'front', regionId: 'knee', side: 'right', x: 0.4, y: 0.76, layer: 'client', type: 'pain', intensity: 4, intensityAfter: null, note: '' } as const;
     const text = (l: Locale) => describeMarking(knee, markingTextLabels(createTranslator(l)));
     expect(text('sv')).toBe('Höger knä: smärta 4/10');
     expect(text('nb')).toBe('Høyre kne: smerte 4/10');

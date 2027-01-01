@@ -25,6 +25,7 @@
   },
   "privacyPolicyUrl": "https://nordlys.example/privatliv",
   "support": { "email": "support@nordlys.example", "url": "https://nordlys.example/hjaelp" },
+  "checklistQuestions": ["Epilepsi", "Nylig operation"],
   "quickTexts": {
     "reasonForVisit": ["Opfølgning", "Første behandling"],
     "informationGiven": ["Informeret om behandlingens forløb", "Informeret om mulig træthed efter behandling"],

@@ -97,6 +97,7 @@ export function sampleSession(r: () => number, date: string, variant: number): S
       layer: pick(r, LAYERS),
       type: pick(r, TYPES),
       intensity: Math.floor(r() * 11),
+      intensityAfter: null,
       note: r() < 0.4 ? pick(r, ['Værst om morgenen', 'Øm ved tryk', 'Bedre end sidst', 'Gammelt ar efter operation']) : '',
     });
   }
@@ -115,6 +116,7 @@ export function sampleSession(r: () => number, date: string, variant: number): S
       layer: 'therapist',
       type: 'needle',
       intensity: null,
+      intensityAfter: null,
       note: r() < 0.3 ? pick(r, ['Liggetid 20 min', 'Dybde ca. 1 cm', 'Fjernet efter 15 min']) : '',
     });
   }
@@ -126,6 +128,7 @@ export function sampleSession(r: () => number, date: string, variant: number): S
     informationGiven: 'Informeret om behandlingens forløb, mulig ømhed bagefter og retten til at stoppe når som helst.',
     consent: 'yes',
     checklist: { ...emptyChecklist(), pregnancy: 'no', bloodThinners: r() < 0.2 ? 'yes' : 'no', pacemaker: 'no' },
+    extraChecks: [],
     markings,
     treatmentNotes: [pick(r, NOTES), variant % 2 === 0 ? pick(r, NOTES) : '', needles ? 'Akupunktur efter aftale. Nåle placeret og fjernet, antal kontrolleret.' : ''].filter(Boolean).join(' '),
     clientResponse: pick(r, RESPONSES),
@@ -162,27 +165,27 @@ export function sampleClient(sessionCount: number, seed = 7): Client {
 }
 
 /** Places that come back in every demo session, so the Progress view shows a course. Fictional. */
-const COURSE: Array<{ view: ViewId; x: number; y: number; layer: LayerId; type: MarkingType; intensities: number[] }> = [
-  { view: 'front', x: 0.33, y: 0.21, layer: 'client', type: 'pain', intensities: [7, 7, 5, 4, 2] },
-  { view: 'back', x: 0.66, y: 0.2, layer: 'therapist', type: 'tension', intensities: [8, 6, 6, 5, 3] },
-  { view: 'back', x: 0.42, y: 0.45, layer: 'therapist', type: 'reducedMobility', intensities: [5, 5, 4, 4, 3] },
-  { view: 'head', x: 0.265, y: 0.286, layer: 'therapist', type: 'tension', intensities: [6, 7, 5, 5, 4] },
+const COURSE: Array<{ view: ViewId; x: number; y: number; layer: LayerId; type: MarkingType; intensities: number[]; after: number[] }> = [
+  { view: 'front', x: 0.33, y: 0.21, layer: 'client', type: 'pain', intensities: [7, 7, 5, 4, 2], after: [5, 4, 3, 2, 1] },
+  { view: 'back', x: 0.66, y: 0.2, layer: 'therapist', type: 'tension', intensities: [8, 6, 6, 5, 3], after: [6, 5, 4, 3, 2] },
+  { view: 'back', x: 0.42, y: 0.45, layer: 'therapist', type: 'reducedMobility', intensities: [5, 5, 4, 4, 3], after: [4, 4, 4, 3, 2] },
+  { view: 'head', x: 0.265, y: 0.286, layer: 'therapist', type: 'tension', intensities: [6, 7, 5, 5, 4], after: [5, 5, 4, 3, 3] },
 ];
 
 /** The client the demo and the sample PDF open with: five sessions with recurring markings, and needles in the hands in the last one. */
 export function demoClient(): Client {
   const client = sampleClient(5);
   client.sessions.forEach((session, i) => {
-    const mark = (id: string, view: ViewId, x: number, y: number, rest: Pick<Marking, 'layer' | 'type' | 'intensity' | 'note'>): Marking[] => {
+    const mark = (id: string, view: ViewId, x: number, y: number, rest: Pick<Marking, 'layer' | 'type' | 'intensity' | 'intensityAfter' | 'note'>): Marking[] => {
       const hit = regionAt(view, x, y);
       return hit ? [{ id, view, regionId: hit.regionId, side: hit.side, x, y, ...rest }] : [];
     };
     session.markings = [
-      ...COURSE.flatMap((c, n) => mark(`demo-${i}-${n}`, c.view, c.x, c.y, { layer: c.layer, type: c.type, intensity: c.intensities[i] ?? 0, note: '' })),
+      ...COURSE.flatMap((c, n) => mark(`demo-${i}-${n}`, c.view, c.x, c.y, { layer: c.layer, type: c.type, intensity: c.intensities[i] ?? 0, intensityAfter: c.after[i] ?? null, note: '' })),
       ...session.markings.filter((m) => m.type === 'needle'),
     ];
     if (i === client.sessions.length - 1) {
-      const needles = [0.3, 0.7].flatMap((x, n) => mark(`demo-needle-${n}`, 'hands', x, 0.29, { layer: 'therapist', type: 'needle', intensity: null, note: 'Liggetid 20 min' }));
+      const needles = [0.3, 0.7].flatMap((x, n) => mark(`demo-needle-${n}`, 'hands', x, 0.29, { layer: 'therapist', type: 'needle', intensity: null, intensityAfter: null, note: 'Liggetid 20 min' }));
       session.markings = [...session.markings.filter((m) => m.type !== 'needle'), ...needles];
       session.needlesIn = needles.length;
       session.needlesOut = needles.length;

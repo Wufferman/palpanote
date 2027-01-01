@@ -17,12 +17,21 @@ export const FALLBACK_BRAND: RuntimeBrand = {
   support: { email: '', url: '' },
   bodyFigure: null,
   quickTexts: {},
+  checklistQuestions: [],
   hash: 'fallback',
 };
 
 /** The brand's quick texts for one field, defensively: strings only, as configured. */
 export function quickTextsFor(brand: RuntimeBrand, field: QuickTextField): string[] {
-  const list = (brand.quickTexts as Record<string, unknown> | undefined)?.[field];
+  return texts((brand.quickTexts as Record<string, unknown> | undefined)?.[field]);
+}
+
+/** The clinic's own checklist questions, equally defensively. */
+export function checklistQuestionsOf(brand: RuntimeBrand): string[] {
+  return texts(brand.checklistQuestions);
+}
+
+function texts(list: unknown): string[] {
   return Array.isArray(list) ? list.filter((s): s is string => typeof s === 'string' && s.trim() !== '') : [];
 }
 

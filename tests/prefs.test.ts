@@ -38,9 +38,10 @@ describe('preferences', () => {
         showTherapist: true,
         showPrevious: true,
         optionsOpen: true,
+        lastTimeOpen: false,
         demoBrand: 'nordlys',
       }),
-    ).toEqual({ locale: 'en', view: 'back', type: 'needle', layer: 'client', showClient: false, showTherapist: true, showPrevious: true, optionsOpen: true, demoBrand: 'nordlys' });
+    ).toEqual({ locale: 'en', view: 'back', type: 'needle', layer: 'client', showClient: false, showTherapist: true, showPrevious: true, optionsOpen: true, lastTimeOpen: false, demoBrand: 'nordlys' });
   });
 
   it('drop free text, unknown keys and wrong types', () => {

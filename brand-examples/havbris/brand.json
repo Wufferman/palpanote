@@ -17,6 +17,7 @@
   "pdf": { "header": "Havbris Acupuncture", "footer": "Havbris Acupuncture · fictional demo clinic" },
   "privacyPolicyUrl": "",
   "support": { "email": "", "url": "" },
+  "checklistQuestions": ["Epilepsy", "Metal allergy", "Recent surgery"],
   "quickTexts": {
     "reasonForVisit": ["Follow-up", "First visit"],
     "treatmentNotes": ["Needles retained 20 min", "Needles retained 30 min", "All needles removed and counted"],

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEve
 import { VIEW_BOX, type FigureArt } from '../bodychart/figure';
 import { regionAt, viewerHalfOf, type RegionHit } from '../bodychart/regions';
 import { TYPE_STYLE, isFilled, symbolPath, symbolScale } from '../bodychart/symbols';
-import { describeMarking } from '../domain/markingText';
+import { describeOnChart, intensityText } from '../domain/markingText';
 import type { LayerId, Marking, ViewId } from '../domain/types';
 import { markingTextLabels } from '../i18n';
 import { useUi } from './context';
@@ -309,7 +309,7 @@ export function BodyChart(props: BodyChartProps) {
           const pos = dragPos?.id === m.id ? dragPos : m;
           const color = TYPE_STYLE[m.type].color;
           const selected = selectedId === m.id;
-          const text = describeMarking(m, labels);
+          const text = describeOnChart(m, labels);
           return (
             <g
               key={m.id}
@@ -330,7 +330,7 @@ export function BodyChart(props: BodyChartProps) {
               <path d={symbolPath(m.type, r * symbolScale(m.intensity))} fill={isFilled(m.layer) ? color : 'white'} stroke={color} strokeWidth={stroke} />
               {m.intensity !== null && (
                 <text x={r * 1.25} y={r * 2.1} className="marking-intensity" fontSize={8 / zoom.scale}>
-                  {m.intensity}
+                  {intensityText(m.intensity, m.intensityAfter)}
                 </text>
               )}
             </g>

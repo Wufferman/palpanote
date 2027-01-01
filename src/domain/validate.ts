@@ -10,6 +10,7 @@ import {
   VIEWS,
   type Addendum,
   type Client,
+  type ExtraCheck,
   type HistoryDocument,
   type Marking,
   type Session,
@@ -22,6 +23,7 @@ export const SCHEMA_LIMITS = {
   sessions: 2000,
   markingsPerSession: 500,
   addendaPerSession: 200,
+  extraChecks: 50,
   needles: 1000,
 } as const;
 
@@ -83,7 +85,7 @@ const EXPORT_ID = /^[A-Z2-7]{10}$/;
 const CLIENT_NUMBER = /^[^\u0000-\u001F\u007F]{1,40}$/;
 
 function marking(c: Checker, v: unknown, p: string): Marking {
-  const o = c.obj(v, p, ['id', 'view', 'regionId', 'side', 'x', 'y', 'layer', 'type', 'intensity', 'note']) ?? {};
+  const o = c.obj(v, p, ['id', 'view', 'regionId', 'side', 'x', 'y', 'layer', 'type', 'intensity', 'intensityAfter', 'note']) ?? {};
   const result: Marking = {
     id: c.str(o.id, `${p}.id`, 64, ID),
     view: c.oneOf(o.view, `${p}.view`, VIEWS),
@@ -94,12 +96,15 @@ function marking(c: Checker, v: unknown, p: string): Marking {
     layer: c.oneOf(o.layer, `${p}.layer`, LAYERS),
     type: c.oneOf(o.type, `${p}.type`, MARKING_TYPES),
     intensity: null as number | null,
+    intensityAfter: null as number | null,
     note: c.str(o.note, `${p}.note`, SCHEMA_LIMITS.shortText * 5),
   };
   if (hasIntensity(result.type)) {
     result.intensity = c.num(o.intensity, `${p}.intensity`, 0, 10, true);
+    if (o.intensityAfter !== null) result.intensityAfter = c.num(o.intensityAfter, `${p}.intensityAfter`, 0, 10, true);
   } else {
     if (o.intensity !== null) c.fail(`${p}.intensity`, 'must be null for this marking type');
+    if (o.intensityAfter !== null) c.fail(`${p}.intensityAfter`, 'must be null for this marking type');
     if (result.layer !== 'therapist') c.fail(`${p}.layer`, 'must be "therapist" for needles');
   }
   return result;
@@ -114,12 +119,17 @@ function addendum(c: Checker, v: unknown, p: string): Addendum {
   };
 }
 
+function extraCheck(c: Checker, v: unknown, p: string): ExtraCheck {
+  const o = c.obj(v, p, ['question', 'answer']) ?? {};
+  return { question: c.str(o.question, `${p}.question`, SCHEMA_LIMITS.shortText, /\S/), answer: c.oneOf(o.answer, `${p}.answer`, TRI_STATES) };
+}
+
 function nullableCount(c: Checker, v: unknown, p: string): number | null {
   return v === null ? null : c.num(v, p, 0, SCHEMA_LIMITS.needles, true);
 }
 
 function session(c: Checker, v: unknown, p: string): Session {
-  const keys = ['id', 'date', 'reasonForVisit', 'indication', 'informationGiven', 'consent', 'checklist', 'markings',
+  const keys = ['id', 'date', 'reasonForVisit', 'indication', 'informationGiven', 'consent', 'checklist', 'extraChecks', 'markings',
     'treatmentNotes', 'clientResponse', 'plan', 'needlesIn', 'needlesOut', 'addenda'];
   const o = c.obj(v, p, keys) ?? {};
   const cl = c.obj(o.checklist, `${p}.checklist`, CHECKLIST_ITEMS) ?? {};
@@ -137,6 +147,7 @@ function session(c: Checker, v: unknown, p: string): Session {
       pacemaker: c.oneOf(cl.pacemaker, `${p}.checklist.pacemaker`, TRI_STATES),
       recentHeadInjury: c.oneOf(cl.recentHeadInjury, `${p}.checklist.recentHeadInjury`, TRI_STATES),
     },
+    extraChecks: c.arr(o.extraChecks, `${p}.extraChecks`, SCHEMA_LIMITS.extraChecks).map((e, i) => extraCheck(c, e, `${p}.extraChecks[${i}]`)),
     markings: c.arr(o.markings, `${p}.markings`, SCHEMA_LIMITS.markingsPerSession).map((m, i) => marking(c, m, `${p}.markings[${i}]`)),
     treatmentNotes: c.str(o.treatmentNotes, `${p}.treatmentNotes`, L),
     clientResponse: c.str(o.clientResponse, `${p}.clientResponse`, L),

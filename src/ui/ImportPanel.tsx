@@ -1,8 +1,9 @@
-import { useEffect, useState, type DragEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { decodeHistory, type DecodeProblem, type DecodeResult } from '../history/codec';
 import type { HistoryDocument } from '../domain/types';
 import { formatDate } from '../i18n';
 import { useUi } from './context';
+import { PdfDropzone } from './PdfDropzone';
 
 type Phase = { kind: 'idle' } | { kind: 'reading' } | { kind: 'failed'; problem: DecodeProblem | { code: 'notPdf' } } | { kind: 'confirm'; document: HistoryDocument };
 
@@ -71,7 +72,6 @@ export function ImportPanel({ onImport, onCancel, file }: ImportPanelProps) {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const [pasted, setPasted] = useState('');
   const [checked, setChecked] = useState(false);
-  const [dragging, setDragging] = useState(false);
 
   async function handle(result: Promise<DecodeResult>) {
     setPhase({ kind: 'reading' });
@@ -84,8 +84,7 @@ export function ImportPanel({ onImport, onCancel, file }: ImportPanelProps) {
     }
   }
 
-  async function readFile(file: File | undefined) {
-    if (!file) return;
+  async function readFile(file: File) {
     await handle(
       (async () => {
         const { readPdfHistory } = await import('../pdf/browser');
@@ -104,12 +103,6 @@ export function ImportPanel({ onImport, onCancel, file }: ImportPanelProps) {
 
   async function readPasted() {
     await handle(decodeHistory(pasted));
-  }
-
-  function onDrop(e: DragEvent) {
-    e.preventDefault();
-    setDragging(false);
-    void readFile(e.dataTransfer.files[0]);
   }
 
   if (phase.kind === 'confirm') {
@@ -155,28 +148,7 @@ export function ImportPanel({ onImport, onCancel, file }: ImportPanelProps) {
   return (
     <section className="card" aria-labelledby="import-title">
       <h2 id="import-title">{t('import.title')}</h2>
-      <label
-        className={dragging ? 'dropzone dropzone-active' : 'dropzone'}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-      >
-        <span>{t('import.drop')}</span>
-        <span className="btn btn-primary">{t('import.choose')}</span>
-        <input
-          type="file"
-          accept="application/pdf,.pdf"
-          className="sr-only"
-          data-testid="import-file"
-          onChange={(e) => {
-            void readFile(e.target.files?.[0]);
-            e.target.value = '';
-          }}
-        />
-      </label>
+      <PdfDropzone onFile={(f) => void readFile(f)} testId="import-file" />
       {phase.kind === 'reading' && (
         <p role="status" className="notice">
           {t('import.reading')}

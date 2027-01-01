@@ -18,6 +18,9 @@ test.describe('accessibility', () => {
       await page.goto('/');
       await page.getByTestId('lang').selectOption(locale);
       await expectAccessible(page, 'start');
+      await page.getByTestId('start-test').click();
+      await expectAccessible(page, 'booking system test');
+      await page.reload();
 
       await createClient(page, 'A11Y-1', 'Test Person');
       await expectAccessible(page, 'new client');

@@ -3,7 +3,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB }
 import { DEFAULT_FIGURE, VIEW_BOX, type FigureArt } from '../bodychart/figure';
 import { viewerHalfOf } from '../bodychart/regions';
 import { TYPE_STYLE, isFilled, symbolPath, symbolScale } from '../bodychart/symbols';
-import { closeupsUsed, describeMarkings, describeProgressRow } from '../domain/markingText';
+import { closeupsUsed, describeMarkings, describeProgressRow, intensityText } from '../domain/markingText';
 import { REGIONS_IN_SEVERAL_VIEWS, progressTable, type ProgressTable } from '../domain/progress';
 import { BODY_VIEWS, CHECKLIST_ITEMS, LAYERS, MARKING_TYPES, hasIntensity, type Client, type Marking, type Session, type ViewId } from '../domain/types';
 import { LOCALE_TAGS, formatDate, formatShortDate, inlineViewName, markingTextLabels, type Locale, type Translate } from '../i18n';
@@ -252,7 +252,7 @@ function drawFigure(
     const mx = x + m.x * width;
     const my = top - 6 - m.y * height;
     drawSymbol(page, m, mx, my, 4.2 * symbolScale(m.intensity));
-    if (m.intensity !== null) page.drawText(String(m.intensity), { x: mx + 5.5, y: my - 9, size: 6.5, font: fonts.bold, color: TEXT });
+    if (m.intensity !== null) page.drawText(layout.clean(fonts.bold, intensityText(m.intensity, m.intensityAfter)), { x: mx + 5.5, y: my - 9, size: 6.5, font: fonts.bold, color: TEXT });
   }
   const labelY = top - 6 - height - 12;
   const right = layout.clean(fonts.sans, t('chart.clientRight'));
@@ -294,6 +294,12 @@ function drawChartBlock(layout: Layout, session: Session, t: Translate, figure: 
     page.drawText(line, { x: lx, y: ly, size: 7.5, font: fonts.sans, color: MUTED });
     ly -= 10;
   }
+  if (session.markings.some((m) => m.intensityAfter !== null)) {
+    for (const line of layout.wrap(fonts.sans, t('legend.after'), 7.5, PAGE.w - MARGIN - lx)) {
+      page.drawText(line, { x: lx, y: ly, size: 7.5, font: fonts.sans, color: MUTED });
+      ly -= 10;
+    }
+  }
   layout.y = top - height;
   // Close-ups of the head, hands and feet: only those with markings.
   const closeups = closeupsUsed(session);
@@ -331,7 +337,10 @@ function sessionBody(layout: Layout, session: Session, input: WritePdfInput, fig
   for (const [key, value] of textFields) if (value.trim()) layout.field(t(key), value);
   if (!forClient) {
     if (session.consent !== 'notAsked') layout.field(t('session.consent'), tri(session.consent));
-    const checklist = CHECKLIST_ITEMS.map((item) => `${t(`check.${item}`)}: ${tri(session.checklist[item])}`).join('   ·   ');
+    const checklist = [
+      ...CHECKLIST_ITEMS.map((item) => `${t(`check.${item}`)}: ${tri(session.checklist[item])}`),
+      ...session.extraChecks.map((e) => `${e.question}: ${tri(e.answer)}`),
+    ].join('   ·   ');
     layout.field(t('session.checklist'), checklist);
   }
   drawChartBlock(layout, session, t, figure);
@@ -384,7 +393,7 @@ function drawProgress(layout: Layout, table: ProgressTable, t: Translate, locale
   // The heading and dates never stand alone at the foot of a page: small tables stay whole.
   layout.ensure(Math.min(75 + (table.rows.length + 2) * (rowH + 1), 200));
   layout.heading(t('pdf.progress'), 11);
-  layout.paragraph(t('pdf.progressNote'), { size: 8.5, color: MUTED, after: 2 });
+  layout.paragraph(table.rows.some((r) => r.after.some((v) => v !== null)) ? `${t('pdf.progressNote')} ${t('legend.after')}.` : t('pdf.progressNote'), { size: 8.5, color: MUTED, after: 2 });
   headerRow();
   for (const layer of LAYERS) {
     const rows = table.rows.filter((r) => r.layer === layer);
@@ -406,7 +415,7 @@ function drawProgress(layout: Layout, table: ProgressTable, t: Translate, locale
           const shade = 0.97 - 0.028 * v;
           layout.page.drawRectangle({ x: cellX(i) + 2, y: layout.y, width: colWidth - 4, height: rowH - 1, color: rgb(shade - 0.02, shade, shade + 0.02) });
         }
-        const text = v === null ? '–' : String(v);
+        const text = v === null ? '–' : layout.clean(fonts.bold, intensityText(v, row.after[i] ?? null));
         const font = v === null ? fonts.sans : fonts.bold;
         const w = font.widthOfTextAtSize(text, 8.5);
         layout.page.drawText(text, { x: cellX(i) + (colWidth - w) / 2, y: layout.y + 3, size: 8.5, font, color: v === null ? MUTED : TEXT });

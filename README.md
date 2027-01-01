@@ -47,7 +47,8 @@ At the next visit, open the latest PDF and the full history is back, ready to co
    last sessions, side by side. Fill
    in reason for visit, consent, the safety checklist, treatment notes, client
    response, plan and needles in/out. Show the previous session underneath, or
-   copy its markings.
+   copy its markings. **Last time** shows the previous plan, response and notes
+   above the form. A marking can also have an intensity after the treatment.
 3. **Export PDF.** The PDF has today's readable record with the body chart,
    then "History for the app - do not edit": the whole record, all sessions, as
    lines of text. Palpanote re-reads the PDF and checks the history before you
@@ -84,8 +85,8 @@ Please read these before using Palpanote with real clients.
   checksums detect damage, not tampering.
 * **Your booking system must keep the PDF's text.** Palpanote's tests re-save
   PDFs with five independent PDF tools and import them again. This simulates a
-  booking system but does not prove that yours works. Run the round trip in
-  [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md) first. If a system flattens PDFs
+  booking system but does not prove that yours works. Run **Test your booking
+  system** on the start screen first; it uses a fictional client. If a system flattens PDFs
   to images, the history cannot be read; the copy/paste fallback needs the text.
 * **Always open the latest PDF.** Palpanote cannot know whether a newer PDF
   exists. It shows the export version and date so you can check.

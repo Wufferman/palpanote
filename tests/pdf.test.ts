@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import { bookingTestClient, isBookingTest } from '../src/domain/bookingTest';
 import { LOCALES, LOCALE_IDS } from '../src/i18n';
 import { demoClient, sampleClient } from '../src/demo/sampleData';
 import { newSession } from '../src/domain/types';
@@ -172,15 +173,22 @@ describe('client copy', () => {
 });
 
 describe('PDFs from released versions', () => {
-  it('opens a record exported by Palpanote 0.1.0 (schema 2), and exports it again without loss', async () => {
-    const old = new Uint8Array(readFileSync('tests/fixtures/record-v0.1.0-schema2.pdf'));
+  it.each([
+    ['0.1.0', 2],
+    ['0.2.0', 3],
+  ])('opens a record exported by Palpanote %s (schema %i), and exports it again without loss', async (version, schema) => {
+    const old = new Uint8Array(readFileSync(`tests/fixtures/record-v${version}-schema${schema}.pdf`));
     const r = await importText(old);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.document.schemaVersion).toBe(3);
+    expect(r.document.schemaVersion).toBe(4);
     expect(r.document.exportVersion).toBe(5);
     expect(r.document.client.clientNumber).toBe('K-1042');
     expect(r.document.client.sessions).toHaveLength(5);
+    for (const s of r.document.client.sessions) {
+      expect(s.extraChecks).toEqual([]);
+      expect(s.markings.every((m) => m.intensityAfter === null)).toBe(true);
+    }
     const again = await exportRecord(r.document.client, 6, await testContext('da'));
     const back = await importText(again.bytes);
     expect(back.ok && canonicalJson(back.document.client)).toBe(canonicalJson(r.document.client));
@@ -212,7 +220,7 @@ describe('close-up charts in the PDF', () => {
   it('shows only the close-ups that have markings, and keeps them in the history', async () => {
     const client = sampleClient(1);
     const s = client.sessions[0]!;
-    const base = { side: 'right' as const, layer: 'therapist' as const, type: 'needle' as const, intensity: null, note: 'LI4' };
+    const base = { side: 'right' as const, layer: 'therapist' as const, type: 'needle' as const, intensity: null, intensityAfter: null, note: 'LI4' };
     s.markings = [{ ...base, id: 'n1', view: 'hands', regionId: 'backOfHand', x: 0.3, y: 0.3 }];
     const { bytes } = await exportRecord(client, 1, await testContext('en'));
     const text = await extractPdfText(bytes, await nodePdfjs());
@@ -222,6 +230,48 @@ describe('close-up charts in the PDF', () => {
     expect(text).not.toContain('From above');
     const r = await importText(bytes);
     expect(r.ok && r.document.client.sessions[0]!.markings).toEqual(s.markings);
+  });
+});
+
+describe('before and after, and the clinic’s own questions, in the PDF', () => {
+  async function client() {
+    const c = demoClient();
+    c.sessions.at(-1)!.extraChecks = [{ question: 'Epilepsy', answer: 'no' }, { question: 'Metal allergy (nickel)', answer: 'yes' }];
+    return c;
+  }
+
+  it('the record shows both, and reads them back', async () => {
+    const c = await client();
+    const { bytes } = await exportRecord(c, 1, await testContext('en'));
+    const text = (await extractPdfText(bytes, await nodePdfjs())).replace(/\s+/g, ' ');
+    expect(text).toContain('Right shoulder: pain 2/10 → 1/10');
+    expect(text).toContain('7→5');
+    expect(text).toContain('before and after the treatment');
+    expect(text).toContain('Epilepsy: No');
+    expect(text).toContain('Metal allergy (nickel): Yes');
+    const r = await importText(bytes);
+    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(c));
+  });
+
+  it('the client copy shows before and after, but no checklist answers', async () => {
+    const c = await client();
+    const { bytes } = await exportClientCopy(c, c.sessions, await testContext('en'));
+    const text = (await extractPdfText(bytes, await nodePdfjs())).replace(/\s+/g, ' ');
+    expect(text).toContain('Right shoulder: pain 2/10 → 1/10');
+    expect(text).not.toContain('Epilepsy');
+    expect(text).not.toContain('Metal allergy');
+  });
+});
+
+describe('booking system test', () => {
+  it('recognises its own record, and no other', async () => {
+    const test = await exportRecord(bookingTestClient('Test client (fictional)'), 1, await testContext('en'));
+    const r = await importText(test.bytes);
+    expect(r.ok && isBookingTest(r.document)).toBe(true);
+    expect(test.filename).toMatch(/^TEST_/);
+    const other = await exportRecord(demoClient(), 1, await testContext('en'));
+    const o = await importText(other.bytes);
+    expect(o.ok && isBookingTest(o.document)).toBe(false);
   });
 });
 
@@ -247,7 +297,7 @@ describe('progress in the PDF', () => {
     );
   });
 
-  const marking = (intensity: number) => ({ id: crypto.randomUUID(), view: 'front' as const, regionId: 'shoulder', side: 'right' as const, x: 0.3, y: 0.2, layer: 'client' as const, type: 'tension' as const, intensity, note: '' });
+  const marking = (intensity: number) => ({ id: crypto.randomUUID(), view: 'front' as const, regionId: 'shoulder', side: 'right' as const, x: 0.3, y: 0.2, layer: 'client' as const, type: 'tension' as const, intensity, intensityAfter: null as number | null, note: '' });
 
   it('the record shows the recorded intensities across sessions; the history is unchanged by it', async () => {
     const client = sampleClient(3, 9);

@@ -1,6 +1,6 @@
-/** Domain model, schema version 3. See docs/HISTORY_FORMAT.md for the JSON form. */
+/** Domain model, schema version 4. See docs/HISTORY_FORMAT.md for the JSON form. */
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 export const HISTORY_FORMAT = 'palpanote-history';
 
 export const VIEWS = ['front', 'back', 'head', 'hands', 'feet'] as const;
@@ -23,6 +23,16 @@ export type TriState = (typeof TRI_STATES)[number];
 export type ChecklistItem = (typeof CHECKLIST_ITEMS)[number];
 export type Checklist = Record<ChecklistItem, TriState>;
 
+/**
+ * An answer to one of the clinic's own checklist questions. The question is
+ * stored as it was asked, so the record never depends on the clinic's current
+ * list.
+ */
+export interface ExtraCheck {
+  question: string;
+  answer: TriState;
+}
+
 export interface Marking {
   id: string;
   view: ViewId;
@@ -36,6 +46,8 @@ export interface Marking {
   type: MarkingType;
   /** 0-10, or null for types without an intensity (needles). */
   intensity: number | null;
+  /** 0-10 after the treatment in the same session, or null when not recorded (always null for needles). */
+  intensityAfter: number | null;
   note: string;
 }
 
@@ -55,6 +67,7 @@ export interface Session {
   informationGiven: string;
   consent: TriState;
   checklist: Checklist;
+  extraChecks: ExtraCheck[];
   markings: Marking[];
   treatmentNotes: string;
   clientResponse: string;
@@ -100,7 +113,7 @@ export function layerFor(type: MarkingType, chosen: LayerId): LayerId {
 /** Applies a change of type, keeping intensity and layer consistent with the new type. */
 export function withType(m: Marking, type: MarkingType): Marking {
   const intensity = hasIntensity(type) ? (m.intensity ?? 5) : null;
-  return { ...m, type, intensity, layer: layerFor(type, m.layer) };
+  return { ...m, type, intensity, intensityAfter: hasIntensity(type) ? m.intensityAfter : null, layer: layerFor(type, m.layer) };
 }
 
 export function emptyChecklist(): Checklist {
@@ -118,7 +131,7 @@ export function todayIso(now: Date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-export function newSession(date: string = todayIso()): Session {
+export function newSession(date: string = todayIso(), questions: readonly string[] = []): Session {
   return {
     id: newId(),
     date,
@@ -127,6 +140,7 @@ export function newSession(date: string = todayIso()): Session {
     informationGiven: '',
     consent: 'notAsked',
     checklist: emptyChecklist(),
+    extraChecks: questions.map((question) => ({ question, answer: 'notAsked' })),
     markings: [],
     treatmentNotes: '',
     clientResponse: '',
