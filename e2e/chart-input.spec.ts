@@ -55,13 +55,21 @@ test('a hand resting on the screen while using the pencil places nothing', async
   await expect(markings).toHaveCount(2);
 });
 
-test('pinching zooms in on the spot between the fingers and places nothing', async ({ page }) => {
+for (const height of [600, 720, 900]) test(`pinching zooms in on the spot between the fingers and places nothing (window height ${height})`, async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height });
   const spot = await figurePoint(page, 'front', 70, 92);
+  const scrollBefore = await page.evaluate(() => window.scrollY);
   await pointer(page, 'pointerdown', 'touch', 1, spot.x - 20, spot.y);
   await pointer(page, 'pointerdown', 'touch', 2, spot.x + 20, spot.y);
   await pointer(page, 'pointermove', 'touch', 1, spot.x - 50, spot.y);
   await pointer(page, 'pointermove', 'touch', 2, spot.x + 50, spot.y);
-  const after = await figurePoint(page, 'front', 70, 92);
+  // Measured without figurePoint, which scrolls the page first.
+  await expect(page.getByTestId('chart-front')).not.toHaveAttribute('viewBox', '0 0 200 440');
+  const after = await page.getByTestId('chart-front').evaluate((el) => {
+    const p = new DOMPoint(70, 92).matrixTransform((el as SVGSVGElement).getScreenCTM()!);
+    return { x: p.x, y: p.y, scroll: window.scrollY };
+  });
+  expect(after.scroll).toBe(scrollBefore);
   expect(Math.abs(after.x - spot.x)).toBeLessThan(2);
   expect(Math.abs(after.y - spot.y)).toBeLessThan(2);
   const width = await page.getByTestId('chart-front').evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.width);
