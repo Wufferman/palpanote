@@ -47,3 +47,8 @@ export function symbolPath(type: MarkingType, r: number): string {
 export function isFilled(layer: LayerId): boolean {
   return layer === 'client';
 }
+
+/** Symbols grow with the recorded intensity (0: 75 %, 5: 100 %, 10: 125 %). Needles have no intensity and keep their size. */
+export function symbolScale(intensity: number | null): number {
+  return intensity === null ? 1 : 0.75 + 0.05 * intensity;
+}

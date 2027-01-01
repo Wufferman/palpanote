@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { sampleClient } from '../src/demo/sampleData';
+import { demoClient, sampleClient } from '../src/demo/sampleData';
 import { newSession } from '../src/domain/types';
 import { decodeHistory } from '../src/history/codec';
 import { canonicalJson } from '../src/pdf/canonical';
@@ -167,6 +167,49 @@ describe('client copy', () => {
     for (const left of ['INDICATION-MARKER', 'ADDENDUM-MARKER', 'K-1042', 'Exported', 'Consent', 'Checklist', 'Needles in', 'imported', 'history']) {
       expect(text).not.toContain(left);
     }
+  });
+});
+
+describe('PDFs from released versions', () => {
+  it('opens a record exported by Palpanote 0.1.0 (schema 2), and exports it again without loss', async () => {
+    const old = new Uint8Array(readFileSync('tests/fixtures/record-v0.1.0-schema2.pdf'));
+    const r = await importText(old);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.document.schemaVersion).toBe(3);
+    expect(r.document.exportVersion).toBe(5);
+    expect(r.document.client.clientNumber).toBe('K-1042');
+    expect(r.document.client.sessions).toHaveLength(5);
+    const again = await exportRecord(r.document.client, 6, await testContext('da'));
+    const back = await importText(again.bytes);
+    expect(back.ok && canonicalJson(back.document.client)).toBe(canonicalJson(r.document.client));
+  });
+});
+
+describe('the demo client', () => {
+  it('can be exported, and every recurring place is marked in all five sessions', async () => {
+    const client = demoClient();
+    const { bytes } = await exportRecord(client, 5, await testContext('da'));
+    const r = await importText(bytes);
+    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(client));
+    for (const s of client.sessions) expect(s.markings.filter((m) => m.type !== 'needle')).toHaveLength(4);
+  });
+});
+
+describe('close-up charts in the PDF', () => {
+  it('shows only the close-ups that have markings, and keeps them in the history', async () => {
+    const client = sampleClient(1);
+    const s = client.sessions[0]!;
+    const base = { side: 'right' as const, layer: 'therapist' as const, type: 'needle' as const, intensity: null, note: 'LI4' };
+    s.markings = [{ ...base, id: 'n1', view: 'hands', regionId: 'backOfHand', x: 0.3, y: 0.3 }];
+    const { bytes } = await exportRecord(client, 1, await testContext('en'));
+    const text = await extractPdfText(bytes, await nodePdfjs());
+    expect(text).toContain('Backs of the hands');
+    expect(text).toContain('Right back of hand (LI4)');
+    expect(text).not.toContain('Soles');
+    expect(text).not.toContain('From above');
+    const r = await importText(bytes);
+    expect(r.ok && r.document.client.sessions[0]!.markings).toEqual(s.markings);
   });
 });
 

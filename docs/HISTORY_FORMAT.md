@@ -78,12 +78,12 @@ A reader must:
 
 Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
 
-## JSON document, schema version 2
+## JSON document, schema version 3
 
 ```jsonc
 {
   "format": "palpanote-history",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "exportId": "I4CHDR4IOK",           // same as in the lines
   "exportedAt": "2026-01-15T09:30:00.000Z",
   "exportVersion": 5,                 // 1 for the first export, +1 per export
@@ -107,8 +107,8 @@ Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
         "markings": [
           {
             "id": "uuid",
-            "view": "front",          // "front" | "back"
-            "regionId": "shoulder",   // region of the default figure
+            "view": "front",          // "front" | "back" | "head" | "hands" | "feet"
+            "regionId": "shoulder",   // region of that view, see below
             "side": "right",          // the CLIENT's side: "right" | "left" | "center"
             "x": 0.35, "y": 0.21,     // 0-1 across and down the view, as drawn
             "layer": "client",        // "client" | "therapist"; always "therapist" for "needle"
@@ -126,6 +126,10 @@ Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
 }
 ```
 
+The regions of each view are listed in `src/bodychart/figure.ts` and
+`src/bodychart/closeups.ts`. In the back view the client's left is on the
+left of the drawing; in every other view the client's right is.
+
 Text limits: short fields 200 characters, long fields 20 000 characters,
 2 000 sessions, 500 markings and 200 addenda per session. Unknown keys are
 rejected. All text is shown as plain text, never as HTML.
@@ -141,9 +145,12 @@ The authoritative definitions are `src/domain/types.ts` and
   forward (`src/domain/migrations.ts`) and refuse newer ones with a clear
   message ("This PDF was made by a newer version of the app").
 * Version history: 1 was the first public version. Version 2 (Palpanote
-  0.2.0) added the marking type `"needle"`, whose `intensity` is `null` and
+  0.1.0) added the marking type `"needle"`, whose `intensity` is `null` and
   whose `layer` is `"therapist"`. A version 1 document is a valid version 2
-  document, so the migration only raises the number.
+  document, so the migration only raises the number. Version 3 (Palpanote
+  0.2.0) added the close-up views `"head"`, `"hands"` and `"feet"`, again
+  with a migration that only raises the number. Palpanote 0.1.0 wrote version
+  2 and refuses version 3 with the message above.
 * The reading and writing of lines sits behind the `HistoryCarrier` interface
   (`src/history/carrier.ts`), so another carrier, such as QR codes, can be
   added without changing the JSON layer.

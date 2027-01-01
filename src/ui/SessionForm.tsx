@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { appendToNotes, describeMarkings, needleCount } from '../domain/markingText';
-import { CHECKLIST_ITEMS, type Marking, type Session } from '../domain/types';
+import { appendToNotes, closeupsUsed, describeMarkings, needleCount } from '../domain/markingText';
+import { BODY_VIEWS, CHECKLIST_ITEMS, type Marking, type Session } from '../domain/types';
 import { formatDate, markingTextLabels } from '../i18n';
 import type { SessionPatch } from '../state/store';
 import { BodyChart } from './BodyChart';
@@ -131,8 +131,9 @@ export function SessionView({ session, newAddendumIds, onAddAddendum }: ViewProp
     <article className="workspace-grid" aria-label={`${t('pdf.session')} ${formatDate(session.date, locale)}`}>
       <div className="col-chart">
         <div className="chart-pair">
-          <BodyChart view="front" figure={figure.front} markings={session.markings} visibleLayers={visible} readOnly compact />
-          <BodyChart view="back" figure={figure.back} markings={session.markings} visibleLayers={visible} readOnly compact />
+          {[...BODY_VIEWS, ...closeupsUsed(session)].map((view) => (
+            <BodyChart key={view} view={view} figure={figure[view]} markings={session.markings} visibleLayers={visible} readOnly compact />
+          ))}
         </div>
         <Legend />
       </div>

@@ -1,3 +1,4 @@
+import { figureWith } from '../bodychart/figure';
 import { pdfBrandOf } from '../brand/runtime';
 import type { RuntimeBrand } from '../brand/types';
 import type { Locale, Translate } from '../i18n';
@@ -12,6 +13,6 @@ export async function browserExportContext(brand: RuntimeBrand, t: Translate, lo
     brand: pdfBrandOf(brand),
     generator: `${brand.appName} (Palpanote ${__APP_VERSION__})`,
     pdfjs: mod.pdfjsLib,
-    figure: brand.bodyFigure ?? undefined,
+    figure: figureWith(brand.bodyFigure),
   };
 }

@@ -688,7 +688,7 @@ fieldset {
   font-size: 0.85rem;
   color: var(--muted);
   font-weight: 600;
-  padding: 0.25rem 0.25rem 0;
+  padding: 0.25rem 0.25rem 0.4rem;
 }
 
 .chart-view-name {
@@ -1217,4 +1217,13 @@ fieldset {
 .chip:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 1px;
+}
+
+.figure-caption {
+  fill: var(--muted);
+  stroke: #fff;
+  stroke-width: 3px;
+  paint-order: stroke;
+  pointer-events: none;
+  user-select: none;
 }

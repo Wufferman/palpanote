@@ -1,6 +1,7 @@
 import { da } from './da';
 import { en } from './en';
 import type { MarkingTextLabels } from '../domain/markingText';
+import type { ViewId } from '../domain/types';
 
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
@@ -41,6 +42,11 @@ export function markingTextLabels(t: Translate): MarkingTextLabels {
     sideRegion: (side, region) => t('text.sideRegion', { side, region }),
     needles: t('markings.needles'),
   };
+}
+
+/** A view's name inside a label, e.g. "back" in "Right shoulder (back)". */
+export function inlineViewName(t: Translate, locale: Locale): (view: ViewId) => string {
+  return (view) => t(`chart.${view}`).toLocaleLowerCase(locale);
 }
 
 /** BCP 47 tags for dates and the PDF's language. */

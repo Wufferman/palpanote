@@ -17,6 +17,20 @@ All notable changes are listed here. The format follows
   `brand.json` (`quickTexts`). They appear as buttons under the field, and a
   tap adds the phrase on a new line. The demo brands "Nordlys Journal" and
   "Havbris Notes" show examples.
+* Close-up charts of the head (face and from above), hands (backs and palms)
+  and feet (tops and soles), for placing needles and findings precisely. The
+  history and the PDF show only the close-ups that were used.
+* Symbols grow with the recorded intensity, on the chart and in the PDF.
+* Apple Pencil and other pens: a hand resting on the screen no longer places
+  or moves anything, and markings can be placed close together.
+
+### Changed
+* Pinching zooms in on the spot between the fingers, not the middle of the
+  chart.
+* The history in the PDF has schema version 3. PDFs from Palpanote 0.1.0 open
+  as before, but 0.1.0 cannot open PDFs made by this version: update the app
+  on every device.
+* The demo client now has a course of five related sessions.
 
 ## [0.1.0] - 2026-12-28
 

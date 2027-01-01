@@ -11,6 +11,9 @@ import { SCHEMA_VERSION } from './types';
  *
  * Version 2 added the marking type "needle" (no intensity, therapist layer).
  * Version 1 documents are valid version 2 documents, so only the number changes.
+ *
+ * Version 3 added the close-up views "head", "hands" and "feet" for markings.
+ * Version 2 documents are valid version 3 documents, so only the number changes.
  */
 type Json = Record<string, unknown>;
 type Migration = (doc: Json) => Json;
@@ -51,6 +54,7 @@ export const MIGRATIONS: Record<number, Migration> = {
     };
   },
   1: (doc) => ({ ...doc, schemaVersion: 2 }),
+  2: (doc) => ({ ...doc, schemaVersion: 3 }),
 };
 
 export type MigrationResult = { ok: true; value: unknown; from: number } | { ok: false; reason: 'newer' | 'unknown' };

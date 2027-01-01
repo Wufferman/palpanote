@@ -2,11 +2,11 @@ import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
 import { DEFAULT_FIGURE, VIEW_BOX, type FigureArt } from '../bodychart/figure';
 import { viewerHalfOf } from '../bodychart/regions';
-import { TYPE_STYLE, isFilled, symbolPath } from '../bodychart/symbols';
-import { describeMarkings, describeProgressRow } from '../domain/markingText';
+import { TYPE_STYLE, isFilled, symbolPath, symbolScale } from '../bodychart/symbols';
+import { closeupsUsed, describeMarkings, describeProgressRow } from '../domain/markingText';
 import { REGIONS_IN_SEVERAL_VIEWS, progressTable, type ProgressTable } from '../domain/progress';
-import { CHECKLIST_ITEMS, LAYERS, MARKING_TYPES, VIEWS, hasIntensity, type Client, type Marking, type Session, type ViewId } from '../domain/types';
-import { LOCALE_TAGS, formatDate, formatShortDate, markingTextLabels, type Locale, type Translate } from '../i18n';
+import { BODY_VIEWS, CHECKLIST_ITEMS, LAYERS, MARKING_TYPES, hasIntensity, type Client, type Marking, type Session, type ViewId } from '../domain/types';
+import { LOCALE_TAGS, formatDate, formatShortDate, inlineViewName, markingTextLabels, type Locale, type Translate } from '../i18n';
 import { pdfFonts } from './fonts';
 
 export interface PdfBrand {
@@ -236,18 +236,22 @@ function drawFigure(
   const { page, fonts } = layout;
   const scale = width / VIEW_BOX.width;
   const height = VIEW_BOX.height * scale;
-  const title = t(view === 'front' ? 'chart.front' : 'chart.back');
-  page.drawText(layout.clean(fonts.bold, title), { x: x + width / 2 - fonts.bold.widthOfTextAtSize(title, 9) / 2, y: top + 4, size: 9, font: fonts.bold, color: TEXT });
+  const title = layout.clean(fonts.bold, t(`chart.${view}`));
+  page.drawText(title, { x: x + width / 2 - fonts.bold.widthOfTextAtSize(title, 9) / 2, y: top + 4, size: 9, font: fonts.bold, color: TEXT });
   for (const d of art.outline) {
     page.drawSvgPath(d, { x, y: top - 6, scale, color: rgb(0.95, 0.96, 0.97), borderColor: rgb(0.25, 0.28, 0.33), borderWidth: 0.9 / scale });
   }
   for (const d of art.details) {
     page.drawSvgPath(d, { x, y: top - 6, scale, borderColor: rgb(0.6, 0.63, 0.68), borderWidth: 0.6 / scale });
   }
+  for (const c of art.captions ?? []) {
+    const text = layout.clean(fonts.sans, t(`caption.${c.id}`));
+    page.drawText(text, { x: x + c.x * scale - fonts.sans.widthOfTextAtSize(text, 6.5) / 2, y: top - 6 - c.y * scale, size: 6.5, font: fonts.sans, color: MUTED });
+  }
   for (const m of markings.filter((mk) => mk.view === view)) {
     const mx = x + m.x * width;
     const my = top - 6 - m.y * height;
-    drawSymbol(page, m, mx, my, 4.2);
+    drawSymbol(page, m, mx, my, 4.2 * symbolScale(m.intensity));
     if (m.intensity !== null) page.drawText(String(m.intensity), { x: mx + 5.5, y: my - 9, size: 6.5, font: fonts.bold, color: TEXT });
   }
   const labelY = top - 6 - height - 12;
@@ -265,7 +269,7 @@ function drawChartBlock(layout: Layout, session: Session, t: Translate, figure: 
   layout.heading(t('pdf.chart'), 11);
   layout.ensure(height);
   const top = layout.y - 12;
-  VIEWS.forEach((view, i) => drawFigure(layout, view, figure[view], session.markings, MARGIN + i * (figureWidth + 26), top, figureWidth, t));
+  BODY_VIEWS.forEach((view, i) => drawFigure(layout, view, figure[view], session.markings, MARGIN + i * (figureWidth + 26), top, figureWidth, t));
 
   const { page, fonts } = layout;
   const lx = MARGIN + 2 * (figureWidth + 26) + 10;
@@ -291,6 +295,14 @@ function drawChartBlock(layout: Layout, session: Session, t: Translate, figure: 
     ly -= 10;
   }
   layout.y = top - height;
+  // Close-ups of the head, hands and feet: only those with markings.
+  const closeups = closeupsUsed(session);
+  if (closeups.length > 0) {
+    layout.ensure(height + 12);
+    const closeTop = layout.y - 12;
+    closeups.forEach((view, i) => drawFigure(layout, view, figure[view], session.markings, MARGIN + i * (figureWidth + 26), closeTop, figureWidth, t));
+    layout.y = closeTop - height;
+  }
   const text = describeMarkings(session, markingTextLabels(t));
   layout.paragraph(text || t('session.noMarkings'), { size: 9.5, after: 6 });
 }
@@ -353,7 +365,7 @@ export const PDF_PROGRESS_SESSIONS = 8;
 function drawProgress(layout: Layout, table: ProgressTable, t: Translate, locale: Locale): void {
   const { fonts } = layout;
   const labels = markingTextLabels(t);
-  const viewName = (view: ViewId) => t(view === 'front' ? 'chart.front' : 'chart.back').toLocaleLowerCase(locale);
+  const viewName = inlineViewName(t, locale);
   const labelWidth = 200;
   const colWidth = Math.min(44, (layout.width - labelWidth) / table.sessions.length);
   const rowH = 13;

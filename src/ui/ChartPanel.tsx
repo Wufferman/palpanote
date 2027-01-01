@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { DEFAULT_FIGURE, type FigureArt } from '../bodychart/figure';
+import { figureWith, type FigureArt } from '../bodychart/figure';
 import { describeMarking } from '../domain/markingText';
-import { LAYERS, MARKING_TYPES, VIEWS, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
+import { BODY_VIEWS, LAYERS, MARKING_TYPES, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
 import { markingTextLabels } from '../i18n';
 import { CHART_VIEWS, usePref, type ChartView } from '../state/prefs';
 import { BodyChart, SymbolIcon } from './BodyChart';
@@ -19,7 +19,7 @@ interface Props {
 
 export function useFigure(): Record<ViewId, FigureArt> {
   const { brand } = useUi();
-  return brand.bodyFigure ?? DEFAULT_FIGURE;
+  return figureWith(brand.bodyFigure);
 }
 
 export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onUndo, onRedo }: Props) {
@@ -28,7 +28,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
   const labels = markingTextLabels(t);
   // Remembered on this device (src/state/prefs.ts): fixed values only, never client data.
   const [view, setView] = usePref('view', 'front' as ChartView);
-  const shownViews: ViewId[] = view === 'both' ? [...VIEWS] : [view];
+  const shownViews: ViewId[] = view === 'both' ? [...BODY_VIEWS] : [view];
   const countOn = (v: ViewId) => markings.filter((m) => m.view === v).length;
   const [type, setType] = usePref('type', 'tension' as MarkingType);
   const [layer, setLayer] = usePref('layer', 'therapist' as LayerId);
@@ -115,7 +115,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
             const count = v === 'both' ? 0 : countOn(v);
             return (
               <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'seg seg-on' : 'seg'} onClick={() => setView(v)} data-testid={`view-${v}`}>
-                {t(v === 'front' ? 'chart.front' : v === 'back' ? 'chart.back' : 'chart.both')}
+                {t(`chart.${v}`)}
                 {count > 0 && (
                   <span className="seg-count" data-testid={`view-count-${v}`} aria-label={t('chart.markingsOnView', { count })}>
                     {count}

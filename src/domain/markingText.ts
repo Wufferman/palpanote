@@ -1,5 +1,5 @@
 import type { LayerId, Marking, Session } from './types';
-import { LAYERS } from './types';
+import { CLOSEUP_VIEWS, LAYERS } from './types';
 
 /** Localised words needed to restate markings as text. */
 export interface MarkingTextLabels {
@@ -81,4 +81,9 @@ export function appendLine(existing: string, text: string): string {
   if (!text) return existing;
   if (!existing.trim()) return text;
   return `${existing.replace(/\s+$/, '')}\n${text}`;
+}
+
+/** The close-up charts that have markings in this session. Unused ones are not shown in the history or the PDF. */
+export function closeupsUsed(session: Pick<Session, 'markings'>): Array<(typeof CLOSEUP_VIEWS)[number]> {
+  return CLOSEUP_VIEWS.filter((view) => session.markings.some((m) => m.view === view));
 }

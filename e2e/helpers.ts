@@ -2,13 +2,15 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { expect, type Download, type Page, type TestInfo } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
+type ChartName = 'front' | 'back' | 'head' | 'hands' | 'feet';
+
 /** Clicks the body chart at figure coordinates (view box units, 200 x 440). */
-export async function tapFigure(page: Page, view: 'front' | 'back', fx: number, fy: number): Promise<void> {
+export async function tapFigure(page: Page, view: ChartName, fx: number, fy: number): Promise<void> {
   const point = await figurePoint(page, view, fx, fy);
   await page.mouse.click(point.x, point.y);
 }
 
-export async function figurePoint(page: Page, view: 'front' | 'back', fx: number, fy: number): Promise<{ x: number; y: number }> {
+export async function figurePoint(page: Page, view: ChartName, fx: number, fy: number): Promise<{ x: number; y: number }> {
   const svg = page.getByTestId(`chart-${view}`);
   await expect(svg).toBeVisible();
   // mouse.click does not scroll: bring the whole chart into the viewport first.

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { describeProgressRow } from '../domain/markingText';
 import { REGIONS_IN_SEVERAL_VIEWS, progressTable } from '../domain/progress';
 import { LAYERS, type Client } from '../domain/types';
-import { formatDate, formatShortDate, markingTextLabels } from '../i18n';
+import { formatDate, formatShortDate, inlineViewName, markingTextLabels } from '../i18n';
 import { useUi } from './context';
 
 /** Progress across sessions: the recorded intensities per place, side by side. Restates recorded data only. */
@@ -10,7 +10,7 @@ export function ProgressView({ client }: { client: Client }) {
   const { t, locale } = useUi();
   const table = useMemo(() => progressTable(client.sessions), [client.sessions]);
   const labels = useMemo(() => markingTextLabels(t), [t]);
-  const viewName = (view: 'front' | 'back') => t(view === 'front' ? 'chart.front' : 'chart.back').toLocaleLowerCase(locale);
+  const viewName = inlineViewName(t, locale);
   const inSeveral = (id: string) => REGIONS_IN_SEVERAL_VIEWS.has(id);
 
   return (
