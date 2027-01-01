@@ -43,7 +43,7 @@ async function tap(page, fx, fy) {
 /** Opens the demo in English, starts today's session and marks a few points. */
 async function prepare(/** @type {import('playwright').Page} */ page) {
   await page.goto(URL_);
-  await page.getByTestId('lang-en').click();
+  await page.getByTestId('lang').selectOption('en');
   await page.getByTestId('tab-today').click();
   await page.getByTestId('start-session').click();
   await page.getByTestId('type-tension').click();
@@ -92,6 +92,8 @@ try {
     if (s.name !== 'desktop') await showWorkspace(page);
     await page.screenshot({ path: join(OUT, `${s.name}.png`) });
     if (s.name === 'desktop') {
+      await page.getByTestId('tab-progress').click();
+      await page.screenshot({ path: join(OUT, 'progress.png') });
       await page.getByTestId('tab-history').click();
       await page.getByTestId('history-item').first().click();
       await page.screenshot({ path: join(OUT, 'history.png') });

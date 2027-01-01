@@ -1,9 +1,12 @@
-/** Domain model, schema version 2. See docs/HISTORY_FORMAT.md for the JSON form. */
+/** Domain model, schema version 3. See docs/HISTORY_FORMAT.md for the JSON form. */
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 export const HISTORY_FORMAT = 'palpanote-history';
 
-export const VIEWS = ['front', 'back'] as const;
+export const VIEWS = ['front', 'back', 'head', 'hands', 'feet'] as const;
+/** The whole-body views. The others are close-ups (schema version 3). */
+export const BODY_VIEWS = ['front', 'back'] as const;
+export const CLOSEUP_VIEWS = ['head', 'hands', 'feet'] as const;
 export const LAYERS = ['client', 'therapist'] as const;
 export const MARKING_TYPES = ['pain', 'tension', 'reducedMobility', 'scar', 'avoid', 'needle'] as const;
 export const SIDES = ['right', 'left', 'center'] as const;
@@ -11,6 +14,7 @@ export const TRI_STATES = ['notAsked', 'yes', 'no'] as const;
 export const CHECKLIST_ITEMS = ['pregnancy', 'bloodThinners', 'pacemaker', 'recentHeadInjury'] as const;
 
 export type ViewId = (typeof VIEWS)[number];
+export type BodyViewId = (typeof BODY_VIEWS)[number];
 export type LayerId = (typeof LAYERS)[number];
 export type MarkingType = (typeof MARKING_TYPES)[number];
 /** Always the CLIENT's own side. */

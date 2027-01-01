@@ -49,11 +49,17 @@ const SAMPLES: Array<[string, (b: any) => void]> = [
   ['short hex colour', (b) => (b.colors.primary = '#fff')],
   ['http privacy URL', (b) => (b.privacyPolicyUrl = 'http://example.org')],
   ['javascript URL', (b) => (b.support.url = 'javascript:alert(1)')],
-  ['bad language', (b) => (b.defaultLanguage = 'sv')],
+  ['bad language', (b) => (b.defaultLanguage = 'fr')],
   ['logo path traversal', (b) => (b.logo = '../secret.svg')],
   ['bad email', (b) => (b.contact.email = 'not an email')],
   ['very long name', (b) => (b.appName = 'x'.repeat(500))],
   ['colour as number', (b) => (b.colors.text = 123)],
+  ['quick texts for an unknown field', (b) => (b.quickTexts = { diagnosis: ['x'] })],
+  ['quick texts not a list', (b) => (b.quickTexts = { plan: 'Follow-up' })],
+  ['empty quick text', (b) => (b.quickTexts = { plan: [' '] })],
+  ['too long quick text', (b) => (b.quickTexts = { plan: ['x'.repeat(201)] })],
+  ['too many quick texts', (b) => (b.quickTexts = { plan: Array.from({ length: 31 }, (_, i) => `t${i}`) })],
+  ['quick text as number', (b) => (b.quickTexts = { plan: [3] })],
 ];
 
 describe('brand validation', () => {

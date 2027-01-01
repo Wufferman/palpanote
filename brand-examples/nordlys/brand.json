@@ -24,5 +24,12 @@
     "footer": "Klinik Nordlys · Eksempelvej 12 · 9999 Fiktivby · CVR 00000000 (fiktivt)"
   },
   "privacyPolicyUrl": "https://nordlys.example/privatliv",
-  "support": { "email": "support@nordlys.example", "url": "https://nordlys.example/hjaelp" }
+  "support": { "email": "support@nordlys.example", "url": "https://nordlys.example/hjaelp" },
+  "quickTexts": {
+    "reasonForVisit": ["Opfølgning", "Første behandling"],
+    "informationGiven": ["Informeret om behandlingens forløb", "Informeret om mulig træthed efter behandling"],
+    "treatmentNotes": ["Behandlet i rygleje, 45 min", "Behandlet i sideleje", "Let kontakt ved kranie og sacrum"],
+    "clientResponse": ["Rolig under behandlingen", "Intet ubehag"],
+    "plan": ["Opfølgning om 2 uger", "Opfølgning om 4 uger", "Klienten kontakter klinikken"]
+  }
 }

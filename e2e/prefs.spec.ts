@@ -3,7 +3,7 @@ import { closeClient, createClient, tapFigure } from './helpers';
 
 test('preferences are remembered on the device, and nothing about the client is stored', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('lang-en').click();
+  await page.getByTestId('lang').selectOption('en');
   await createClient(page, 'PREF-7731', 'Fictional Prefname');
   await page.getByTestId('view-back').click();
   await page.getByTestId('type-needle').click();
@@ -14,7 +14,7 @@ test('preferences are remembered on the device, and nothing about the client is 
   await closeClient(page);
 
   await page.reload();
-  await expect(page.getByTestId('lang-en')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('lang')).toHaveValue('en');
   await expect(page.getByTestId('start-new')).toHaveText('New client');
   await page.getByTestId('start-new').click();
   await page.getByTestId('new-number').fill('PREF-2');
@@ -56,7 +56,7 @@ test('keyboard shortcuts: Escape closes the marking editor, Ctrl+Z and Ctrl+Shif
 
 test('front and back side by side: place on either view, counts on the view buttons', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('lang-en').click();
+  await page.getByTestId('lang').selectOption('en');
   await createClient(page, 'BOTH-1');
   await page.getByTestId('view-both').click();
   await expect(page.getByTestId('chart-front')).toBeVisible();

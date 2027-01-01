@@ -10,6 +10,7 @@
     "text": { "type": "string", "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]*$" },
     "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
     "httpsUrl": { "anyOf": [{ "const": "" }, { "type": "string", "pattern": "^https://[^\\s<>\"']+$", "maxLength": 300 }] },
+    "quickList": { "type": "array", "maxItems": 30, "items": { "allOf": [{ "$ref": "#/$defs/text" }], "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" } },
     "email": { "anyOf": [{ "const": "" }, { "type": "string", "pattern": "^[^\\s@<>\"']+@[^\\s@<>\"']+\\.[^\\s@<>\"']+$", "maxLength": 120 }] }
   },
   "properties": {
@@ -42,7 +43,7 @@
       }
     },
     "logo": { "type": "string", "pattern": "^(|logo\\.(svg|png|jpe?g))$", "description": "File name of the logo in the brand folder. PNG or JPEG logos are also placed in PDFs." },
-    "defaultLanguage": { "enum": ["da", "en"] },
+    "defaultLanguage": { "enum": ["en", "da", "sv", "nb", "de"] },
     "pdf": {
       "type": "object",
       "additionalProperties": false,
@@ -58,6 +59,19 @@
       "properties": {
         "email": { "$ref": "#/$defs/email" },
         "url": { "$ref": "#/$defs/httpsUrl" }
+      }
+    },
+    "quickTexts": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The clinic's own phrases, shown as buttons under a session's text field. A tap adds the phrase on a new line. Palpanote never suggests anything itself.",
+      "properties": {
+        "reasonForVisit": { "$ref": "#/$defs/quickList" },
+        "indication": { "$ref": "#/$defs/quickList" },
+        "informationGiven": { "$ref": "#/$defs/quickList" },
+        "treatmentNotes": { "$ref": "#/$defs/quickList" },
+        "clientResponse": { "$ref": "#/$defs/quickList" },
+        "plan": { "$ref": "#/$defs/quickList" }
       }
     }
   }

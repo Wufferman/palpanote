@@ -229,3 +229,63 @@ alternatives considered.
   are never overwritten.
 * Tag pushes no longer trigger anything. A tag made by the workflow's token
   would not start other workflows anyway.
+
+## D27. Progress across sessions
+* One row per layer, kind, view, region and side; one column per session
+  (the last 8). When a place has several markings of the same kind in one
+  session, the highest intensity is shown. Needles have no intensity and are
+  left out.
+* It restates recorded data only: no arrows, words such as "better" or
+  "worse", averages or trends. An empty cell is shown as "–" and explained as
+  "not marked, not 0", so a missing marking is never read as recovery.
+* The view is added to the label only for regions that exist in both views
+  (shoulder, neck, arms), so "Right shoulder (front)" and "(back)" stay apart.
+* The record PDF shows it across the client's sessions, the client copy only
+  across two or more chosen sessions. It is computed from the sessions, so
+  the history format is unchanged.
+
+## D28. Quick texts come from the brand, not the browser
+* Phrases are configured per clinic in `brand.json`, validated like the rest
+  of the brand (known fields only, at most 30 per field, 200 characters
+  each) and delivered with the brand script. Keeping them in the browser
+  would be simpler to edit, but free text a user types there could hold
+  client details, which must never be stored on the device.
+* A tap appends the phrase on a new line and returns focus to the field; it
+  never replaces text. Palpanote offers only the clinic's own words, so it
+  still suggests nothing by itself.
+* One list per field, not per language: a clinic writes in the language it
+  works in.
+
+## D29. Close-up charts are extra views
+* Head, hands and feet are views like front and back, in the same 200 x 440
+  drawing area, so placing, zoom, undo, the overlay and the PDF work the same.
+* All close-ups have the client's right on the viewer's left, as the front
+  view does, including the head from above and the soles. One rule is easier
+  to trust than one per drawing, and the side labels are always shown.
+* The drawings show no acupuncture points or meridians: that would be
+  suggesting points. The therapist writes the point name in the note.
+* A brand can replace the front and back figures, not the close-ups.
+* Unused close-ups are left out of the history view and the PDF.
+* New view names are a schema change (version 3), because earlier versions
+  reject unknown views. `tests/fixtures/record-v0.1.0-schema2.pdf` was
+  written by the 0.1.0 code and is opened in the tests.
+
+## D30. Intensity by size, and pen input
+* Symbols scale from 75 % to 125 % with the intensity. Colour and shape already
+  mean the kind, and fill means the layer, so size was the free channel. The
+  number is still shown; size never stands alone.
+* Touches are ignored while a pen is down and for 0.7 seconds after. Fingers
+  work as before when no pen is used.
+* A finger picks an existing marking within a large circle. A pen or mouse
+  must be closer, so needles can be placed side by side.
+
+## D31. More languages
+* Swedish, Norwegian bokmål and German join English and Danish. The type
+  system and tests require every text in every language, including "not
+  encrypted", and the PDF tests export and re-import in each.
+* German puts the side after the region ("Schulter rechts"): in front it
+  would have to agree with the gender of each region.
+* Nothing in the history depends on the language: regions, types and answers
+  are stored as ids.
+* The app starts in the clinic's `defaultLanguage`, not the browser's, so a
+  record does not change language with the device.

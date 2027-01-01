@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { VIEW_BOX, type FigureArt } from '../bodychart/figure';
 import { regionAt, viewerHalfOf, type RegionHit } from '../bodychart/regions';
-import { TYPE_STYLE, isFilled, symbolPath } from '../bodychart/symbols';
+import { TYPE_STYLE, isFilled, symbolPath, symbolScale } from '../bodychart/symbols';
 import { describeMarking } from '../domain/markingText';
 import type { LayerId, Marking, ViewId } from '../domain/types';
 import { markingTextLabels } from '../i18n';
@@ -28,6 +28,10 @@ const W = VIEW_BOX.width;
 const H = VIEW_BOX.height;
 const MAX_ZOOM = 4;
 const TAP_SLOP = 8;
+/** How close (in view box units at 100 %) a pencil or mouse must be to pick an existing marking. Fingers get the larger hit circle. */
+const PRECISE_HIT = 8;
+/** A touch this soon after the pencil is taken for the resting hand, not a tap. */
+const PALM_MS = 700;
 
 interface Zoom {
   scale: number;
@@ -40,7 +44,8 @@ type Gesture =
   | { kind: 'tap'; x: number; y: number; moved: boolean }
   | { kind: 'drag'; id: string; x: number; y: number; moved: boolean }
   | { kind: 'pan'; x: number; y: number }
-  | { kind: 'pinch'; dist: number; scale: number };
+  /** (fx, fy): the point of the figure that stays between the fingers. */
+  | { kind: 'pinch'; dist: number; scale: number; fx: number; fy: number };
 
 function clampZoom(z: Zoom): Zoom {
   const scale = Math.min(MAX_ZOOM, Math.max(1, z.scale));
@@ -58,6 +63,7 @@ export function BodyChart(props: BodyChartProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<Gesture>({ kind: 'none' });
+  const pen = useRef({ id: -1, lastUsed: -Infinity });
   const [zoom, setZoom] = useState<Zoom>({ scale: 1, cx: W / 2, cy: H / 2 });
   const [dragPos, setDragPos] = useState<{ id: string; x: number; y: number } | null>(null);
   const [cursor, setCursor] = useState({ x: 0.5, y: 0.3 });
@@ -75,6 +81,16 @@ export function BodyChart(props: BodyChartProps) {
     return { x: p.x / W, y: p.y / H };
   }
 
+  /** The zoom that shows figure point (fx, fy) at the given screen position. */
+  function zoomAround(scale: number, fx: number, fy: number, clientX: number, clientY: number): Zoom | null {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return null;
+    const s = Math.min(MAX_ZOOM, Math.max(1, scale));
+    const dx = ((clientX - rect.left) / rect.width - 0.5) * (W / s);
+    const dy = ((clientY - rect.top) / rect.height - 0.5) * (H / s);
+    return clampZoom({ scale: s, cx: fx - dx, cy: fy - dy });
+  }
+
   // Trackpad pinch and ctrl+wheel zoom. Needs a non-passive listener.
   useEffect(() => {
     const svg = svgRef.current;
@@ -88,19 +104,41 @@ export function BodyChart(props: BodyChartProps) {
     return () => svg.removeEventListener('wheel', onWheel);
   }, []);
 
+  /** The visible marking nearest to a point, if it is within `max` view box units. */
+  function nearestWithin(p: { x: number; y: number }, max: number): string | undefined {
+    let best: { id: string; d: number } | undefined;
+    for (const m of markings) {
+      if (m.view !== view || !visibleLayers[m.layer]) continue;
+      const d = Math.hypot((p.x - m.x) * W, (p.y - m.y) * H);
+      if (d <= max && (!best || d < best.d)) best = { id: m.id, d };
+    }
+    return best?.id;
+  }
+
   function onPointerDown(e: PointerEvent<SVGSVGElement>) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === 'pen') {
+      // The pencil takes over from a hand already resting on the screen.
+      pen.current = { id: e.pointerId, lastUsed: e.timeStamp };
+      pointers.current.clear();
+      setDragPos(null);
+    } else if (e.pointerType === 'touch' && (pen.current.id !== -1 || e.timeStamp - pen.current.lastUsed < PALM_MS)) return;
     svgRef.current?.setPointerCapture(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
-      gesture.current = { kind: 'pinch', dist: Math.hypot(a.x - b.x, a.y - b.y), scale: zoom.scale };
+      const mid = toNormalised((a.x + b.x) / 2, (a.y + b.y) / 2);
+      gesture.current = { kind: 'pinch', dist: Math.hypot(a.x - b.x, a.y - b.y), scale: zoom.scale, fx: (mid?.x ?? 0.5) * W, fy: (mid?.y ?? 0.5) * H };
       setDragPos(null);
       return;
     }
     if (pointers.current.size > 2) return;
     const markingEl = (e.target as Element).closest('[data-marking]');
-    const id = markingEl?.getAttribute('data-marking');
+    let id = markingEl?.getAttribute('data-marking');
+    // With a pencil or mouse, markings can be placed close to each other.
+    const picked = id && !readOnly && e.pointerType !== 'touch' ? markings.find((m) => m.id === id) : undefined;
+    const at = picked ? toNormalised(e.clientX, e.clientY) : null;
+    if (picked && at && Math.hypot((at.x - picked.x) * W, (at.y - picked.y) * H) > PRECISE_HIT / zoom.scale) id = nearestWithin(at, PRECISE_HIT / zoom.scale);
     if (id && !readOnly) gesture.current = { kind: 'drag', id, x: e.clientX, y: e.clientY, moved: false };
     else if (id && readOnly) {
       gesture.current = { kind: 'none' };
@@ -116,7 +154,8 @@ export function BodyChart(props: BodyChartProps) {
     if (g.kind === 'pinch' && pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
       const dist = Math.hypot(a.x - b.x, a.y - b.y);
-      if (g.dist > 0) setZoom((z) => clampZoom({ ...z, scale: (g.scale * dist) / g.dist }));
+      const next = g.dist > 0 ? zoomAround((g.scale * dist) / g.dist, g.fx, g.fy, (a.x + b.x) / 2, (a.y + b.y) / 2) : null;
+      if (next) setZoom(next);
       return;
     }
     if (g.kind === 'drag') {
@@ -140,6 +179,7 @@ export function BodyChart(props: BodyChartProps) {
   }
 
   function onPointerUp(e: PointerEvent<SVGSVGElement>) {
+    if (e.pointerId === pen.current.id) pen.current = { id: -1, lastUsed: e.timeStamp };
     if (!pointers.current.has(e.pointerId)) return;
     pointers.current.delete(e.pointerId);
     const g = gesture.current;
@@ -223,7 +263,7 @@ export function BodyChart(props: BodyChartProps) {
   const left = props.compact ? 'chart.clientLeftShort' : 'chart.clientLeft';
   const leftLabel = t(half === 'viewerLeft' ? right : left);
   const rightLabel = t(half === 'viewerLeft' ? left : right);
-  const viewName = t(view === 'front' ? 'chart.front' : 'chart.back');
+  const viewName = t(`chart.${view}`);
 
   return (
     <div className="chart">
@@ -255,9 +295,14 @@ export function BodyChart(props: BodyChartProps) {
           <path key={`d${i}`} d={d} className="figure-detail" strokeWidth={0.8 / zoom.scale} />
         ))}
         <line x1={W / 2} x2={W / 2} y1={0} y2={H} className="figure-midline" strokeWidth={0.4 / zoom.scale} />
+        {figure.captions?.map((c) => (
+          <text key={c.id} x={c.x} y={c.y} className="figure-caption" textAnchor="middle" fontSize={7}>
+            {t(`caption.${c.id}`)}
+          </text>
+        ))}
         {ghosts.map((m) => (
           <g key={`g${m.id}`} transform={`translate(${m.x * W} ${m.y * H})`} className="marking-ghost" aria-hidden="true">
-            <path d={symbolPath(m.type, r)} fill={isFilled(m.layer) ? TYPE_STYLE[m.type].color : 'white'} stroke={TYPE_STYLE[m.type].color} strokeWidth={stroke} />
+            <path d={symbolPath(m.type, r * symbolScale(m.intensity))} fill={isFilled(m.layer) ? TYPE_STYLE[m.type].color : 'white'} stroke={TYPE_STYLE[m.type].color} strokeWidth={stroke} />
           </g>
         ))}
         {shown.map((m) => {
@@ -282,7 +327,7 @@ export function BodyChart(props: BodyChartProps) {
             >
               <circle r={hitR} className="marking-hit" />
               {selected && <circle r={r * 1.9} className="marking-ring" strokeWidth={stroke} />}
-              <path d={symbolPath(m.type, r)} fill={isFilled(m.layer) ? color : 'white'} stroke={color} strokeWidth={stroke} />
+              <path d={symbolPath(m.type, r * symbolScale(m.intensity))} fill={isFilled(m.layer) ? color : 'white'} stroke={color} strokeWidth={stroke} />
               {m.intensity !== null && (
                 <text x={r * 1.25} y={r * 2.1} className="marking-intensity" fontSize={8 / zoom.scale}>
                   {m.intensity}

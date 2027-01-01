@@ -4,7 +4,7 @@ import { allRegionIds, clientSideAt, regionAt, viewerHalfOf } from '../src/bodyc
 import { sampleClient } from '../src/demo/sampleData';
 import { appendToNotes, describeMarking, describeMarkings, needleCount } from '../src/domain/markingText';
 import { migrate } from '../src/domain/migrations';
-import { SCHEMA_VERSION, newSession, withType, type Marking } from '../src/domain/types';
+import { SCHEMA_VERSION, VIEWS, newSession, withType, type Marking } from '../src/domain/types';
 import { validateHistoryDocument } from '../src/domain/validate';
 import { buildHistoryDocument } from '../src/history/codec';
 import { createTranslator, hasKey, markingTextLabels } from '../src/i18n';
@@ -59,7 +59,32 @@ describe("client's left and right", () => {
       expect(hasKey(`region.${id}`), id).toBe(true);
       expect(da.region(id)).not.toBe('');
     }
-    expect(Object.keys(REGIONS)).toEqual(['front', 'back']);
+    expect(Object.keys(REGIONS).sort()).toEqual([...VIEWS].sort());
+  });
+
+  it('close-ups: the viewer’s left half is the client’s right side, in both parts of the chart', () => {
+    expect(regionAt('head', ...at(40, 112))).toEqual({ regionId: 'ear', side: 'right' });
+    expect(regionAt('head', ...at(160, 112))).toEqual({ regionId: 'ear', side: 'left' });
+    expect(regionAt('head', ...at(100, 60))).toEqual({ regionId: 'forehead', side: 'center' });
+    expect(regionAt('head', ...at(70, 310))).toEqual({ regionId: 'parietal', side: 'right' });
+    expect(regionAt('hands', ...at(90, 120))).toEqual({ regionId: 'backOfThumb', side: 'right' });
+    expect(regionAt('hands', ...at(110, 120))).toEqual({ regionId: 'backOfThumb', side: 'left' });
+    expect(regionAt('hands', ...at(10, 340))).toEqual({ regionId: 'palmSideOfThumb', side: 'right' });
+    expect(regionAt('hands', ...at(150, 360))).toEqual({ regionId: 'palm', side: 'left' });
+    expect(regionAt('feet', ...at(55, 110))).toEqual({ regionId: 'topOfFoot', side: 'right' });
+    expect(regionAt('feet', ...at(145, 400))).toEqual({ regionId: 'heel', side: 'left' });
+    expect(regionAt('hands', ...at(100, 225))).toBeNull();
+  });
+
+  it('every region of every view can be reached by tapping', () => {
+    for (const view of VIEWS) {
+      const hit = new Set<string>();
+      for (let x = 0; x <= 200; x += 1) for (let y = 0; y <= 440; y += 1) {
+        const r = regionAt(view, x / 200, y / 440);
+        if (r) hit.add(r.regionId);
+      }
+      expect([...hit].sort(), view).toEqual([...new Set(REGIONS[view].map((r) => r.id))].sort());
+    }
   });
 });
 
@@ -169,8 +194,8 @@ describe('migrations', () => {
     }
   });
 
-  it('reads version 1 documents (before needles) as version 2', () => {
-    expect(SCHEMA_VERSION).toBe(2);
+  it('reads version 1 documents (before needles) as the current version', () => {
+    expect(SCHEMA_VERSION).toBe(3);
     const v2 = buildHistoryDocument(sampleClient(3), 1, 'test');
     const v1 = {
       ...v2,
@@ -180,7 +205,7 @@ describe('migrations', () => {
     const m1 = migrate(v1);
     expect(m1.ok && m1.from).toBe(1);
     const r = validateHistoryDocument(m1.ok ? m1.value : null);
-    expect(r.ok && r.value.schemaVersion).toBe(2);
+    expect(r.ok && r.value.schemaVersion).toBe(3);
     expect(r.ok && r.value.client).toEqual(v1.client);
   });
 

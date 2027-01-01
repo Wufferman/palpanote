@@ -6,6 +6,39 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-01
+
+### Added
+* Progress across sessions: a Progress tab, and a section in the record PDF
+  (and in a client copy of two or more sessions), shows the intensity
+  recorded for each place and kind of finding in the last 8 sessions, with
+  light shading by intensity. It only restates what was recorded: an empty
+  cell means nothing of that kind was marked there, not 0. Needles are not
+  included.
+* Quick texts: a clinic can list its own phrases per text field in
+  `brand.json` (`quickTexts`). They appear as buttons under the field, and a
+  tap adds the phrase on a new line. The demo brands "Nordlys Journal" and
+  "Havbris Notes" show examples.
+* Close-up charts of the head (face and from above), hands (backs and palms)
+  and feet (tops and soles), for placing needles and findings precisely. The
+  history and the PDF show only the close-ups that were used.
+* Symbols grow with the recorded intensity, on the chart and in the PDF.
+* Apple Pencil and other pens: a hand resting on the screen no longer places
+  or moves anything, and markings can be placed close together.
+* Swedish, Norwegian (bokmål) and German, in the app and in the PDFs. A PDF
+  can be opened in any language. Also available as `defaultLanguage` in
+  `brand.json`.
+
+### Changed
+* The language is chosen from a menu, and the header takes less room on a
+  phone.
+* Pinching zooms in on the spot between the fingers, not the middle of the
+  chart.
+* The history in the PDF has schema version 3. PDFs from Palpanote 0.1.0 open
+  as before, but 0.1.0 cannot open PDFs made by this version: update the app
+  on every device.
+* The demo client now has a course of five related sessions.
+
 ## [0.1.0] - 2026-12-28
 
 First release.

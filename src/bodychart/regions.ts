@@ -17,7 +17,8 @@ function contains(shape: RegionShape, x: number, y: number): boolean {
  */
 export function clientSideAt(view: ViewId, viewerX: number): 'left' | 'right' {
   const onViewerLeft = viewerX < MID;
-  if (view === 'front') return onViewerLeft ? 'right' : 'left';
+  // Only the back view is seen from behind; the close-ups are drawn like the front.
+  if (view !== 'back') return onViewerLeft ? 'right' : 'left';
   return onViewerLeft ? 'left' : 'right';
 }
 

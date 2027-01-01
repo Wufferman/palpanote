@@ -154,6 +154,7 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
+  margin-left: auto;
 }
 
 .client-id {
@@ -498,9 +499,40 @@ a {
   padding: 0 0.6rem;
 }
 
-.lang .seg {
-  padding: 0 0.6rem;
+/* Overrides the full-width form select. */
+select.lang {
+  width: auto;
   font-weight: 600;
+}
+
+/* Phones: name and language on the first line, client and status on the second. */
+@media (width <= 600px) {
+  .app-header {
+    row-gap: 0.4rem;
+  }
+
+  .app-header .brand {
+    flex: 1;
+    min-width: 0;
+  }
+
+  select.lang {
+    order: 1;
+  }
+
+  .header-tools {
+    order: 2;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+
+  .header-tools:empty {
+    display: none;
+  }
+
+  .client-id {
+    text-align: left;
+  }
 }
 
 /* ---- Fields ---- */
@@ -688,7 +720,7 @@ fieldset {
   font-size: 0.85rem;
   color: var(--muted);
   font-weight: 600;
-  padding: 0.25rem 0.25rem 0;
+  padding: 0.25rem 0.25rem 0.4rem;
 }
 
 .chart-view-name {
@@ -1115,4 +1147,115 @@ fieldset {
   .demo-banner {
     display: none;
   }
+}
+
+/* ---- Progress ---- */
+
+.progress-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.progress-scroll:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
+.progress-table {
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  min-width: 100%;
+}
+
+.progress-table th,
+.progress-table td {
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.progress-table th[scope='row'],
+.progress-table thead th:first-child {
+  text-align: left;
+  font-weight: 500;
+  white-space: normal;
+  min-width: 11rem;
+}
+
+.progress-date abbr {
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-layer th {
+  text-align: left;
+  font-weight: 700;
+  padding-top: 0.9rem;
+  color: var(--muted);
+}
+
+.progress-none {
+  color: var(--muted);
+}
+
+.progress-cell {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-text);
+}
+
+/* Shade grows with the recorded intensity (0-10). Plain shading, no judgement. */
+.lvl-0 { background: color-mix(in srgb, var(--brand-primary) 3%, transparent); }
+.lvl-1 { background: color-mix(in srgb, var(--brand-primary) 6%, transparent); }
+.lvl-2 { background: color-mix(in srgb, var(--brand-primary) 9%, transparent); }
+.lvl-3 { background: color-mix(in srgb, var(--brand-primary) 12%, transparent); }
+.lvl-4 { background: color-mix(in srgb, var(--brand-primary) 15%, transparent); }
+.lvl-5 { background: color-mix(in srgb, var(--brand-primary) 18%, transparent); }
+.lvl-6 { background: color-mix(in srgb, var(--brand-primary) 21%, transparent); }
+.lvl-7 { background: color-mix(in srgb, var(--brand-primary) 24%, transparent); }
+.lvl-8 { background: color-mix(in srgb, var(--brand-primary) 27%, transparent); }
+.lvl-9 { background: color-mix(in srgb, var(--brand-primary) 30%, transparent); }
+.lvl-10 { background: color-mix(in srgb, var(--brand-primary) 33%, transparent); }
+
+/* ---- Quick texts (the clinic's own phrases, from brand.json) ---- */
+
+.quick-texts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.chip {
+  min-height: var(--target);
+  max-width: 100%;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--brand-surface);
+  color: var(--brand-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--brand-primary);
+}
+
+.chip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.figure-caption {
+  fill: var(--muted);
+  stroke: #fff;
+  stroke-width: 3px;
+  paint-order: stroke;
+  pointer-events: none;
+  user-select: none;
 }

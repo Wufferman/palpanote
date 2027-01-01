@@ -23,6 +23,10 @@ At the next visit, open the latest PDF and the full history is back, ready to co
 <td><img src="docs/screenshots/history.png" alt="Desktop: an earlier session, read-only, with front and back views"></td>
 </tr>
 <tr>
+<td><img src="docs/screenshots/progress.png" alt="Desktop: the Progress tab, recorded intensities per place across sessions"></td>
+<td><img src="docs/screenshots/export-dialog.png" alt="Export dialog: the PDF is checked before it can be saved"></td>
+</tr>
+<tr>
 <td><img src="docs/screenshots/pdf-page-1.png" alt="First page of a record PDF: today's session with body chart and legend"></td>
 <td><img src="docs/screenshots/pdf-history-page.png" alt="History page of a record PDF: machine-readable text lines"></td>
 </tr>
@@ -34,10 +38,13 @@ At the next visit, open the latest PDF and the full history is back, ready to co
    the latest PDF for this client (or drop it anywhere on the window). Palpanote shows the client number, the
    number of sessions, the latest date and the export version, and you confirm
    that it is the right client and the latest PDF.
-2. **Today's session.** Mark the body chart (front, back, or both side by side; the client's
+2. **Today's session.** Mark the body chart (front, back, or both side by side, with
+   close-ups of the head, hands and feet; the client's
    experience and your findings as separate layers; pain, tension, reduced
    mobility, scar and "avoid here", each with intensity 0-10 and a note, and
-   the needles you placed, each with an optional note such as the point). Fill
+   the needles you placed, each with an optional note such as the point).
+   The **Progress** tab shows the recorded intensities per place across the
+   last sessions, side by side. Fill
    in reason for visit, consent, the safety checklist, treatment notes, client
    response, plan and needles in/out. Show the previous session underneath, or
    copy its markings.
@@ -51,6 +58,10 @@ At the next visit, open the latest PDF and the full history is back, ready to co
    name.
 4. **Upload the PDF to your journal or booking system**, then delete local
    copies. Next time, start again at step 1.
+
+The user interface and the PDFs are in English, Danish, Swedish, Norwegian
+(bokmål) or German. The Swedish, Norwegian and German texts have not been
+reviewed by native-speaking therapists yet; corrections are welcome.
 
 A **client copy** is for handing to the client. It contains the chosen sessions
 with only what concerns the client: their name (if entered), reason for visit,
@@ -114,7 +125,7 @@ Pi or an Apple silicon Mac).
 | Tag | Contains |
 | --- | --- |
 | `latest`, `main` | The newest version on `main` (only changes after all tests pass). |
-| `0.1.0`, `0.1` | A released version. Pin one of these for a fixed version. |
+| `0.2.0`, `0.2` | A released version. Pin one of these for a fixed version. |
 | `sha-<commit>` | An exact build of `main`. |
 
 ### Your own brand
@@ -163,8 +174,8 @@ npm run serve          # http://localhost:8080, BRAND_DIR=... for a brand
 * Client data lives in memory and in the PDFs you export, nowhere else: not in
   localStorage, sessionStorage, IndexedDB, cookies, URLs or the console. The
   service worker caches only the program files and brand files.
-* The browser remembers only your preferences on this device: language, front
-  or back view, marking type, layer, display options and (in the demo) the
+* The browser remembers only your preferences on this device: language, chart
+  view, marking type, layer, display options and (in the demo) the
   brand. They are fixed choices, never text, so no client data can end up
   there.
 * Automated tests check that no request carries client data and no browser

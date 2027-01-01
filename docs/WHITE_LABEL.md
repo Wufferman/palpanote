@@ -40,19 +40,31 @@ English).
   "defaultLanguage": "da",
   "pdf": { "header": "Klinik Nordlys · …", "footer": "… · CVR …" },
   "privacyPolicyUrl": "https://…/privacy",
-  "support": { "email": "…", "url": "https://…" }
+  "support": { "email": "…", "url": "https://…" },
+  "quickTexts": {
+    "treatmentNotes": ["Behandlet i rygleje, 45 min", "Let kontakt ved kranie og sacrum"],
+    "plan": ["Opfølgning om 2 uger", "Opfølgning om 4 uger"]
+  }
 }
 ```
 
 * `appName` (required): header, window title and installed app name.
 * `colors` (required): six `#RRGGBB` colours. Contrast is checked at start-up.
   Text below WCAG AA contrast gives a warning in the log, not an error.
-* `defaultLanguage`: `da` or `en`. Users can switch language in the app; the
+* `defaultLanguage`: `en`, `da`, `sv`, `nb` or `de`. Users can switch language in the app; the
   choice is remembered on that device as a preference (never client data).
 * `pdf.header` and `pdf.footer`: printed on every PDF page. They default to
   the clinic name and address.
 * `privacyPolicyUrl` and `support.url` must be `https://` links. They open in
   a new tab; the app itself never contacts them.
+* `quickTexts`: your clinic's own phrases, shown as buttons under a session's
+  text field (`reasonForVisit`, `indication`, `informationGiven`,
+  `treatmentNotes`, `clientResponse`, `plan`). A tap adds the phrase on a new
+  line; it never replaces what is written. Up to 30 phrases per field, each
+  up to 200 characters, written in the language your clinic uses. Palpanote
+  shows them exactly as written and never suggests anything itself, so keep
+  them to wording you would type anyway. They are part of the brand, not of
+  any client, and are not stored in the browser.
 
 Your editor can validate the file against `brand.schema.json` through the
 `$schema` line. The server checks the same rules at start-up.
@@ -65,7 +77,8 @@ stay those of the default figure. Keep the same proportions and position so
 the region names match what the therapist taps:
 
 * `viewBox="0 0 200 440"`, figure centred, head at the top, feet at the
-  bottom, the front view seen from the front and the back view from behind.
+  bottom, the front view seen from the front and the back view from behind. The
+  close-ups of the head, hands and feet are always Palpanote's own drawings.
 * Only `<path d="…">` elements are read. Paths with `class="detail"` are drawn
   as thin detail lines, all others as the outline. Everything else in the SVG
   (styles, text, images, transforms) is ignored.

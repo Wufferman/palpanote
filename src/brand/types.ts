@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n';
 /**
  * The brand object that the generated brand script (brand/brand.js) puts on
  * window.PALPANOTE_BRAND. It is produced from brand.json by server/brand and
@@ -12,6 +13,10 @@ export interface BrandColors {
   text: string;
 }
 
+/** Text fields of a session that can have clinic-defined quick texts. */
+export const QUICK_TEXT_FIELDS = ['reasonForVisit', 'indication', 'informationGiven', 'treatmentNotes', 'clientResponse', 'plan'] as const;
+export type QuickTextField = (typeof QUICK_TEXT_FIELDS)[number];
+
 export interface RuntimeBrand {
   id: string;
   appName: string;
@@ -23,12 +28,14 @@ export interface RuntimeBrand {
   logo: string;
   /** Base64 PNG/JPEG of the logo for PDFs, or empty. */
   logoPdf: { type: 'png' | 'jpg'; base64: string } | null;
-  defaultLanguage: 'da' | 'en';
+  defaultLanguage: Locale;
   pdf: { header: string; footer: string };
   privacyPolicyUrl: string;
   support: { email: string; url: string };
   /** Optional replacement outline paths for the body chart. */
   bodyFigure: { front: { outline: string[]; details: string[] }; back: { outline: string[]; details: string[] } } | null;
+  /** The clinic's own phrases per text field, inserted on a tap. Never suggested by the app itself. */
+  quickTexts: Partial<Record<QuickTextField, string[]>>;
   /** Hash of the brand configuration, also part of the service worker cache name. */
   hash: string;
 }

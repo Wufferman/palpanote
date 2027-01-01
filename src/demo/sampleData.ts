@@ -160,3 +160,33 @@ export function sampleClient(sessionCount: number, seed = 7): Client {
     sessions,
   };
 }
+
+/** Places that come back in every demo session, so the Progress view shows a course. Fictional. */
+const COURSE: Array<{ view: ViewId; x: number; y: number; layer: LayerId; type: MarkingType; intensities: number[] }> = [
+  { view: 'front', x: 0.33, y: 0.21, layer: 'client', type: 'pain', intensities: [7, 7, 5, 4, 2] },
+  { view: 'back', x: 0.66, y: 0.2, layer: 'therapist', type: 'tension', intensities: [8, 6, 6, 5, 3] },
+  { view: 'back', x: 0.42, y: 0.45, layer: 'therapist', type: 'reducedMobility', intensities: [5, 5, 4, 4, 3] },
+  { view: 'head', x: 0.265, y: 0.286, layer: 'therapist', type: 'tension', intensities: [6, 7, 5, 5, 4] },
+];
+
+/** The client the demo and the sample PDF open with: five sessions with recurring markings, and needles in the hands in the last one. */
+export function demoClient(): Client {
+  const client = sampleClient(5);
+  client.sessions.forEach((session, i) => {
+    const mark = (id: string, view: ViewId, x: number, y: number, rest: Pick<Marking, 'layer' | 'type' | 'intensity' | 'note'>): Marking[] => {
+      const hit = regionAt(view, x, y);
+      return hit ? [{ id, view, regionId: hit.regionId, side: hit.side, x, y, ...rest }] : [];
+    };
+    session.markings = [
+      ...COURSE.flatMap((c, n) => mark(`demo-${i}-${n}`, c.view, c.x, c.y, { layer: c.layer, type: c.type, intensity: c.intensities[i] ?? 0, note: '' })),
+      ...session.markings.filter((m) => m.type === 'needle'),
+    ];
+    if (i === client.sessions.length - 1) {
+      const needles = [0.3, 0.7].flatMap((x, n) => mark(`demo-needle-${n}`, 'hands', x, 0.29, { layer: 'therapist', type: 'needle', intensity: null, note: 'Liggetid 20 min' }));
+      session.markings = [...session.markings.filter((m) => m.type !== 'needle'), ...needles];
+      session.needlesIn = needles.length;
+      session.needlesOut = needles.length;
+    }
+  });
+  return client;
+}

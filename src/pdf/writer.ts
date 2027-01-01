@@ -2,10 +2,11 @@ import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
 import { DEFAULT_FIGURE, VIEW_BOX, type FigureArt } from '../bodychart/figure';
 import { viewerHalfOf } from '../bodychart/regions';
-import { TYPE_STYLE, isFilled, symbolPath } from '../bodychart/symbols';
-import { describeMarkings } from '../domain/markingText';
-import { CHECKLIST_ITEMS, MARKING_TYPES, VIEWS, hasIntensity, type Client, type Marking, type Session, type ViewId } from '../domain/types';
-import { formatDate, markingTextLabels, type Locale, type Translate } from '../i18n';
+import { TYPE_STYLE, isFilled, symbolPath, symbolScale } from '../bodychart/symbols';
+import { closeupsUsed, describeMarkings, describeProgressRow } from '../domain/markingText';
+import { REGIONS_IN_SEVERAL_VIEWS, progressTable, type ProgressTable } from '../domain/progress';
+import { BODY_VIEWS, CHECKLIST_ITEMS, LAYERS, MARKING_TYPES, hasIntensity, type Client, type Marking, type Session, type ViewId } from '../domain/types';
+import { LOCALE_TAGS, formatDate, formatShortDate, inlineViewName, markingTextLabels, type Locale, type Translate } from '../i18n';
 import { pdfFonts } from './fonts';
 
 export interface PdfBrand {
@@ -235,18 +236,22 @@ function drawFigure(
   const { page, fonts } = layout;
   const scale = width / VIEW_BOX.width;
   const height = VIEW_BOX.height * scale;
-  const title = t(view === 'front' ? 'chart.front' : 'chart.back');
-  page.drawText(layout.clean(fonts.bold, title), { x: x + width / 2 - fonts.bold.widthOfTextAtSize(title, 9) / 2, y: top + 4, size: 9, font: fonts.bold, color: TEXT });
+  const title = layout.clean(fonts.bold, t(`chart.${view}`));
+  page.drawText(title, { x: x + width / 2 - fonts.bold.widthOfTextAtSize(title, 9) / 2, y: top + 4, size: 9, font: fonts.bold, color: TEXT });
   for (const d of art.outline) {
     page.drawSvgPath(d, { x, y: top - 6, scale, color: rgb(0.95, 0.96, 0.97), borderColor: rgb(0.25, 0.28, 0.33), borderWidth: 0.9 / scale });
   }
   for (const d of art.details) {
     page.drawSvgPath(d, { x, y: top - 6, scale, borderColor: rgb(0.6, 0.63, 0.68), borderWidth: 0.6 / scale });
   }
+  for (const c of art.captions ?? []) {
+    const text = layout.clean(fonts.sans, t(`caption.${c.id}`));
+    page.drawText(text, { x: x + c.x * scale - fonts.sans.widthOfTextAtSize(text, 6.5) / 2, y: top - 6 - c.y * scale, size: 6.5, font: fonts.sans, color: MUTED });
+  }
   for (const m of markings.filter((mk) => mk.view === view)) {
     const mx = x + m.x * width;
     const my = top - 6 - m.y * height;
-    drawSymbol(page, m, mx, my, 4.2);
+    drawSymbol(page, m, mx, my, 4.2 * symbolScale(m.intensity));
     if (m.intensity !== null) page.drawText(String(m.intensity), { x: mx + 5.5, y: my - 9, size: 6.5, font: fonts.bold, color: TEXT });
   }
   const labelY = top - 6 - height - 12;
@@ -264,7 +269,7 @@ function drawChartBlock(layout: Layout, session: Session, t: Translate, figure: 
   layout.heading(t('pdf.chart'), 11);
   layout.ensure(height);
   const top = layout.y - 12;
-  VIEWS.forEach((view, i) => drawFigure(layout, view, figure[view], session.markings, MARGIN + i * (figureWidth + 26), top, figureWidth, t));
+  BODY_VIEWS.forEach((view, i) => drawFigure(layout, view, figure[view], session.markings, MARGIN + i * (figureWidth + 26), top, figureWidth, t));
 
   const { page, fonts } = layout;
   const lx = MARGIN + 2 * (figureWidth + 26) + 10;
@@ -290,6 +295,14 @@ function drawChartBlock(layout: Layout, session: Session, t: Translate, figure: 
     ly -= 10;
   }
   layout.y = top - height;
+  // Close-ups of the head, hands and feet: only those with markings.
+  const closeups = closeupsUsed(session);
+  if (closeups.length > 0) {
+    layout.ensure(height + 12);
+    const closeTop = layout.y - 12;
+    closeups.forEach((view, i) => drawFigure(layout, view, figure[view], session.markings, MARGIN + i * (figureWidth + 26), closeTop, figureWidth, t));
+    layout.y = closeTop - height;
+  }
   const text = describeMarkings(session, markingTextLabels(t));
   layout.paragraph(text || t('session.noMarkings'), { size: 9.5, after: 6 });
 }
@@ -345,6 +358,65 @@ function sessionBody(layout: Layout, session: Session, input: WritePdfInput, fig
   }
 }
 
+/** Columns of the progress table in the PDF (the last sessions). */
+export const PDF_PROGRESS_SESSIONS = 8;
+
+/** The progress table: recorded intensities per place, one column per session. Restates recorded data only. */
+function drawProgress(layout: Layout, table: ProgressTable, t: Translate, locale: Locale): void {
+  const { fonts } = layout;
+  const labels = markingTextLabels(t);
+  const viewName = inlineViewName(t, locale);
+  const labelWidth = 200;
+  const colWidth = Math.min(44, (layout.width - labelWidth) / table.sessions.length);
+  const rowH = 13;
+  const cellX = (i: number) => MARGIN + labelWidth + i * colWidth;
+
+  const headerRow = () => {
+    layout.ensure(rowH + 4);
+    layout.y -= rowH;
+    table.sessions.forEach((s, i) => {
+      const text = formatShortDate(s.date, locale);
+      const w = fonts.bold.widthOfTextAtSize(text, 7);
+      layout.page.drawText(text, { x: cellX(i) + (colWidth - w) / 2, y: layout.y + 3, size: 7, font: fonts.bold, color: TEXT });
+    });
+  };
+
+  // The heading and dates never stand alone at the foot of a page: small tables stay whole.
+  layout.ensure(Math.min(75 + (table.rows.length + 2) * (rowH + 1), 200));
+  layout.heading(t('pdf.progress'), 11);
+  layout.paragraph(t('pdf.progressNote'), { size: 8.5, color: MUTED, after: 2 });
+  headerRow();
+  for (const layer of LAYERS) {
+    const rows = table.rows.filter((r) => r.layer === layer);
+    if (rows.length === 0) continue;
+    layout.ensure(rowH * 2 + 4);
+    layout.y -= rowH + 2;
+    layout.page.drawText(layout.clean(fonts.bold, t(`layer.${layer}`)), { x: MARGIN, y: layout.y + 3, size: 8.5, font: fonts.bold, color: MUTED });
+    for (const row of rows) {
+      if (layout.y - rowH < MARGIN + FOOTER_H) {
+        layout.newPage();
+        headerRow();
+      }
+      layout.y -= rowH;
+      const label = layout.fit(fonts.sans, layout.clean(fonts.sans, describeProgressRow(row, labels, viewName, (id) => REGIONS_IN_SEVERAL_VIEWS.has(id))), 8.5, labelWidth - 8);
+      layout.page.drawText(label, { x: MARGIN, y: layout.y + 3, size: 8.5, font: fonts.sans, color: TEXT });
+      row.values.forEach((v, i) => {
+        if (v !== null) {
+          // Light shade that grows with the recorded intensity.
+          const shade = 0.97 - 0.028 * v;
+          layout.page.drawRectangle({ x: cellX(i) + 2, y: layout.y, width: colWidth - 4, height: rowH - 1, color: rgb(shade - 0.02, shade, shade + 0.02) });
+        }
+        const text = v === null ? '–' : String(v);
+        const font = v === null ? fonts.sans : fonts.bold;
+        const w = font.widthOfTextAtSize(text, 8.5);
+        layout.page.drawText(text, { x: cellX(i) + (colWidth - w) / 2, y: layout.y + 3, size: 8.5, font, color: v === null ? MUTED : TEXT });
+      });
+      layout.page.drawLine({ start: { x: MARGIN, y: layout.y - 1 }, end: { x: MARGIN + labelWidth + table.sessions.length * colWidth, y: layout.y - 1 }, thickness: 0.3, color: rgb(0.8, 0.82, 0.85) });
+    }
+  }
+  layout.y -= 6;
+}
+
 /** Creates the record or client-copy PDF. Pure function of its input; no I/O. */
 export async function writePdf(input: WritePdfInput): Promise<Uint8Array> {
   const { t, locale, client, brand } = input;
@@ -397,6 +469,14 @@ export async function writePdf(input: WritePdfInput): Promise<Uint8Array> {
     sessionBody(layout, session, input, figure);
   });
 
+  // Progress: for the record across the client's sessions, for the client copy
+  // across the chosen ones. Only when there are at least two sessions.
+  const progressSessions = input.kind === 'record' ? client.sessions : input.sessions;
+  if (progressSessions.length >= 2) {
+    const table = progressTable(progressSessions, PDF_PROGRESS_SESSIONS);
+    if (table.rows.length > 0) drawProgress(layout, table, t, locale);
+  }
+
   // History part: always starts on a new page and is the last part of the record.
   if (input.kind === 'record' && input.history) {
     const h = input.history;
@@ -422,7 +502,7 @@ export async function writePdf(input: WritePdfInput): Promise<Uint8Array> {
   doc.setKeywords([]);
   doc.setCreator(brand.appName);
   doc.setProducer(brand.appName);
-  doc.setLanguage(locale === 'da' ? 'da-DK' : 'en-GB');
+  doc.setLanguage(LOCALE_TAGS[locale]);
   doc.setCreationDate(input.exportedAt);
   doc.setModificationDate(input.exportedAt);
   return doc.save({ useObjectStreams: false });

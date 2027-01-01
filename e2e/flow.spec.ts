@@ -120,7 +120,7 @@ test('full flow: new client, document, export, close, import, addendum, second e
 });
 
 test('language switch translates the interface', async ({ page }) => {
-  await page.getByTestId('lang-en').click();
+  await page.getByTestId('lang').selectOption('en');
   await expect(page.getByTestId('privacy-notice')).toContainText('Data is saved only in the PDF you export');
   await expect(page.getByTestId('start-new')).toHaveText('New client');
   await createClient(page, 'E-1');
