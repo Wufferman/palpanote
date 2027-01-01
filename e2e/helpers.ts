@@ -32,12 +32,19 @@ export async function useDownloadSaving(page: Page): Promise<void> {
   });
 }
 
+/** Opens a step of today's session. */
+export async function step(page: Page, name: 'before' | 'chart' | 'after'): Promise<void> {
+  await page.getByTestId(`step-${name}`).click();
+}
+
+/** Creates a client and opens the body chart of today's session. */
 export async function createClient(page: Page, clientNumber: string, name = ''): Promise<void> {
   await page.getByTestId('start-new').click();
   await page.getByTestId('new-number').fill(clientNumber);
   if (name) await page.getByTestId('new-name').fill(name);
   await page.getByTestId('new-create').click();
-  await expect(page.getByTestId('chart-front')).toBeVisible();
+  await step(page, 'chart');
+  await expect(page.locator('.chart-svg').first()).toBeVisible();
 }
 
 /** Runs the export dialog with download saving and confirms the save. Returns the PDF. */

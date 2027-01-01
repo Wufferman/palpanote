@@ -8,7 +8,12 @@ export function StartScreen({ onNew, onImport, onTest }: { onNew: () => void; on
       <h2 id="start-title" className="sr-only">
         {t('start.title')}
       </h2>
-      <p className="lead">{t('start.intro')}</p>
+      <h3 id="how-title">{t('start.howTitle')}</h3>
+      <ol className="how" aria-labelledby="how-title" data-testid="how-it-works">
+        <li>{t('start.how1')}</li>
+        <li>{t('start.how2')}</li>
+        <li>{t('start.how3')}</li>
+      </ol>
       <div className="start-actions">
         <button type="button" className="btn btn-primary btn-large" onClick={onNew} data-testid="start-new">
           {t('start.newClient')}

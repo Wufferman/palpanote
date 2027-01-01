@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { tapFigure, closeClient, confirmImport, createClient, exportPdf, importPdf, useDownloadSaving } from './helpers';
+import { closeClient, confirmImport, createClient, exportPdf, importPdf, tapFigure, useDownloadSaving, step } from './helpers';
 
 const DEMO = 'http://localhost:4174/palpanote/';
 
@@ -11,6 +11,7 @@ test('"Last time" shows the plan, response, notes and addenda of the previous se
   await page.getByTestId('lang').selectOption('en');
   await createClient(page, 'LT-1');
   await expect(page.getByTestId('last-time')).toHaveCount(0); // nothing came before
+  await step(page, 'after');
   await page.locator('#f-plan').fill('Check the left hip next time');
   await page.locator('#f-response').fill('Felt lighter');
   const { bytes } = await exportPdf(page);

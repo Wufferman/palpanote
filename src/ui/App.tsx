@@ -252,7 +252,7 @@ export function App() {
                 </div>
               </div>
             )}
-            <Workspace state={state} dispatch={dispatch} />
+            <Workspace state={state} dispatch={dispatch} onFinish={() => setDialog('export')} />
           </>
         ) : screen === 'new' ? (
           <NewClientForm
@@ -291,9 +291,6 @@ export function App() {
       </main>
 
       <footer className="app-footer">
-        <p>
-          <strong>{t('privacy.notice')}.</strong> {t('privacy.notEncrypted')}
-        </p>
         <p>{t('app.documentationOnly')}</p>
         <p>{t('privacy.screenLock')}</p>
         <p className="footer-links">

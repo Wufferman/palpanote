@@ -6,6 +6,21 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+### Changed
+* Today's session follows the visit in three steps: Before, Body chart and
+  After. They can be opened in any order, and nothing is required.
+* Plainer words: "Save and finish" (was "Export PDF"), "Not saved yet" (was
+  "Unexported changes") and "Returning client" (was "Open latest PDF"), in all
+  five languages. "Indication" has a short explanation.
+* A calmer body chart: the head, hands and feet are under "More" (a view with
+  markings always stays visible), the legend folds away, and on wide screens
+  the marking being edited is beside the figure.
+* The start screen explains how Palpanote works in three lines.
+* The privacy notice is shown once, at the top of every screen, and no longer
+  repeated at the bottom.
+
 ## [0.3.0] - 2027-01-01
 
 ### Added

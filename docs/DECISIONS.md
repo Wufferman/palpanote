@@ -315,3 +315,16 @@ alternatives considered.
 * The list is taken when a session starts. They are the clinic's words, so
   they are not translated. Like the rest of the checklist, they stay out of
   the client copy.
+
+## D36. Today in three steps, without a "simple mode"
+* One screen showed 54 controls to a new user. The same fields are now grouped
+  as the visit happens: Before, Body chart, After. The steps only group; they
+  never lock, validate or mark anything as missing.
+* No separate simple mode and no guided tour: two versions of the app would
+  be two things to learn and test.
+* Close-ups are behind "More", but one that is open or has markings is always
+  listed, so nothing recorded is hidden.
+* "Save" in the app always means a PDF that was read back and confirmed saved.
+  The required sentence "Data is saved only in the PDF you export" is
+  unchanged and always visible at the top, so the footer no longer repeats it.
+* The PDFs and the history format are unchanged (schema 4).

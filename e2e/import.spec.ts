@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createClient, exportPdf, importPdf, tapFigure, useDownloadSaving } from './helpers';
+import { createClient, exportPdf, importPdf, tapFigure, useDownloadSaving, step } from './helpers';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
 async function exportedHistoryText(page: import('@playwright/test').Page, clientNumber: string) {
   await createClient(page, clientNumber);
   await tapFigure(page, 'front', 70, 92);
+  await step(page, 'after');
   await page.locator('#f-notes').fill('x'.repeat(3000));
   const { bytes } = await exportPdf(page);
   const dir = mkdtempSync(join(tmpdir(), 'pn-'));
@@ -59,6 +60,7 @@ test('lines from two exports are rejected', async ({ page }) => {
 
 test('a client copy has no history and cannot be imported', async ({ page }) => {
   await createClient(page, 'CC-1');
+  await step(page, 'before');
   await page.locator('#f-reason').fill('Klientkopi test');
   await page.getByTestId('copy-open').click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('copy-create').click()]);
@@ -80,6 +82,7 @@ test('a file that is not a PDF is reported', async ({ page }) => {
 
 test('imported text is rendered as plain text, never as HTML', async ({ page }) => {
   await createClient(page, 'X-1');
+  await step(page, 'before');
   await page.locator('#f-reason').fill('<img src=x onerror="document.title=\'pwned\'"><b>bold</b>');
   const { bytes } = await exportPdf(page);
   await page.getByTestId('close-open').click();
