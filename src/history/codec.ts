@@ -1,5 +1,5 @@
 import { migrate } from '../domain/migrations';
-import { HISTORY_FORMAT, SCHEMA_VERSION, type Client, type HistoryDocument } from '../domain/types';
+import { HISTORY_FORMAT, SCHEMA_VERSION, withShortIds, type Client, type HistoryDocument } from '../domain/types';
 import { validateHistoryDocument } from '../domain/validate';
 import type { CarrierProblem, DamagedLine, HistoryCarrier } from './carrier';
 import { SizeLimitError, gunzip, gzip } from './gzip';
@@ -14,6 +14,7 @@ export type DecodeProblem =
   | { code: 'hashMismatch' }
   | { code: 'notJson' }
   | { code: 'newerVersion' }
+  | { code: 'olderVersion' }
   | { code: 'invalidData'; errors: string[] }
   | { code: 'exportIdMismatch' };
 
@@ -36,7 +37,7 @@ export function buildHistoryDocument(client: Client, exportVersion: number, gene
     exportedAt: now.toISOString(),
     exportVersion,
     generator,
-    client,
+    client: withShortIds(client),
   };
 }
 
@@ -67,7 +68,8 @@ export async function decodeHistory(input: string, carrier: HistoryCarrier = tex
   }
   const migrated = migrate(parsed);
   if (!migrated.ok) {
-    return { ok: false, problem: migrated.reason === 'newer' ? { code: 'newerVersion' } : { code: 'invalidData', errors: ['$.schemaVersion: unknown'] } };
+    if (migrated.reason === 'unknown') return { ok: false, problem: { code: 'invalidData', errors: ['$.schemaVersion: unknown'] } };
+    return { ok: false, problem: { code: migrated.reason === 'newer' ? 'newerVersion' : 'olderVersion' } };
   }
   const valid = validateHistoryDocument(migrated.value);
   if (!valid.ok) return { ok: false, problem: { code: 'invalidData', errors: valid.errors } };

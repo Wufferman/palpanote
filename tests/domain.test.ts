@@ -4,8 +4,8 @@ import { allRegionIds, clientSideAt, regionAt, viewerHalfOf } from '../src/bodyc
 import { sampleClient } from '../src/demo/sampleData';
 import { appendToNotes, describeMarking, describeOnChart, describeMarkings, needleCount } from '../src/domain/markingText';
 import { migrate } from '../src/domain/migrations';
-import { copiedMarkings } from '../src/state/store';
-import { SCHEMA_VERSION, VIEWS, newSession, withType, type Marking } from '../src/domain/types';
+import { copiedMarkings, hasUnexportedChanges, initialState, reducer } from '../src/state/store';
+import { SCHEMA_VERSION, VIEWS, newSession, withShortIds, withType, type Marking } from '../src/domain/types';
 import { validateHistoryDocument } from '../src/domain/validate';
 import { buildHistoryDocument } from '../src/history/codec';
 import { createTranslator, hasKey, markingTextLabels } from '../src/i18n';
@@ -186,47 +186,21 @@ describe('schema validation', () => {
 });
 
 describe('migrations', () => {
-  it('migrates the version 0 draft layout to the current version', () => {
-    const v1 = buildHistoryDocument(sampleClient(1), 1, 'test');
-    const s = v1.client.sessions[0]!;
-    const v0 = {
-      ...v1,
-      schemaVersion: 0,
-      client: {
-        ...v1.client,
-        sessions: [{ id: s.id, date: s.date, notes: 'Old free text', markings: s.markings.map(({ layer: _l, note: _n, ...rest }) => rest) }],
-      },
-    };
-    const m = migrate(v0);
-    expect(m.ok && m.from).toBe(0);
-    const r = validateHistoryDocument(m.ok ? m.value : null);
-    expect(r.ok).toBe(true);
-    if (r.ok) {
-      const session = r.value.client.sessions[0]!;
-      expect(session.treatmentNotes).toBe('Old free text');
-      expect(session.checklist.pregnancy).toBe('notAsked');
-      expect(session.markings.every((mk) => mk.layer === 'therapist')).toBe(true);
-    }
+  it('accepts the current version as it is', () => {
+    const doc = buildHistoryDocument(sampleClient(2), 1, 'test');
+    expect(migrate(doc)).toEqual({ ok: true, value: doc, from: SCHEMA_VERSION });
   });
 
-  it('reads version 1 documents (before needles) as the current version', () => {
-    expect(SCHEMA_VERSION).toBe(4);
-    const v2 = buildHistoryDocument(sampleClient(3), 1, 'test');
-    const v1 = {
-      ...v2,
-      schemaVersion: 1,
-      client: { ...v2.client, sessions: v2.client.sessions.map((s) => ({ ...s, markings: s.markings.filter((mk) => mk.type !== 'needle') })) },
-    };
-    const m1 = migrate(v1);
-    expect(m1.ok && m1.from).toBe(1);
-    const r = validateHistoryDocument(m1.ok ? m1.value : null);
-    expect(r.ok && r.value.schemaVersion).toBe(4);
-    expect(r.ok && r.value.client).toEqual(v1.client);
+  it('runs every step in order, up to the current version', () => {
+    const steps = { 4: (d: Record<string, unknown>) => ({ ...d, schemaVersion: 5, a: 1 }), 5: (d: Record<string, unknown>) => ({ ...d, schemaVersion: 6, b: d.a }) };
+    expect(migrate({ schemaVersion: 4 }, steps, 6)).toEqual({ ok: true, value: { schemaVersion: 6, a: 1, b: 1 }, from: 4 });
+    expect(migrate({ schemaVersion: 3 }, steps, 6)).toEqual({ ok: false, reason: 'older' });
   });
 
-  it('refuses documents from a newer schema', () => {
+  it('refuses versions it does not know, and says which way', () => {
     expect(migrate({ schemaVersion: 99 })).toEqual({ ok: false, reason: 'newer' });
-    expect(migrate({})).toEqual({ ok: false, reason: 'unknown' });
+    for (const v of [1, 2, 3]) expect(migrate({ schemaVersion: v })).toEqual({ ok: false, reason: 'older' });
+    for (const bad of [{}, { schemaVersion: 0 }, { schemaVersion: '4' }, { schemaVersion: 3.5 }, null, []]) expect(migrate(bad)).toEqual({ ok: false, reason: 'unknown' });
   });
 
   it('defaults checklist answers to not asked', () => {
@@ -263,5 +237,35 @@ describe('history search', () => {
     expect(matchesQuery(s, 'januar', '8. januar 2025')).toBe(true);
     expect(matchesQuery(s, s.date, '')).toBe(true);
     expect(matchesQuery({ ...s, reasonForVisit: 'Café' }, 'cafe', '')).toBe(true);
+  });
+});
+
+describe('short ids in the PDF', () => {
+  it('numbers sessions, markings and addenda, keeps everything else, and keeps the client id', () => {
+    const client = sampleClient(8);
+    const short = withShortIds(client);
+    expect(short.id).toBe(client.id);
+    expect(short.sessions.map((s) => s.id)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
+    for (const [i, s] of short.sessions.entries()) {
+      expect(s.markings.map((m) => m.id)).toEqual(s.markings.map((_, n) => String(n + 1)));
+      const original = client.sessions[i]!;
+      expect(s.markings.map((m, n) => ({ ...m, id: original.markings[n]!.id }))).toEqual(original.markings);
+      expect(s.addenda.map((a, n) => ({ ...a, id: original.addenda[n]!.id }))).toEqual(original.addenda);
+    }
+    expect(withShortIds(short)).toEqual(short);
+  });
+
+  it('does not count as an unsaved change, but a real change does, also in a session added after opening', () => {
+    let state = reducer(initialState, { type: 'import', document: buildHistoryDocument(sampleClient(3), 1, 'test') });
+    expect(hasUnexportedChanges(state)).toBe(false);
+    state = reducer(state, { type: 'startSession', date: '2099-01-01' });
+    const id = state.editableSessionIds[0]!;
+    expect(new Set(state.client!.sessions.map((s) => s.id)).size).toBe(4);
+    expect(hasUnexportedChanges(state)).toBe(true);
+    state = reducer(state, { type: 'exported', document: buildHistoryDocument(state.client!, 2, 'test') });
+    expect(hasUnexportedChanges(state)).toBe(false);
+    state = reducer(state, { type: 'updateSession', sessionId: id, patch: { plan: 'New plan' } });
+    expect(hasUnexportedChanges(state)).toBe(true);
+    expect(state.client!.sessions.at(-1)!.plan).toBe('New plan');
   });
 });

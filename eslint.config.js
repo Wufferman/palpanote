@@ -1,7 +1,11 @@
 import js from '@eslint/js';
 import reactHooks from 'eslint-plugin-react-hooks';
-import globals from 'globals';
 import tseslint from 'typescript-eslint';
+
+const names = (/** @type {string} */ list) => Object.fromEntries(list.split(' ').map((name) => [name, 'readonly']));
+// TypeScript checks names in .ts files itself; these are for the plain JavaScript files.
+const nodeGlobals = names('Buffer TextDecoder URL console fetch process setTimeout clearTimeout');
+const workerGlobals = names('Request Response URL caches fetch self __CACHE_VERSION__ __PRECACHE__');
 
 export default tseslint.config(
   { ignores: ['dist', 'dist-demo', '.runtime', 'node_modules', 'playwright-report', 'test-results', 'coverage'] },
@@ -9,7 +13,6 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: ['src/**/*.{ts,tsx}'],
-    languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
@@ -31,7 +34,7 @@ export default tseslint.config(
   },
   {
     files: ['server/**/*.{js,mjs}', 'scripts/**/*.{js,mjs,ts}', 'tools/**/*.mjs', 'tests/**/*.ts', 'e2e/**/*.{ts,mjs}', '*.config.{js,ts}'],
-    languageOptions: { globals: { ...globals.node } },
+    languageOptions: { globals: nodeGlobals },
   },
   {
     files: ['tests/**/*.ts', 'e2e/**/*.ts'],
@@ -42,6 +45,6 @@ export default tseslint.config(
   },
   {
     files: ['server/sw-template.js'],
-    languageOptions: { globals: { ...globals.serviceworker, __CACHE_VERSION__: 'readonly', __PRECACHE__: 'readonly' } },
+    languageOptions: { globals: workerGlobals },
   },
 );

@@ -1,6 +1,6 @@
 /**
  * Writes the fictional sample record PDF used by the demo and the README.
- * Usage: npx vite-node scripts/make-sample-pdf.ts <output.pdf> [en|da|sv|nb|de]
+ * Usage: node scripts/run-ts.mjs scripts/make-sample-pdf.ts <output.pdf> [en|da|sv|nb|de]
  */
 import { writeFileSync } from 'node:fs';
 import { demoClient } from '../src/demo/sampleData';

@@ -6,8 +6,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { bookingTestClient, isBookingTest } from '../src/domain/bookingTest';
 import { LOCALES, LOCALE_IDS } from '../src/i18n';
 import { demoClient, sampleClient } from '../src/demo/sampleData';
-import { newSession } from '../src/domain/types';
-import { decodeHistory } from '../src/history/codec';
+import { newSession, withShortIds } from '../src/domain/types';
+import { decodeHistory, encodeHistory } from '../src/history/codec';
 import { canonicalJson } from '../src/pdf/canonical';
 import { exportClientCopy, exportRecord } from '../src/pdf/exportPipeline';
 import { recordFilename, sanitiseForFilename } from '../src/pdf/filename';
@@ -42,7 +42,7 @@ describe('record PDF', () => {
     expect(result.filename).toBe('K-1042_2026-03-04_v3.pdf');
     const r = await importText(result.bytes);
     expect(r.ok).toBe(true);
-    if (r.ok) expect(canonicalJson(r.document.client)).toBe(canonicalJson(client));
+    if (r.ok) expect(canonicalJson(r.document.client)).toBe(canonicalJson(withShortIds(client)));
   });
 
   it('survives 20 consecutive PDF export/import rounds, adding an æøå session each round', async () => {
@@ -57,7 +57,7 @@ describe('record PDF', () => {
       const { bytes } = await exportRecord(before, round, await testContext('da'));
       const r = await importText(bytes);
       if (!r.ok) throw new Error(`round ${round} failed: ${r.problem.code}`);
-      expect(canonicalJson(r.document.client)).toBe(canonicalJson(before));
+      expect(canonicalJson(r.document.client)).toBe(canonicalJson(withShortIds(before)));
       expect(r.document.exportVersion).toBe(round);
       client = r.document.client;
     }
@@ -110,7 +110,7 @@ describe('record PDF', () => {
       expect(Buffer.compare(Buffer.from(resaved), Buffer.from(bytes))).not.toBe(0);
       const r = await importText(resaved);
       expect(r.ok, JSON.stringify(!r.ok && r.problem)).toBe(true);
-      if (r.ok) expect(canonicalJson(r.document.client)).toBe(canonicalJson(client));
+      if (r.ok) expect(canonicalJson(r.document.client)).toBe(canonicalJson(withShortIds(client)));
     });
   }
 
@@ -173,25 +173,18 @@ describe('client copy', () => {
 });
 
 describe('PDFs from released versions', () => {
-  it.each([
-    ['0.1.0', 2],
-    ['0.2.0', 3],
-  ])('opens a record exported by Palpanote %s (schema %i), and exports it again without loss', async (version, schema) => {
-    const old = new Uint8Array(readFileSync(`tests/fixtures/record-v${version}-schema${schema}.pdf`));
-    const r = await importText(old);
+  it('opens a record exported by Palpanote 0.5.0, and exports it again shorter and without loss', async () => {
+    const r = await importText(new Uint8Array(readFileSync('tests/fixtures/record-v0.5.0-schema4.pdf')));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.document.schemaVersion).toBe(4);
     expect(r.document.exportVersion).toBe(5);
     expect(r.document.client.clientNumber).toBe('K-1042');
     expect(r.document.client.sessions).toHaveLength(5);
-    for (const s of r.document.client.sessions) {
-      expect(s.extraChecks).toEqual([]);
-      expect(s.markings.every((m) => m.intensityAfter === null)).toBe(true);
-    }
+    expect(r.document.client.sessions[0]!.id).toMatch(/^[0-9a-f-]{36}$/);
     const again = await exportRecord(r.document.client, 6, await testContext('da'));
     const back = await importText(again.bytes);
-    expect(back.ok && canonicalJson(back.document.client)).toBe(canonicalJson(r.document.client));
+    expect(back.ok && canonicalJson(back.document.client)).toBe(canonicalJson(withShortIds(r.document.client)));
+    expect((await encodeHistory(again.document)).length).toBeLessThan((await encodeHistory(r.document)).length * 0.9);
   });
 });
 
@@ -202,7 +195,7 @@ describe('languages in the PDF', () => {
     const text = (await extractPdfText(bytes, await nodePdfjs())).replace(/\s+/g, ' ');
     for (const key of ['pdf.historyNotEncrypted', 'legend.outline', 'check.bloodThinners'] as const) expect(text).toContain(LOCALES[locale][key]);
     const r = await importText(bytes);
-    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(client));
+    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(withShortIds(client)));
   });
 });
 
@@ -211,7 +204,7 @@ describe('the demo client', () => {
     const client = demoClient();
     const { bytes } = await exportRecord(client, 5, await testContext('da'));
     const r = await importText(bytes);
-    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(client));
+    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(withShortIds(client)));
     for (const s of client.sessions) expect(s.markings.filter((m) => m.type !== 'needle')).toHaveLength(4);
   });
 });
@@ -229,7 +222,7 @@ describe('close-up charts in the PDF', () => {
     expect(text).not.toContain('Soles');
     expect(text).not.toContain('From above');
     const r = await importText(bytes);
-    expect(r.ok && r.document.client.sessions[0]!.markings).toEqual(s.markings);
+    expect(r.ok && r.document.client.sessions[0]!.markings).toEqual(s.markings.map((m, i) => ({ ...m, id: String(i + 1) })));
   });
 });
 
@@ -250,7 +243,7 @@ describe('before and after, and the clinic’s own questions, in the PDF', () =>
     expect(text).toContain('Epilepsy: No');
     expect(text).toContain('Metal allergy (nickel): Yes');
     const r = await importText(bytes);
-    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(c));
+    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(withShortIds(c)));
   });
 
   it('the client copy shows before and after, but no checklist answers', async () => {
@@ -307,7 +300,7 @@ describe('progress in the PDF', () => {
     expect(text).toContain('Progress across sessions');
     expect(text).toMatch(/Right shoulder \(front\) · tension\s+7\s+5\s+3/);
     const r = await importText(bytes);
-    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(client));
+    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(withShortIds(client)));
   });
 
   it('a client copy shows progress only across two or more chosen sessions', async () => {

@@ -124,6 +124,17 @@ export function newId(): string {
   return crypto.randomUUID();
 }
 
+/**
+ * The client as it is written to the PDF: sessions, markings and addenda are
+ * numbered 1, 2, 3 in order. Random ids do not compress, and took up to half of
+ * the history pages. The ids only tell items apart in one list while the app is
+ * open, so no link is lost. The client's own id is kept.
+ */
+export function withShortIds(client: Client): Client {
+  const numbered = <T extends { id: string }>(list: T[]): T[] => list.map((item, i) => ({ ...item, id: String(i + 1) }));
+  return { ...client, sessions: numbered(client.sessions).map((s) => ({ ...s, markings: numbered(s.markings), addenda: numbered(s.addenda) })) };
+}
+
 export function todayIso(now: Date = new Date()): string {
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');

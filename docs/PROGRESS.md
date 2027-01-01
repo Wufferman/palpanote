@@ -50,6 +50,7 @@ the browser tests.
   and after (D34), own checklist questions (D35), schema 4.
 * 0.4.0: simpler Today in three steps, plainer words, calmer chart (D36).
 * 0.5.0: dropdowns on the body chart, front and back together (D37).
+* Four dependencies removed, shorter history, schema 4 as the oldest (D38).
 
 ## Next (needs the repository owner, see PUBLISHING.md)
 * Done: merged to `main` (Wufferman/palpanote#1); the Pages demo is live at

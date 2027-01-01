@@ -67,6 +67,7 @@ export const nb: Messages = {
   'import.err.hashMismatch': 'Historikken besto ikke integritetskontrollen (SHA-256).',
   'import.err.notJson': 'Historikkdataene er skadet.',
   'import.err.newerVersion': 'PDF-en er laget av en nyere versjon av appen. Oppdater appen og prøv igjen.',
+  'import.err.olderVersion': 'PDF-en er laget av en versjon før 0.4.0, som appen ikke lenger kan åpne.',
   'import.err.invalidData': 'Historikkdataene passer ikke med det forventede formatet.',
   'import.err.exportIdMismatch': 'Historikklinjene passer ikke med eksport-id-en sin.',
   'import.err.notPdf': 'Filen kunne ikke åpnes som PDF.',

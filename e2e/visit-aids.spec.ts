@@ -95,7 +95,7 @@ test('booking system test: passes with its own PDF, refuses another record, and 
   await give(bytes);
   await expect(result).toHaveAttribute('data-result', 'pass');
   if (browserName === 'chromium') expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
-  await give(readFileSync('tests/fixtures/record-v0.1.0-schema2.pdf'));
+  await give(readFileSync('tests/fixtures/record-v0.5.0-schema4.pdf'));
   await expect(result).toHaveAttribute('data-result', 'other');
   await expect(page.getByText('K-1042')).toHaveCount(0);
   await give(Buffer.from('%PDF-1.4 flattened'));
