@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
 ### Changed
 * The body chart has three dropdowns that show what is selected (what to
   mark, who noticed it, part of the body) instead of rows of buttons.
