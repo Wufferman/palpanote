@@ -57,9 +57,9 @@ test('no request carries client data, and no browser storage contains it', async
 
   await createClient(page, SECRET.number, SECRET.name);
   // Change some preferences, so their storage is part of the check below.
-  await page.getByTestId('view-back').click();
-  await page.getByTestId('view-front').click();
-  await page.getByTestId('type-pain').click();
+  await page.getByTestId('view').selectOption('back');
+  await page.getByTestId('view').selectOption('front');
+  await page.getByTestId('mark-type').selectOption('pain');
   await tapFigure(page, 'front', 70, 92);
   await page.locator('#marking-note').fill(SECRET.note);
   await step(page, 'after');
@@ -106,7 +106,6 @@ test('no request carries client data, and no browser storage contains it', async
       showPrevious: (v) => typeof v === 'boolean',
       optionsOpen: (v) => typeof v === 'boolean',
       lastTimeOpen: (v) => typeof v === 'boolean',
-      moreViews: (v) => typeof v === 'boolean',
       demoBrand: (v) => typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v),
     };
     for (const [k, v] of Object.entries(prefs)) expect(allowed[k]?.(v), `${k}=${JSON.stringify(v)}`).toBe(true);

@@ -33,7 +33,7 @@ test('today’s markings appear in the progress tab at once, and a new client st
   await page.getByTestId('tab-progress').click();
   await expect(page.getByTestId('progress-empty')).toBeVisible();
   await page.getByTestId('tab-today').click();
-  await page.getByTestId('view-front').click();
+  await page.getByTestId('view').selectOption('front');
   await tapFigure(page, 'front', 70, 92);
   await page.keyboard.press('Escape');
   await page.getByTestId('tab-progress').click();

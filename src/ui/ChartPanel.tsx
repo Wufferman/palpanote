@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { figureWith, type FigureArt } from '../bodychart/figure';
 import { describeMarking } from '../domain/markingText';
-import { BODY_VIEWS, CLOSEUP_VIEWS, LAYERS, MARKING_TYPES, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
+import { BODY_VIEWS, LAYERS, MARKING_TYPES, hasIntensity, layerFor, VIEWS, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
 import { markingTextLabels } from '../i18n';
 import { copiedMarkings } from '../state/store';
 import { CHART_VIEWS, usePref, type ChartView } from '../state/prefs';
@@ -28,13 +28,11 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
   const figure = useFigure();
   const labels = markingTextLabels(t);
   // Remembered on this device (src/state/prefs.ts): fixed values only, never client data.
-  const [view, setView] = usePref('view', 'front' as ChartView);
+  const [view, setView] = usePref('view', defaultView());
   const shownViews: ViewId[] = view === 'both' ? [...BODY_VIEWS] : [view];
+  // Markings on a part that is not shown are always mentioned, never silently hidden.
+  const elsewhere = VIEWS.filter((v) => !shownViews.includes(v) && markings.some((m) => m.view === v));
   const countOn = (v: ViewId) => markings.filter((m) => m.view === v).length;
-  // Close-ups stay out of the way until asked for, but one that is open or has markings is never hidden.
-  const [moreViews, setMoreViews] = usePref('moreViews', false);
-  const isCloseup = (v: ChartView): v is (typeof CLOSEUP_VIEWS)[number] => (CLOSEUP_VIEWS as readonly string[]).includes(v);
-  const offeredViews = CHART_VIEWS.filter((v) => !isCloseup(v) || moreViews || v === view || countOn(v) > 0);
   const [type, setType] = usePref('type', 'tension' as MarkingType);
   const [layer, setLayer] = usePref('layer', 'therapist' as LayerId);
   const [showClient, setShowClient] = usePref('showClient', true);
@@ -52,6 +50,22 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
   const selected = markings.find((m) => m.id === selectedId) ?? null;
   const intensity = selected?.intensity ?? null;
   const update = (id: string, patch: Partial<Marking>) => onChange(markings.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+
+  // On a narrow screen the editor lies over the lower part of the figure.
+  // Move the page just enough to keep the marking in sight.
+  const editorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const marking = selectedId && document.querySelector(`.chart-panel [data-marking="${CSS.escape(selectedId)}"]`);
+    if (!editorRef.current || !marking) return;
+    // Near the top of the chart the editor moves along with the page, so measure again after each step.
+    for (let i = 0; i < 4; i++) {
+      const e = editorRef.current.getBoundingClientRect();
+      const m = marking.getBoundingClientRect();
+      const beside = m.right < e.left || m.left > e.right;
+      if (beside || m.bottom <= e.top - 8) return;
+      window.scrollBy(0, m.bottom - e.top + 24);
+    }
+  }, [selectedId]);
 
   // Keyboard shortcuts for the chart. Text fields keep their own undo, and an
   // open dialog keeps Escape for itself.
@@ -78,62 +92,30 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
 
   return (
     <section className="chart-panel" aria-label={t('session.markings')}>
-      <div className="toolbar" role="toolbar" aria-label={t('chart.type')}>
-        <div className="segmented" role="radiogroup" aria-label={t('chart.type')}>
-          {MARKING_TYPES.map((mt) => (
-            <button
-              key={mt}
-              type="button"
-              role="radio"
-              aria-checked={type === mt}
-              className={type === mt ? 'seg seg-on type-btn' : 'seg type-btn'}
-              onClick={() => setType(mt)}
-              data-testid={`type-${mt}`}
-            >
-              <SymbolIcon type={mt} layer={layerFor(mt, layer)} />
-              <span>{t(`typeLabel.${mt}`)}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="toolbar toolbar-split">
-        <div className="segmented" role="radiogroup" aria-label={t('chart.layer')}>
-          {LAYERS.map((l) => (
-            <button
-              key={l}
-              type="button"
-              role="radio"
-              aria-checked={layerFor(type, layer) === l}
-              className={layerFor(type, layer) === l ? 'seg seg-on' : 'seg'}
-              onClick={() => setLayer(l)}
-              disabled={!hasIntensity(type) && l !== 'therapist'}
-              data-testid={`layer-${l}`}
-            >
-              {t(`layer.${l}`)}
-            </button>
-          ))}
-        </div>
-        <div className="view-choice">
-        <div className="segmented" role="radiogroup" aria-label={t('session.view')}>
-          {offeredViews.map((v) => {
-            const count = v === 'both' ? 0 : countOn(v);
-            return (
-              <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'seg seg-on' : 'seg'} onClick={() => setView(v)} data-testid={`view-${v}`}>
+      <div className="chart-choices">
+        <MarkChoice id="mark" type={type} layer={layerFor(type, layer)} onType={setType} onLayer={setLayer} />
+        <div className="choice">
+          <label htmlFor="chart-view">{t('session.view')}</label>
+          <select id="chart-view" value={view} onChange={(e) => setView(e.target.value as ChartView)} data-testid="view">
+            {VIEW_ORDER.map((v) => (
+              <option key={v} value={v}>
                 {t(`chart.${v}`)}
-                {count > 0 && (
-                  <span className="seg-count" data-testid={`view-count-${v}`} aria-label={t('chart.markingsOnView', { count })}>
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-          <button type="button" className="btn btn-quiet" aria-expanded={moreViews} onClick={() => setMoreViews(!moreViews)} data-testid="more-views">
-            {t(moreViews ? 'chart.fewerViews' : 'chart.moreViews')}
-          </button>
+              </option>
+            ))}
+          </select>
         </div>
       </div>
+      {elsewhere.length > 0 && (
+        <div className="elsewhere" data-testid="elsewhere">
+          <span className="help">{t('chart.elsewhere')}</span>
+          {elsewhere.map((v) => (
+            <button key={v} type="button" className="chip" onClick={() => setView(v)} data-testid={`also-${v}`}>
+              {t(`chart.${v}`)} ({countOn(v)})
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="help chart-help">{t('chart.help')}</p>
 
       <div className="chart-work">
       <div className="chart-main">
@@ -168,13 +150,14 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
           <button type="button" className="btn" onClick={onUndo} disabled={!canUndo} aria-keyshortcuts="Control+Z Meta+Z" title={`${t('chart.undo')} (Ctrl/⌘+Z)`} data-testid="undo">
             ↶ {t('chart.undo')}
           </button>
-          <button type="button" className="btn" onClick={onRedo} disabled={!canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" title={`${t('chart.redo')} (Ctrl/⌘+Shift+Z)`} data-testid="redo">
-            ↷ {t('chart.redo')}
-          </button>
+          {canRedo && (
+            <button type="button" className="btn" onClick={onRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" title={`${t('chart.redo')} (Ctrl/⌘+Shift+Z)`} data-testid="redo">
+              ↷ {t('chart.redo')}
+            </button>
+          )}
         </div>
       </div>
       <div className="chart-side">
-      <p className="help">{t('chart.help')}</p>
       {message && (
         <p className="notice" role="status">
           {message}
@@ -182,30 +165,26 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
       )}
 
       {selected && (
-        <div className="marking-editor" role="region" aria-label={t('marking.edit')} data-testid="marking-editor">
-          <p className="editor-title">{describeMarking(selected, labels)}</p>
-          <div className="segmented" role="radiogroup" aria-label={t('marking.type')}>
-            {MARKING_TYPES.map((mt) => (
-              <button key={mt} type="button" role="radio" aria-checked={selected.type === mt} className={selected.type === mt ? 'seg seg-on type-btn' : 'seg type-btn'} onClick={() => onChange(markings.map((m) => (m.id === selected.id ? withType(m, mt) : m)))} aria-label={t(`typeLabel.${mt}`)} title={t(`typeLabel.${mt}`)} data-testid={`edit-type-${mt}`}>
-                <SymbolIcon type={mt} layer={layerFor(mt, selected.layer)} />
-              </button>
-            ))}
+        <div ref={editorRef} className="marking-editor" role="region" aria-label={t('marking.edit')} data-testid="marking-editor">
+          <div className="editor-head">
+            <p className="editor-title">{describeMarking(selected, labels)}</p>
+            <button type="button" className="btn btn-primary" onClick={() => setSelectedId(null)} data-testid="marking-done">
+              {t('marking.done')}
+            </button>
+          </div>
+          <div className="chart-choices">
+            <MarkChoice
+              id="edit"
+              type={selected.type}
+              layer={selected.layer}
+              onType={(mt) => onChange(markings.map((m) => (m.id === selected.id ? withType(m, mt) : m)))}
+              onLayer={(l) => update(selected.id, { layer: l })}
+            />
           </div>
           {intensity !== null && (
             <>
-            <div className="segmented" role="radiogroup" aria-label={t('marking.layer')}>
-              {LAYERS.map((l) => (
-                <button key={l} type="button" role="radio" aria-checked={selected.layer === l} className={selected.layer === l ? 'seg seg-on' : 'seg'} onClick={() => update(selected.id, { layer: l })}>
-                  {t(`layer.${l}`)}
-                </button>
-              ))}
-            </div>
             <IntensityField id="intensity" label={t('marking.intensity')} value={intensity} onChange={(v) => update(selected.id, { intensity: v })} />
-            {selected.intensityAfter === null ? (
-              <button type="button" className="btn btn-small" onClick={() => update(selected.id, { intensityAfter: intensity })} data-testid="add-after">
-                {t('marking.addAfter')}
-              </button>
-            ) : (
+            {selected.intensityAfter !== null && (
               <IntensityField id="intensity-after" label={t('marking.intensityAfter')} value={selected.intensityAfter} onChange={(v) => update(selected.id, { intensityAfter: v })}>
                 <button type="button" className="btn btn-small" onClick={() => update(selected.id, { intensityAfter: null })} data-testid="remove-after">
                   {t('marking.removeAfter')}
@@ -232,18 +211,20 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
             )}
           </div>
           <div className="btn-row">
+            {intensity !== null && selected.intensityAfter === null && (
+              <button type="button" className="btn btn-small" onClick={() => update(selected.id, { intensityAfter: intensity })} data-testid="add-after">
+                {t('marking.addAfter')}
+              </button>
+            )}
             <button
               type="button"
-              className="btn btn-danger"
+              className="btn btn-small btn-danger"
               onClick={() => {
                 onChange(markings.filter((m) => m.id !== selected.id));
                 setSelectedId(null);
               }}
             >
               {t('marking.delete')}
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => setSelectedId(null)} data-testid="marking-done">
-              {t('marking.done')}
             </button>
           </div>
         </div>
@@ -288,6 +269,53 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
       </div>
       </div>
     </section>
+  );
+}
+
+const VIEW_ORDER: readonly ChartView[] = ['both', ...CHART_VIEWS.filter((v) => v !== 'both')];
+
+/** Front and back together, as on paper, unless the screen is too narrow to hit the right spot. */
+function defaultView(): ChartView {
+  return window.matchMedia('(width >= 600px)').matches ? 'both' : 'front';
+}
+
+interface MarkChoiceProps {
+  id: string;
+  type: MarkingType;
+  layer: LayerId;
+  onType: (type: MarkingType) => void;
+  onLayer: (layer: LayerId) => void;
+}
+
+/** What is marked and who noticed it: for the next marking, or for the one being edited. */
+function MarkChoice({ id, type, layer, onType, onLayer }: MarkChoiceProps) {
+  const { t } = useUi();
+  return (
+    <>
+      <div className="choice">
+        <label htmlFor={`${id}-type`}>{t(id === 'edit' ? 'marking.type' : 'chart.type')}</label>
+        <div className="choice-symbol">
+          <SymbolIcon type={type} layer={layer} />
+          <select id={`${id}-type`} value={type} onChange={(e) => onType(e.target.value as MarkingType)} data-testid={`${id}-type`}>
+            {MARKING_TYPES.map((mt) => (
+              <option key={mt} value={mt}>
+                {t(`typeLabel.${mt}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="choice">
+        <label htmlFor={`${id}-layer`}>{t('chart.layer')}</label>
+        <select id={`${id}-layer`} value={layer} disabled={!hasIntensity(type)} onChange={(e) => onLayer(e.target.value as LayerId)} data-testid={`${id}-layer`}>
+          {LAYERS.map((l) => (
+            <option key={l} value={l}>
+              {t(`who.${l}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+    </>
   );
 }
 

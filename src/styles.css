@@ -487,14 +487,6 @@ a {
   outline-offset: -3px;
 }
 
-.seg-on .symbol-icon path {
-  stroke: var(--brand-on-primary);
-}
-
-.type-btn {
-  padding: 0 0.6rem;
-}
-
 /* Overrides the full-width form select. */
 select.lang {
   width: auto;
@@ -691,21 +683,6 @@ fieldset {
   padding: 0.75rem;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.toolbar-split {
-  justify-content: space-between;
-}
-
-.toolbar-split .btn-row {
-  margin-top: 0;
-}
-
 .chart {
   position: relative;
 }
@@ -725,7 +702,7 @@ fieldset {
 
 .chart-svg {
   display: block;
-  /* Fits the viewport below the chart's toolbars; never smaller than usable. */
+  /* Fits the viewport below the chart's controls; never smaller than usable. */
   width: min(100%, max(240px, calc((100dvh - 12rem) * 200 / 440)));
   height: auto;
   aspect-ratio: 200 / 440;
@@ -847,25 +824,6 @@ fieldset {
   background: none;
 }
 
-.seg-count {
-  display: inline-block;
-  min-width: 1.4em;
-  margin-left: 0.4em;
-  padding: 0 0.35em;
-  border-radius: 999px;
-  font-size: 0.8em;
-  font-weight: 700;
-  line-height: 1.5;
-  text-align: center;
-  background: var(--line);
-  color: var(--brand-text);
-}
-
-.seg-on .seg-count {
-  background: rgba(255, 255, 255, 0.25);
-  color: inherit;
-}
-
 .history-nav {
   justify-content: space-between;
   align-items: center;
@@ -895,6 +853,19 @@ fieldset {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
+}
+
+/* The chart must stay under the finger when the editor opens or closes below it. The browser would
+   otherwise keep the buttons under the chart in place instead, and move the chart. */
+html:has(.chart-panel) {
+  overflow-anchor: none;
+}
+
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .editor-title {
@@ -1371,12 +1342,6 @@ body:has(.demo-banner) .visit {
   margin-bottom: 1.25rem;
 }
 
-.view-choice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-}
-
 .chart-undo {
   margin-bottom: 0.6rem;
 }
@@ -1406,4 +1371,80 @@ body:has(.demo-banner) .visit {
 
 .how li {
   margin-bottom: 0.4rem;
+}
+
+/* ---- What to mark, who noticed it, which part ---- */
+
+.chart-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: 0.5rem 0.75rem;
+}
+
+.choice {
+  min-width: 0;
+}
+
+.choice label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.choice select {
+  padding-right: 0.3rem;
+  font-weight: 600;
+}
+
+.choice-symbol {
+  position: relative;
+}
+
+.choice-symbol .symbol-icon {
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.choice-symbol select {
+  padding-left: 2.2rem;
+}
+
+.elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.chart-help {
+  margin: 0.5rem 0;
+}
+
+/* Below the wide layout, the editor stays at the bottom of the window, over the figure. */
+@media (width < 1000px) {
+  .chart-side {
+    display: contents;
+  }
+
+  .marking-editor {
+    position: sticky;
+    bottom: 0.5rem;
+    z-index: 5;
+    gap: 0.45rem;
+    background: var(--brand-surface);
+    box-shadow: 0 0 1.25rem rgb(0 0 0 / 25%);
+  }
+
+  .marking-editor .field {
+    margin-bottom: 0;
+  }
+
+  .marking-editor .btn-row {
+    margin-top: 0;
+  }
 }

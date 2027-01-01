@@ -22,7 +22,7 @@ test('a visit from start to finish with the Next buttons; everything entered is 
   // The keyboard and the view follow to the top of the next step.
   await expect(page.getByTestId('step-chart')).toBeFocused();
   await expect(page.getByTestId('step-chart')).toBeInViewport();
-  await page.getByTestId('view-front').click();
+  await page.getByTestId('view').selectOption('front');
   await tapFigure(page, 'front', 70, 92);
   await page.getByTestId('step-next').click();
 

@@ -29,7 +29,6 @@ export interface Prefs {
   showPrevious: boolean;
   optionsOpen: boolean;
   lastTimeOpen: boolean;
-  moreViews: boolean;
   demoBrand: string;
 }
 
@@ -54,7 +53,6 @@ const CHECKS: { [K in PrefKey]: (v: unknown) => v is Prefs[K] } = {
   showPrevious: isBool,
   optionsOpen: isBool,
   lastTimeOpen: isBool,
-  moreViews: isBool,
   demoBrand: (v: unknown): v is string => typeof v === 'string' && BRAND_ID.test(v),
 };
 

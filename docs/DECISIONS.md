@@ -328,3 +328,16 @@ alternatives considered.
   The required sentence "Data is saved only in the PDF you export" is
   unchanged and always visible at the top, so the footer no longer repeats it.
 * The PDFs and the history format are unchanged (schema 4).
+
+## D37. Dropdowns on the body chart
+* The type of marking and the layer were each chosen in two places with rows
+  of buttons. They are now the same two dropdowns in both places: above the
+  figure for the next marking, in the editor for the selected one. Editing a
+  marking never changes what the next tap places.
+* Native `<select>` elements: familiar on every device, and accessible without
+  code of our own. The symbol is drawn beside the selected type.
+* "Who noticed it: Client or Therapist" in the app; the PDF and the record
+  keep "Client's experience" and "Therapist's findings". The data is the same.
+* Front and back together is the default because it is how paper charts look,
+  and it removes the most common switch. This replaces "More" from D36; "Also
+  marked" keeps its rule that nothing recorded is hidden.

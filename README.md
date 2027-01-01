@@ -46,8 +46,9 @@ At the next visit, open the latest PDF and the full history is back, ready to co
    * **Body chart:** pain, tension, reduced mobility, scar and "avoid here",
      each with intensity 0-10 before and after the treatment and a note, and
      the needles you placed. The client's experience and your findings are
-     separate layers. Front, back or both, with close-ups of the head, hands
-     and feet under **More**. Show the previous session underneath, or copy its
+     separate layers. Three dropdowns choose what to mark, who noticed it and
+     the part of the body: front and back, or close-ups of the head, hands and
+     feet. Show the previous session underneath, or copy its
      markings.
    * **After:** treatment notes, client response, plan and needles in/out.
 
@@ -130,7 +131,7 @@ Pi or an Apple silicon Mac).
 | Tag | Contains |
 | --- | --- |
 | `latest`, `main` | The newest version on `main` (only changes after all tests pass). |
-| `0.4.0`, `0.4` | A released version. Pin one of these for a fixed version. |
+| `0.5.0`, `0.5` | A released version. Pin one of these for a fixed version. |
 | `sha-<commit>` | An exact build of `main`. |
 
 ### Your own brand
