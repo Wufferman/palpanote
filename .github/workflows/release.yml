@@ -101,8 +101,14 @@ jobs:
           labels: |
             org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
             org.opencontainers.image.version=${{ needs.version.outputs.version }}
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
+      # The registry that serves the base images sometimes refuses requests (429
+      # Too Many Requests). Try three times with a pause; the builder keeps what
+      # it already has. Only the last attempt can fail the job.
+      - id: build1
+        name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        continue-on-error: true
+        with: &build
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
@@ -110,6 +116,22 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           provenance: true
           sbom: true
+      - name: Wait 2 minutes
+        if: steps.build1.outcome == 'failure'
+        run: sleep 120
+      - id: build2
+        name: Build and push, second attempt
+        if: steps.build1.outcome == 'failure'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        continue-on-error: true
+        with: *build
+      - name: Wait 5 minutes
+        if: steps.build2.outcome == 'failure'
+        run: sleep 300
+      - name: Build and push, last attempt
+        if: steps.build2.outcome == 'failure'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with: *build
 
   release:
     name: GitHub release with static-hosting downloads

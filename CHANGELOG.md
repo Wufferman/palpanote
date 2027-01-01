@@ -6,6 +6,9 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+* Publishing tries the image build again when the base image registry is busy.
+
 ## [0.6.0] - 2027-01-01
 
 ### Changed
