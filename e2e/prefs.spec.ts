@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { closeClient, createClient, tapFigure } from './helpers';
+import { closeClient, createClient, tapFigure, step } from './helpers';
 
 test('preferences are remembered on the device, and nothing about the client is stored', async ({ page }) => {
   await page.goto('/');
@@ -7,7 +7,7 @@ test('preferences are remembered on the device, and nothing about the client is 
   await createClient(page, 'PREF-7731', 'Fictional Prefname');
   await page.getByTestId('view-back').click();
   await page.getByTestId('type-needle').click();
-  await page.locator('details.options > summary').click();
+  await page.locator('details.chart-options > summary').click();
   await page.getByTestId('show-client').uncheck();
   await tapFigure(page, 'back', 100, 200);
   await page.locator('#marking-note').fill('PREFNOTE-123');
@@ -19,10 +19,11 @@ test('preferences are remembered on the device, and nothing about the client is 
   await page.getByTestId('start-new').click();
   await page.getByTestId('new-number').fill('PREF-2');
   await page.getByTestId('new-create').click();
+  await step(page, 'chart');
   await expect(page.getByTestId('view-back')).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByTestId('chart-back')).toBeVisible();
   await expect(page.getByTestId('type-needle')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('details.options')).toHaveAttribute('open', '');
+  await expect(page.locator('details.chart-options')).toHaveAttribute('open', '');
   await expect(page.getByTestId('show-client')).not.toBeChecked();
 
   const stored = await page.evaluate(() => ({ ...localStorage }));
@@ -49,8 +50,10 @@ test('keyboard shortcuts: Escape closes the marking editor, Ctrl+Z and Ctrl+Shif
   await expect(page.getByTestId('marking')).toHaveCount(1);
 
   // In a text field, Ctrl+Z is the field's own undo and leaves the chart alone.
+  await step(page, 'after');
   await page.locator('#f-notes').fill('abc');
   await page.locator('#f-notes').press('ControlOrMeta+z');
+  await step(page, 'chart');
   await expect(page.getByTestId('marking')).toHaveCount(1);
 });
 
@@ -81,6 +84,7 @@ test('front and back side by side: place on either view, counts on the view butt
   await page.getByTestId('start-new').click();
   await page.getByTestId('new-number').fill('BOTH-2');
   await page.getByTestId('new-create').click();
+  await step(page, 'chart');
   await expect(page.getByTestId('view-both')).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByTestId('chart-back')).toBeVisible();
 });

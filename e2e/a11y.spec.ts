@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { createClient, importPdf, tapFigure } from './helpers';
+import { createClient, importPdf, tapFigure, step } from './helpers';
 
 /** Automated WCAG 2.2 A/AA checks. They find many, not all, problems; see docs/MANUAL_TESTS.md. */
 async function expectAccessible(page: Page, label: string): Promise<void> {
@@ -23,12 +23,18 @@ test.describe('accessibility', () => {
       await page.reload();
 
       await createClient(page, 'A11Y-1', 'Test Person');
-      await expectAccessible(page, 'new client');
+      await expectAccessible(page, 'body chart');
+      await step(page, 'before');
+      await expectAccessible(page, 'before');
+      await step(page, 'chart');
       await tapFigure(page, 'front', 70, 92);
       await expectAccessible(page, 'session with marking editor');
       await page.getByTestId('marking-done').click();
-      await page.locator('details.options > summary').click();
+      await page.locator('details.chart-options > summary').click();
+      await page.getByTestId('legend').locator('summary').click();
       await expectAccessible(page, 'session with options');
+      await step(page, 'after');
+      await expectAccessible(page, 'after');
       await page.getByTestId('tab-client').click();
       await expectAccessible(page, 'client details');
       await page.getByTestId('export-open').click();

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { figureWith, type FigureArt } from '../bodychart/figure';
 import { describeMarking } from '../domain/markingText';
-import { BODY_VIEWS, LAYERS, MARKING_TYPES, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
+import { BODY_VIEWS, CLOSEUP_VIEWS, LAYERS, MARKING_TYPES, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
 import { markingTextLabels } from '../i18n';
 import { copiedMarkings } from '../state/store';
 import { CHART_VIEWS, usePref, type ChartView } from '../state/prefs';
@@ -31,6 +31,10 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
   const [view, setView] = usePref('view', 'front' as ChartView);
   const shownViews: ViewId[] = view === 'both' ? [...BODY_VIEWS] : [view];
   const countOn = (v: ViewId) => markings.filter((m) => m.view === v).length;
+  // Close-ups stay out of the way until asked for, but one that is open or has markings is never hidden.
+  const [moreViews, setMoreViews] = usePref('moreViews', false);
+  const isCloseup = (v: ChartView): v is (typeof CLOSEUP_VIEWS)[number] => (CLOSEUP_VIEWS as readonly string[]).includes(v);
+  const offeredViews = CHART_VIEWS.filter((v) => !isCloseup(v) || moreViews || v === view || countOn(v) > 0);
   const [type, setType] = usePref('type', 'tension' as MarkingType);
   const [layer, setLayer] = usePref('layer', 'therapist' as LayerId);
   const [showClient, setShowClient] = usePref('showClient', true);
@@ -92,7 +96,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
           ))}
         </div>
       </div>
-      <div className="toolbar">
+      <div className="toolbar toolbar-split">
         <div className="segmented" role="radiogroup" aria-label={t('chart.layer')}>
           {LAYERS.map((l) => (
             <button
@@ -109,10 +113,9 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
             </button>
           ))}
         </div>
-      </div>
-      <div className="toolbar toolbar-split">
+        <div className="view-choice">
         <div className="segmented" role="radiogroup" aria-label={t('session.view')}>
-          {CHART_VIEWS.map((v) => {
+          {offeredViews.map((v) => {
             const count = v === 'both' ? 0 : countOn(v);
             return (
               <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'seg seg-on' : 'seg'} onClick={() => setView(v)} data-testid={`view-${v}`}>
@@ -126,16 +129,14 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
             );
           })}
         </div>
-        <div className="btn-row">
-          <button type="button" className="btn" onClick={onUndo} disabled={!canUndo} aria-keyshortcuts="Control+Z Meta+Z" title={`${t('chart.undo')} (Ctrl/⌘+Z)`} data-testid="undo">
-            ↶ {t('chart.undo')}
-          </button>
-          <button type="button" className="btn" onClick={onRedo} disabled={!canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" title={`${t('chart.redo')} (Ctrl/⌘+Shift+Z)`} data-testid="redo">
-            ↷ {t('chart.redo')}
+          <button type="button" className="btn btn-quiet" aria-expanded={moreViews} onClick={() => setMoreViews(!moreViews)} data-testid="more-views">
+            {t(moreViews ? 'chart.fewerViews' : 'chart.moreViews')}
           </button>
         </div>
       </div>
 
+      <div className="chart-work">
+      <div className="chart-main">
       <div className={view === 'both' ? 'chart-pair chart-pair-edit' : 'chart-single'}>
         {shownViews.map((v) => (
           <BodyChart
@@ -163,6 +164,16 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
           />
         ))}
       </div>
+        <div className="btn-row chart-undo">
+          <button type="button" className="btn" onClick={onUndo} disabled={!canUndo} aria-keyshortcuts="Control+Z Meta+Z" title={`${t('chart.undo')} (Ctrl/⌘+Z)`} data-testid="undo">
+            ↶ {t('chart.undo')}
+          </button>
+          <button type="button" className="btn" onClick={onRedo} disabled={!canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" title={`${t('chart.redo')} (Ctrl/⌘+Shift+Z)`} data-testid="redo">
+            ↷ {t('chart.redo')}
+          </button>
+        </div>
+      </div>
+      <div className="chart-side">
       <p className="help">{t('chart.help')}</p>
       {message && (
         <p className="notice" role="status">
@@ -238,7 +249,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
         </div>
       )}
 
-      <details className="options" open={optionsOpen} onToggle={(e) => setOptionsOpen(e.currentTarget.open)}>
+      <details className="options chart-options" open={optionsOpen} onToggle={(e) => setOptionsOpen(e.currentTarget.open)}>
         <summary>{t('chart.options')}</summary>
         <fieldset className="options-body">
           <legend className="sr-only">{t('chart.show')}</legend>
@@ -270,7 +281,12 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
           </button>
         </fieldset>
       </details>
-      <Legend />
+      <details className="options" data-testid="legend">
+        <summary>{t('legend.explain')}</summary>
+        <Legend />
+      </details>
+      </div>
+      </div>
     </section>
   );
 }

@@ -46,6 +46,7 @@ async function prepare(/** @type {import('playwright').Page} */ page) {
   await page.getByTestId('lang').selectOption('en');
   await page.getByTestId('tab-today').click();
   await page.getByTestId('start-session').click();
+  await page.getByTestId('step-chart').click();
   await page.getByTestId('type-tension').click();
   await tap(page, 70, 92);
   await page.getByTestId('type-pain').click();
@@ -86,7 +87,7 @@ try {
     const page = await browser.newPage({ viewport: s.viewport, deviceScaleFactor: 2, hasTouch: s.touch, locale: 'en-GB', timezoneId: 'Europe/Copenhagen' });
     await prepare(page);
     if (s.name === 'ipad-landscape') {
-      await page.locator('details.options:not(.last-time) > summary').click();
+      await page.locator('details.chart-options > summary').click();
       await page.getByTestId('show-previous').check();
     }
     if (s.name !== 'desktop') await showWorkspace(page);

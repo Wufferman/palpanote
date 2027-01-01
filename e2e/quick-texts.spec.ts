@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { step } from './helpers';
 
 const DEMO = 'http://localhost:4174/palpanote/';
 
@@ -8,6 +9,7 @@ test('the clinic’s quick texts are added on a new line, and only for brands th
 
   await page.getByTestId('demo-brand').selectOption({ label: 'Havbris Notes' });
   await page.getByTestId('start-session').click();
+  await step(page, 'after');
   const plan = page.locator('#f-plan');
   await plan.fill('Rest tomorrow');
   await page.getByTestId('quick-f-plan').getByRole('button', { name: '+ Follow-up in 2 weeks' }).click();

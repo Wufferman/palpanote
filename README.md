@@ -34,29 +34,33 @@ At the next visit, open the latest PDF and the full history is back, ready to co
 
 ## How it works
 
-1. **New client or open PDF.** Start a new client with a client number, or open
-   the latest PDF for this client (or drop it anywhere on the window). Palpanote shows the client number, the
-   number of sessions, the latest date and the export version, and you confirm
-   that it is the right client and the latest PDF.
-2. **Today's session.** Mark the body chart (front, back, or both side by side, with
-   close-ups of the head, hands and feet; the client's
-   experience and your findings as separate layers; pain, tension, reduced
-   mobility, scar and "avoid here", each with intensity 0-10 and a note, and
-   the needles you placed, each with an optional note such as the point).
+1. **New client or returning client.** Start a new client with a client number,
+   or open the client's latest PDF (or drop it anywhere on the window).
+   Palpanote shows the client number, the number of sessions, the latest date
+   and the PDF version, and you confirm that it is the right client and the
+   latest PDF.
+2. **Today's session** follows the visit in three steps. You can open them in
+   any order, and nothing is required.
+   * **Before:** what was written last time, reason for visit, information
+     given, consent and the safety checklist.
+   * **Body chart:** pain, tension, reduced mobility, scar and "avoid here",
+     each with intensity 0-10 before and after the treatment and a note, and
+     the needles you placed. The client's experience and your findings are
+     separate layers. Front, back or both, with close-ups of the head, hands
+     and feet under **More**. Show the previous session underneath, or copy its
+     markings.
+   * **After:** treatment notes, client response, plan and needles in/out.
+
    The **Progress** tab shows the recorded intensities per place across the
-   last sessions, side by side. Fill
-   in reason for visit, consent, the safety checklist, treatment notes, client
-   response, plan and needles in/out. Show the previous session underneath, or
-   copy its markings. **Last time** shows the previous plan, response and notes
-   above the form. A marking can also have an intensity after the treatment.
-3. **Export PDF.** The PDF has today's readable record with the body chart,
+   last sessions.
+3. **Save and finish.** The PDF has today's readable record with the body chart,
    then "History for the app - do not edit": the whole record, all sessions, as
    lines of text. Palpanote re-reads the PDF and checks the history before you
    save it. On iPad, **Share PDF** hands it straight to Files or your booking
-   system's app. The header shows how long changes have been unexported, and
-   after 15 minutes the app reminds you to export. Once the PDF is saved,
-   **Close client** is the default next step (or choose Keep working). File name: `<client-number>_<date>_v<n>.pdf`, never the client's
-   name.
+   system's app. The header shows how long work has been unsaved, and after 15
+   minutes the app reminds you. Once the PDF is saved, **Close client** is the
+   default next step (or choose Keep working). File name:
+   `<client-number>_<date>_v<n>.pdf`, never the client's name.
 4. **Upload the PDF to your journal or booking system**, then delete local
    copies. Next time, start again at step 1.
 
@@ -74,7 +78,7 @@ history are left out. **Close client** clears everything from the app.
 
 Please read these before using Palpanote with real clients.
 
-* **Unexported work is lost if the app is closed.** No client data is stored
+* **Unsaved work is lost if the app is closed.** No client data is stored
   in the browser, on purpose. If the browser, the tab or the iPad closes the app
   (including iPadOS ending it in the background), everything since the last
   export is gone. Export before you leave the app. The app warns about

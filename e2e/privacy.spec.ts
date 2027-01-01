@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { closeClient, confirmImport, createClient, exportPdf, importPdf, tapFigure, useDownloadSaving } from './helpers';
+import { closeClient, confirmImport, createClient, exportPdf, importPdf, tapFigure, useDownloadSaving, step } from './helpers';
 
 /** Distinctive fictional values that must never leave the page or be stored. */
 const SECRET = {
@@ -62,6 +62,7 @@ test('no request carries client data, and no browser storage contains it', async
   await page.getByTestId('type-pain').click();
   await tapFigure(page, 'front', 70, 92);
   await page.locator('#marking-note').fill(SECRET.note);
+  await step(page, 'after');
   await page.locator('#f-notes').fill(SECRET.note);
   const { bytes } = await exportPdf(page);
   await closeClient(page);
@@ -105,6 +106,7 @@ test('no request carries client data, and no browser storage contains it', async
       showPrevious: (v) => typeof v === 'boolean',
       optionsOpen: (v) => typeof v === 'boolean',
       lastTimeOpen: (v) => typeof v === 'boolean',
+      moreViews: (v) => typeof v === 'boolean',
       demoBrand: (v) => typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v),
     };
     for (const [k, v] of Object.entries(prefs)) expect(allowed[k]?.(v), `${k}=${JSON.stringify(v)}`).toBe(true);

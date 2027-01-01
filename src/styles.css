@@ -270,10 +270,6 @@ a {
   text-align: center;
 }
 
-.lead {
-  font-size: 1.1rem;
-}
-
 .start-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1300,4 +1296,114 @@ fieldset {
 
 .steps > li {
   margin-bottom: 1rem;
+}
+
+/* ---- Today, in the order of the visit ---- */
+
+.visit {
+  scroll-margin-top: 0.75rem;
+}
+
+/* The demo banner stays at the top of the window. */
+body:has(.demo-banner) .visit {
+  scroll-margin-top: 12rem;
+}
+
+.visit-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.visit-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--brand-text);
+  background: var(--brand-surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.visit-step-number {
+  flex: none;
+  width: 1.7em;
+  line-height: 1.7em;
+  text-align: center;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  font-size: 0.85em;
+}
+
+.visit-step-on {
+  color: var(--brand-on-primary);
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.visit-nav {
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+@media (width <= 600px) {
+  .visit-step {
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.35rem 0.15rem;
+    font-size: 0.85rem;
+  }
+
+  /* The next step first and in full width; discarding is below it. */
+  .visit-nav {
+    flex-direction: column-reverse;
+  }
+}
+
+.visit-markings {
+  margin-bottom: 1.25rem;
+}
+
+.view-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.chart-undo {
+  margin-bottom: 0.6rem;
+}
+
+.chart-side {
+  min-width: 0;
+}
+
+/* On a wide screen the marking being edited is beside the figure, not below it. */
+@media (width >= 1000px) {
+  .chart-work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 38%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+}
+
+/* ---- Start screen ---- */
+
+.how {
+  text-align: left;
+  max-width: 34rem;
+  margin: 0.5rem auto 0;
+  padding-left: 1.5rem;
+}
+
+.how li {
+  margin-bottom: 0.4rem;
 }

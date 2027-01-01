@@ -37,7 +37,7 @@ test('share sends the verified PDF to the share sheet and counts as exported', a
   const shared = await page.evaluate(() => (window as unknown as { __shared: unknown[] }).__shared);
   expect(shared).toEqual([{ name: filename, type: 'application/pdf', size: expect.any(Number) as unknown }]);
   await page.getByTestId('export-close').click();
-  await expect(page.getByTestId('export-status')).toHaveText('Alle ændringer er eksporteret');
+  await expect(page.getByTestId('export-status')).toHaveText('Alt er gemt');
 });
 
 test('a cancelled or failed share leaves the work unexported', async ({ page }) => {
@@ -48,7 +48,7 @@ test('a cancelled or failed share leaves the work unexported', async ({ page }) 
   await expect(page.getByTestId('export-share-failed')).toBeVisible();
   await expect(page.getByTestId('export-save')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('export-status')).toHaveText('Ændringer er ikke eksporteret');
+  await expect(page.getByTestId('export-status')).toHaveText('Ikke gemt endnu');
 });
 
 test('without a share sheet there is no share button', async ({ page }) => {
@@ -64,15 +64,15 @@ test('the header shows how long work has been unexported, and reminds after 15 m
   await page.goto('/');
   await createClient(page, 'NU-1');
   const status = page.getByTestId('export-status');
-  await expect(status).toHaveText('Ændringer er ikke eksporteret');
+  await expect(status).toHaveText('Ikke gemt endnu');
   // Stay active, so the idle screen does not hide the client.
   for (let i = 0; i < 4; i++) {
     await page.clock.fastForward('04:00');
     await page.keyboard.press('Shift');
   }
-  await expect(status).toHaveText('Ikke eksporteret · 16 min');
+  await expect(status).toHaveText('Ikke gemt · 16 min');
   const nudge = page.getByTestId('export-nudge');
-  await expect(nudge).toContainText('ikke eksporteret i 16 minutter');
+  await expect(nudge).toContainText('ikke gemt i 16 minutter');
   await page.getByTestId('nudge-later').click();
   await expect(nudge).toHaveCount(0);
 
@@ -122,7 +122,7 @@ test('a PDF dropped anywhere on the window opens it; with a client open a drop d
   expect(await dropOn(page, '.app-footer', dt)).toBe(true);
   await expect(page.getByTestId('drop-overlay')).toHaveCount(0);
   await expect(page.getByTestId('client-id')).toContainText('DROP-1');
-  await expect(page.getByTestId('export-status')).toHaveText('Ændringer er ikke eksporteret');
+  await expect(page.getByTestId('export-status')).toHaveText('Ikke gemt endnu');
 
   await page.getByTestId('close-open').click();
   await page.getByTestId('close-confirm').click();

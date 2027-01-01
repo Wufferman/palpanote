@@ -6,15 +6,18 @@ import { isEditable, type Action, type AppState } from '../state/store';
 import { checklistQuestionsOf } from '../brand/runtime';
 import { useUi } from './context';
 import { LastTime } from './LastTime';
+import type { VisitStep } from './VisitSteps';
 import { SessionForm, SessionView } from './SessionForm';
 import { TextArea } from './fields';
 import { ProgressView } from './ProgressView';
 
 type Tab = 'today' | 'history' | 'progress' | 'client';
 
-export function Workspace({ state, dispatch }: { state: AppState; dispatch: Dispatch<Action> }) {
+export function Workspace({ state, dispatch, onFinish }: { state: AppState; dispatch: Dispatch<Action>; onFinish: () => void }) {
   const { t, locale, brand } = useUi();
   const [tab, setTab] = useState<Tab>('today');
+  // Kept here, so that a look at the history returns to the same step.
+  const [step, setStep] = useState<VisitStep>('before');
   const [openSessionId, setOpenSessionId] = useState<string | null>(null);
   // Kept in memory only, like all client data.
   const [query, setQuery] = useState('');
@@ -27,6 +30,12 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
   const older = openedIndex > 0 ? earlier[openedIndex - 1]! : null;
   const newer = openedIndex >= 0 && openedIndex < earlier.length - 1 ? earlier[openedIndex + 1]! : null;
   const matches = [...earlier].reverse().filter((s) => matchesQuery(s, query, formatDate(s.date, locale)));
+
+  const openPrevious = () => {
+    if (!previous) return;
+    setOpenSessionId(previous.id);
+    setTab('history');
+  };
 
   const tabs: Array<[Tab, string]> = [
     ['today', t('tab.today')],
@@ -50,20 +59,16 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
       </div>
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="tabpanel">
-        {tab === 'today' && previous && (
-          <LastTime
-            session={previous}
-            onOpen={() => {
-              setOpenSessionId(previous.id);
-              setTab('history');
-            }}
-          />
-        )}
+        {tab === 'today' && previous && !current && <LastTime session={previous} onOpen={openPrevious} />}
         {tab === 'today' &&
           (current ? (
             <SessionForm
               session={current}
               previous={previous}
+              step={step}
+              onStep={setStep}
+              onOpenPrevious={openPrevious}
+              onFinish={onFinish}
               canUndo={state.undo.length > 0}
               canRedo={state.redo.length > 0}
               onPatch={(patch) => dispatch({ type: 'updateSession', sessionId: current.id, patch })}
@@ -71,7 +76,9 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
               onUndo={() => dispatch({ type: 'undo', sessionId: current.id })}
               onRedo={() => dispatch({ type: 'redo', sessionId: current.id })}
               onDiscard={() => {
-                if (window.confirm(t('today.discardConfirm'))) dispatch({ type: 'discardSession', sessionId: current.id });
+                if (!window.confirm(t('today.discardConfirm'))) return;
+                dispatch({ type: 'discardSession', sessionId: current.id });
+                setStep('before');
               }}
             />
           ) : (

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { closeClient, confirmImport, createClient, exportPdf, figurePoint, importPdf, tapFigure, useDownloadSaving } from './helpers';
+import { closeClient, confirmImport, createClient, exportPdf, figurePoint, importPdf, tapFigure, useDownloadSaving, step } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await useDownloadSaving(page);
@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test('full flow: new client, document, export, close, import, addendum, second export', async ({ page }) => {
   await expect(page.getByTestId('privacy-notice')).toContainText('Data gemmes kun i den PDF, du eksporterer');
   await createClient(page, 'K-3001', 'Åse Østergård');
-  await expect(page.getByTestId('export-status')).toHaveText('Ændringer er ikke eksporteret');
+  await expect(page.getByTestId('export-status')).toHaveText('Ikke gemt endnu');
 
   // Left and right are the client's own: labelled per view.
   await expect(page.getByTestId('label-viewer-left')).toContainText('Klientens højre');
@@ -49,7 +49,9 @@ test('full flow: new client, document, export, close, import, addendum, second e
   await expect(page.locator('[data-type="pain"]')).toHaveAttribute('aria-label', /Højre lænd/);
 
   // Record fields and generated text that only appends.
+  await step(page, 'before');
   await page.locator('#f-reason').fill('Ondt i lænden efter flytning. Æble, øl og å.');
+  await step(page, 'after');
   await page.locator('#f-notes').fill('Egne noter først.');
   await page.getByTestId('insert-from-markings').click();
   const notes = await page.locator('#f-notes').inputValue();
@@ -71,7 +73,7 @@ test('full flow: new client, document, export, close, import, addendum, second e
   expect(first.filename).toMatch(/^K-3001_\d{4}-\d{2}-\d{2}_v1\.pdf$/);
   expect(first.download.suggestedFilename()).toBe(first.filename);
   expect(first.filename).not.toContain('Åse');
-  await expect(page.getByTestId('export-status')).toHaveText('Alle ændringer er eksporteret');
+  await expect(page.getByTestId('export-status')).toHaveText('Alt er gemt');
 
   await closeClient(page);
   await expect(page.getByTestId('client-id')).toHaveCount(0);
@@ -83,7 +85,7 @@ test('full flow: new client, document, export, close, import, addendum, second e
   await expect(page.getByTestId('confirm-version')).toHaveText('v1');
   await expect(page.getByTestId('confirm-import')).toBeDisabled();
   await confirmImport(page);
-  await expect(page.getByTestId('export-status')).toHaveText('Alle ændringer er eksporteret');
+  await expect(page.getByTestId('export-status')).toHaveText('Alt er gemt');
 
   // The imported session is read-only; corrections are dated addenda.
   await page.getByTestId('tab-history').click();
@@ -93,16 +95,18 @@ test('full flow: new client, document, export, close, import, addendum, second e
   await page.getByLabel('Tilføj tilføjelse').fill('Rettelse: smerten var i højre side. Ærø.');
   await page.getByRole('button', { name: 'Tilføj', exact: true }).click();
   await expect(page.getByTestId('addendum')).toContainText('Rettelse: smerten var i højre side. Ærø.');
-  await expect(page.getByTestId('export-status')).toHaveText('Ændringer er ikke eksporteret');
+  await expect(page.getByTestId('export-status')).toHaveText('Ikke gemt endnu');
 
   // Today's session, with markings copied from the last session.
   await page.getByTestId('tab-today').click();
   await page.getByTestId('start-session').click();
+  await step(page, 'chart');
   await page.getByText('Visningsvalg').click();
   await page.getByTestId('copy-last').click();
   await expect(page.getByTestId('marking')).toHaveCount(1); // front view shows the shoulder
   await page.getByTestId('view-back').click();
   await expect(page.getByTestId('marking')).toHaveCount(1);
+  await step(page, 'before');
   await page.locator('#f-reason').fill('Opfølgning');
 
   const second = await exportPdf(page);
@@ -149,7 +153,7 @@ test('keyboard: place, move and delete a marking', async ({ page }) => {
 test('closing with unexported changes warns first', async ({ page }) => {
   await createClient(page, 'W-1');
   await page.getByTestId('close-open').click();
-  await expect(page.getByTestId('close-dialog')).toContainText('der ikke er eksporteret');
+  await expect(page.getByTestId('close-dialog')).toContainText('der ikke er gemt');
   await page.getByRole('button', { name: 'Annullér' }).click();
   await expect(page.getByTestId('client-id')).toBeVisible();
 });
@@ -174,7 +178,7 @@ test('a confirmed save through the file picker needs no question', async ({ page
   await page.getByTestId('export-save').click();
   await expect(page.getByTestId('export-reminder')).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { __saved: number }).__saved)).toBeGreaterThan(10_000);
-  await expect(page.getByTestId('export-status')).toHaveText('Alle ændringer er eksporteret');
+  await expect(page.getByTestId('export-status')).toHaveText('Alt er gemt');
 });
 
 test('needles: placed on the chart, counted, described, exported and imported', async ({ page }) => {
@@ -197,6 +201,7 @@ test('needles: placed on the chart, counted, described, exported and imported', 
   await expect(needles.first()).toHaveAttribute('data-layer', 'therapist');
   await expect(needles.first().locator('text')).toHaveCount(0); // no intensity number
 
+  await step(page, 'after');
   await expect(page.getByTestId('needles-on-chart')).toContainText('2 nåle markeret på kortet.');
   await page.getByTestId('use-chart-count').click();
   await expect(page.locator('#needles-in')).toHaveValue('2');
@@ -207,6 +212,7 @@ test('needles: placed on the chart, counted, described, exported and imported', 
   await page.getByTestId('insert-from-markings').click();
   await expect(page.locator('#f-notes')).toHaveValue('Nåle (2):\n- Venstre underarm (LI4, 20 min)\n- Højre underben');
 
+  await step(page, 'chart');
   // Changing a needle to another type gives it an intensity again.
   await needles.last().click();
   await page.getByTestId('edit-type-pain').click();
