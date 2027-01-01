@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-01
+
 ### Added
 * Progress across sessions: a Progress tab, and a section in the record PDF
   (and in a client copy of two or more sessions), shows the intensity

@@ -1,6 +1,6 @@
 {
   "name": "palpanote",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Body-chart treatment journal PWA that keeps its history inside the exported PDF.",
   "license": "MIT",
