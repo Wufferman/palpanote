@@ -1,13 +1,19 @@
 import { da } from './da';
+import { de } from './de';
 import { en } from './en';
+import { nb } from './nb';
+import { sv } from './sv';
 import type { MarkingTextLabels } from '../domain/markingText';
 import type { ViewId } from '../domain/types';
 
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
-export const LOCALES = { en, da } as const satisfies Record<string, Messages>;
+export const LOCALES = { en, da, sv, nb, de } as const satisfies Record<string, Messages>;
 export type Locale = keyof typeof LOCALES;
 export const LOCALE_IDS = Object.keys(LOCALES) as Locale[];
+
+/** Each language in its own words, for the language menu. */
+export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', da: 'Dansk', sv: 'Svenska', nb: 'Norsk', de: 'Deutsch' };
 
 export type Vars = Record<string, string | number>;
 export type Translate = (key: MessageKey, vars?: Vars) => string;
@@ -44,13 +50,18 @@ export function markingTextLabels(t: Translate): MarkingTextLabels {
   };
 }
 
+/** Lower case for use inside a sentence. German nouns keep their capital. */
+export function lowerInText(text: string, locale: Locale): string {
+  return locale === 'de' ? text : text.toLocaleLowerCase(locale);
+}
+
 /** A view's name inside a label, e.g. "back" in "Right shoulder (back)". */
 export function inlineViewName(t: Translate, locale: Locale): (view: ViewId) => string {
-  return (view) => t(`chart.${view}`).toLocaleLowerCase(locale);
+  return (view) => lowerInText(t(`chart.${view}`), locale);
 }
 
 /** BCP 47 tags for dates and the PDF's language. */
-export const LOCALE_TAGS: Record<Locale, string> = { en: 'en-GB', da: 'da-DK' };
+export const LOCALE_TAGS: Record<Locale, string> = { en: 'en-GB', da: 'da-DK', sv: 'sv-SE', nb: 'nb-NO', de: 'de-DE' };
 
 function dateOf(iso: string): Date | null {
   const [y, m, d] = iso.split('-').map(Number);

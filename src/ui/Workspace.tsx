@@ -1,7 +1,7 @@
 import { useState, type Dispatch } from 'react';
 import { todayIso, type Session } from '../domain/types';
 import { needleCount } from '../domain/markingText';
-import { formatDate } from '../i18n';
+import { formatDate, lowerInText } from '../i18n';
 import { isEditable, type Action, type AppState } from '../state/store';
 import { useUi } from './context';
 import { SessionForm, SessionView } from './SessionForm';
@@ -115,7 +115,7 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
                       <span className="session-meta">
                         {t('history.markingCount', { count: s.markings.filter((m) => m.type !== 'needle').length })}
                         {needleCount(s) > 0 && ` · ${t('history.needleCount', { count: needleCount(s) })}`}
-                        {s.addenda.length ? ` · ${s.addenda.length} ${t('session.addenda').toLowerCase()}` : ''}
+                        {s.addenda.length ? ` · ${s.addenda.length} ${lowerInText(t('session.addenda'), locale)}` : ''}
                       </span>
                     </button>
                   </li>

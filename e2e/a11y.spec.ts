@@ -13,10 +13,10 @@ async function expectAccessible(page: Page, label: string): Promise<void> {
 test.describe('accessibility', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'axe results do not depend on the engine; run once');
 
-  for (const locale of ['da', 'en'] as const) {
+  for (const locale of ['da', 'en', 'sv', 'nb', 'de'] as const) {
     test(`main screens have no WCAG A/AA violations (${locale})`, async ({ page }) => {
       await page.goto('/');
-      if (locale === 'en') await page.getByTestId('lang-en').click();
+      await page.getByTestId('lang').selectOption(locale);
       await expectAccessible(page, 'start');
 
       await createClient(page, 'A11Y-1', 'Test Person');

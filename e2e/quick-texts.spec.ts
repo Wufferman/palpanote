@@ -4,7 +4,7 @@ const DEMO = 'http://localhost:4174/palpanote/';
 
 test('the clinic’s quick texts are added on a new line, and only for brands that define them', async ({ page }) => {
   await page.goto(DEMO);
-  await page.getByTestId('lang-en').click();
+  await page.getByTestId('lang').selectOption('en');
 
   await page.getByTestId('demo-brand').selectOption({ label: 'Havbris Notes' });
   await page.getByTestId('start-session').click();

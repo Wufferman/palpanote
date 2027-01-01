@@ -16,7 +16,7 @@ test('GitHub Pages demo works under the repository subpath', async ({ page }) =>
   expect(meta).not.toContain('unsafe-inline');
 
   await expect(page.getByTestId('demo-banner')).toContainText('Demo - indtast ikke rigtige klientdata');
-  await page.getByTestId('lang-en').click();
+  await page.getByTestId('lang').selectOption('en');
   await expect(page.getByTestId('demo-banner')).toContainText('Demo - do not enter real client data');
   await expect(page.getByTestId('client-id')).toContainText('K-1042');
   await page.getByTestId('tab-history').click();
@@ -50,7 +50,7 @@ test('GitHub Pages demo works under the repository subpath', async ({ page }) =>
 
 test('history: search and step between earlier sessions', async ({ page }) => {
   await page.goto(DEMO);
-  await page.getByTestId('lang-en').click();
+  await page.getByTestId('lang').selectOption('en');
   await page.getByTestId('tab-history').click();
   await expect(page.getByTestId('history-item')).toHaveCount(5);
   await page.getByTestId('history-search').fill('HOFTE');

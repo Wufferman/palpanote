@@ -42,6 +42,10 @@ the browser tests.
 * Follow-up: static export with white labelling (D23), checked on Apache
   and nginx; release attaches static zips.
 
+* Follow-up: progress across sessions (D27), quick texts (D28), close-up
+  charts with schema 3 (D29), intensity by size and pen input (D30), Swedish,
+  Norwegian and German (D31).
+
 ## Next (needs the repository owner, see PUBLISHING.md)
 * Done: merged to `main` (Wufferman/palpanote#1); the Pages demo is live at
   https://wufferman.github.io/palpanote/ and was checked in Chromium (loads,

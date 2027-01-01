@@ -278,3 +278,14 @@ alternatives considered.
   work as before when no pen is used.
 * A finger picks an existing marking within a large circle. A pen or mouse
   must be closer, so needles can be placed side by side.
+
+## D31. More languages
+* Swedish, Norwegian bokmål and German join English and Danish. The type
+  system and tests require every text in every language, including "not
+  encrypted", and the PDF tests export and re-import in each.
+* German puts the side after the region ("Schulter rechts"): in front it
+  would have to agree with the gender of each region.
+* Nothing in the history depends on the language: regions, types and answers
+  are stored as ids.
+* The app starts in the clinic's `defaultLanguage`, not the browser's, so a
+  record does not change language with the device.

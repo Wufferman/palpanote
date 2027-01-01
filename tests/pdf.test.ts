@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import { LOCALES, LOCALE_IDS } from '../src/i18n';
 import { demoClient, sampleClient } from '../src/demo/sampleData';
 import { newSession } from '../src/domain/types';
 import { decodeHistory } from '../src/history/codec';
@@ -186,6 +187,17 @@ describe('PDFs from released versions', () => {
   });
 });
 
+describe('languages in the PDF', () => {
+  it.each(LOCALE_IDS)('%s: exports with its own letters, and reads back the same', async (locale) => {
+    const client = sampleClient(2);
+    const { bytes } = await exportRecord(client, 1, await testContext(locale));
+    const text = (await extractPdfText(bytes, await nodePdfjs())).replace(/\s+/g, ' ');
+    for (const key of ['pdf.historyNotEncrypted', 'legend.outline', 'check.bloodThinners'] as const) expect(text).toContain(LOCALES[locale][key]);
+    const r = await importText(bytes);
+    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(client));
+  });
+});
+
 describe('the demo client', () => {
   it('can be exported, and every recurring place is marked in all five sessions', async () => {
     const client = demoClient();
@@ -214,6 +226,27 @@ describe('close-up charts in the PDF', () => {
 });
 
 describe('progress in the PDF', () => {
+  it('keeps the heading, the dates and the first rows on one page, wherever the table starts', async () => {
+    const pdfjs = await nodePdfjs();
+    const ctx = await testContext('en');
+    await Promise.all(
+      [0, 1, 2, 3, 4, 5, 6, 7].map(async (lines) => {
+        const client = demoClient();
+        client.sessions.at(-1)!.treatmentNotes = 'x\n'.repeat(lines);
+        const { bytes } = await exportRecord(client, 1, ctx);
+        const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+        let found = false;
+        for (let n = 1; n <= doc.numPages; n++) {
+          const text = (await (await doc.getPage(n)).getTextContent()).items.map((i) => ('str' in i ? i.str : '')).join(' ');
+          if (!text.includes('Progress across sessions')) continue;
+          found = true;
+          expect(text, `${lines} lines`).toContain('Right shoulder (front) · pain');
+        }
+        expect(found).toBe(true);
+      }),
+    );
+  });
+
   const marking = (intensity: number) => ({ id: crypto.randomUUID(), view: 'front' as const, regionId: 'shoulder', side: 'right' as const, x: 0.3, y: 0.2, layer: 'client' as const, type: 'tension' as const, intensity, note: '' });
 
   it('the record shows the recorded intensities across sessions; the history is unchanged by it', async () => {

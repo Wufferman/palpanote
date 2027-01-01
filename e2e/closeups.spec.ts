@@ -4,7 +4,7 @@ import { closeClient, confirmImport, createClient, exportPdf, figurePoint, impor
 test('needles on a close-up chart survive export and import, and show in the history', async ({ page }) => {
   await useDownloadSaving(page);
   await page.goto('/');
-  await page.getByTestId('lang-en').click();
+  await page.getByTestId('lang').selectOption('en');
   await createClient(page, 'CU-1');
   await page.getByTestId('type-needle').click();
   await page.getByTestId('view-hands').click();

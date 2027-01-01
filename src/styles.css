@@ -154,6 +154,7 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
+  margin-left: auto;
 }
 
 .client-id {
@@ -498,9 +499,40 @@ a {
   padding: 0 0.6rem;
 }
 
-.lang .seg {
-  padding: 0 0.6rem;
+/* Overrides the full-width form select. */
+select.lang {
+  width: auto;
   font-weight: 600;
+}
+
+/* Phones: name and language on the first line, client and status on the second. */
+@media (width <= 600px) {
+  .app-header {
+    row-gap: 0.4rem;
+  }
+
+  .app-header .brand {
+    flex: 1;
+    min-width: 0;
+  }
+
+  select.lang {
+    order: 1;
+  }
+
+  .header-tools {
+    order: 2;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+
+  .header-tools:empty {
+    display: none;
+  }
+
+  .client-id {
+    text-align: left;
+  }
 }
 
 /* ---- Fields ---- */

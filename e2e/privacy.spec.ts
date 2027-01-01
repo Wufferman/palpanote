@@ -96,7 +96,7 @@ test('no request carries client data, and no browser storage contains it', async
   if (local['palpanote.prefs']) {
     const prefs = JSON.parse(local['palpanote.prefs']) as Record<string, unknown>;
     const allowed: Record<string, (v: unknown) => boolean> = {
-      locale: (v) => v === 'da' || v === 'en',
+      locale: (v) => ['en', 'da', 'sv', 'nb', 'de'].includes(v as string),
       view: (v) => v === 'front' || v === 'back',
       type: (v) => ['pain', 'tension', 'reducedMobility', 'scar', 'avoid', 'needle'].includes(v as string),
       layer: (v) => v === 'client' || v === 'therapist',

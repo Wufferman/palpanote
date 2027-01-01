@@ -1,3 +1,4 @@
+import type { Locale } from '../src/i18n';
 import { createTranslator } from '../src/i18n';
 import type { ExportContext } from '../src/pdf/exportPipeline';
 import type { PdfBrand } from '../src/pdf/writer';
@@ -12,7 +13,7 @@ export const TEST_BRAND: PdfBrand = {
   primaryColor: '#1F4E6B',
 };
 
-export async function testContext(locale: 'da' | 'en' = 'da', now?: Date): Promise<ExportContext> {
+export async function testContext(locale: Locale = 'da', now?: Date): Promise<ExportContext> {
   return {
     t: createTranslator(locale),
     locale,

@@ -51,7 +51,7 @@ English).
 * `appName` (required): header, window title and installed app name.
 * `colors` (required): six `#RRGGBB` colours. Contrast is checked at start-up.
   Text below WCAG AA contrast gives a warning in the log, not an error.
-* `defaultLanguage`: `da` or `en`. Users can switch language in the app; the
+* `defaultLanguage`: `en`, `da`, `sv`, `nb` or `de`. Users can switch language in the app; the
   choice is remembered on that device as a preference (never client data).
 * `pdf.header` and `pdf.footer`: printed on every PDF page. They default to
   the clinic name and address.
@@ -77,7 +77,8 @@ stay those of the default figure. Keep the same proportions and position so
 the region names match what the therapist taps:
 
 * `viewBox="0 0 200 440"`, figure centred, head at the top, feet at the
-  bottom, the front view seen from the front and the back view from behind.
+  bottom, the front view seen from the front and the back view from behind. The
+  close-ups of the head, hands and feet are always Palpanote's own drawings.
 * Only `<path d="…">` elements are read. Paths with `class="detail"` are drawn
   as thin detail lines, all others as the outline. Everything else in the SVG
   (styles, text, images, transforms) is ignored.

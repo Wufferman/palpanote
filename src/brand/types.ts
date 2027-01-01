@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n';
 /**
  * The brand object that the generated brand script (brand/brand.js) puts on
  * window.PALPANOTE_BRAND. It is produced from brand.json by server/brand and
@@ -27,7 +28,7 @@ export interface RuntimeBrand {
   logo: string;
   /** Base64 PNG/JPEG of the logo for PDFs, or empty. */
   logoPdf: { type: 'png' | 'jpg'; base64: string } | null;
-  defaultLanguage: 'da' | 'en';
+  defaultLanguage: Locale;
   pdf: { header: string; footer: string };
   privacyPolicyUrl: string;
   support: { email: string; url: string };

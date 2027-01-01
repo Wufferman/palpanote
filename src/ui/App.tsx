@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useState } from 'react';
 import { applyBrandColors, loadBrandBundle } from '../brand/runtime';
 import type { RuntimeBrand } from '../brand/types';
 import { todayIso } from '../domain/types';
-import { createTranslator, LOCALE_IDS, type Locale } from '../i18n';
+import { createTranslator, LOCALE_IDS, LOCALE_NAMES, type Locale } from '../i18n';
 import { loadPrefs, savePref, usePref } from '../state/prefs';
 import { hasUnexportedChanges, initialState, reducer } from '../state/store';
 import { ClientCopyDialog } from './ClientCopyDialog';
@@ -195,14 +195,14 @@ export function App() {
               {status}
             </span>
           )}
-          <div className="segmented lang" role="group" aria-label={t('lang.label')}>
-            {LOCALE_IDS.map((l) => (
-              <button key={l} type="button" lang={l} aria-pressed={locale === l} className={locale === l ? 'seg seg-on' : 'seg'} onClick={() => setLocale(l)} data-testid={`lang-${l}`}>
-                {l.toUpperCase()}
-              </button>
-            ))}
-          </div>
         </div>
+        <select className="lang" aria-label={t('lang.label')} value={locale} onChange={(e) => setLocale(e.target.value as Locale)} data-testid="lang">
+          {LOCALE_IDS.map((l) => (
+            <option key={l} value={l} lang={l}>
+              {LOCALE_NAMES[l]}
+            </option>
+          ))}
+        </select>
       </header>
 
       <p className="privacy-strip" data-testid="privacy-notice">

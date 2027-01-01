@@ -49,7 +49,7 @@ const SAMPLES: Array<[string, (b: any) => void]> = [
   ['short hex colour', (b) => (b.colors.primary = '#fff')],
   ['http privacy URL', (b) => (b.privacyPolicyUrl = 'http://example.org')],
   ['javascript URL', (b) => (b.support.url = 'javascript:alert(1)')],
-  ['bad language', (b) => (b.defaultLanguage = 'sv')],
+  ['bad language', (b) => (b.defaultLanguage = 'fr')],
   ['logo path traversal', (b) => (b.logo = '../secret.svg')],
   ['bad email', (b) => (b.contact.email = 'not an email')],
   ['very long name', (b) => (b.appName = 'x'.repeat(500))],

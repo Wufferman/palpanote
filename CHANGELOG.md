@@ -23,8 +23,13 @@ All notable changes are listed here. The format follows
 * Symbols grow with the recorded intensity, on the chart and in the PDF.
 * Apple Pencil and other pens: a hand resting on the screen no longer places
   or moves anything, and markings can be placed close together.
+* Swedish, Norwegian (bokmål) and German, in the app and in the PDFs. A PDF
+  can be opened in any language. Also available as `defaultLanguage` in
+  `brand.json`.
 
 ### Changed
+* The language is chosen from a menu, and the header takes less room on a
+  phone.
 * Pinching zooms in on the spot between the fingers, not the middle of the
   chart.
 * The history in the PDF has schema version 3. PDFs from Palpanote 0.1.0 open

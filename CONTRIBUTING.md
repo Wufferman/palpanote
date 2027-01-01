@@ -50,7 +50,7 @@ npm run docker:test # if you changed the server, brand handling or Dockerfile
   (`feat:`, `fix:`, `docs:`, `test:`, ...).
 * Add tests for new behaviour. Never skip, weaken or delete a test to make it
   pass.
-* Add or update both translations (`src/i18n/da.ts` and `en.ts`); a test
+* Add or update every translation (`src/i18n/en.ts`, `da`, `sv`, `nb`, `de`); a test
   checks that they have the same keys.
 * Update the docs and `CHANGELOG.md`.
 * If you add a runtime dependency, explain why in the pull request, check its

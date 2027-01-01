@@ -32,6 +32,8 @@ GitHub Pages demo), Safari on iPadOS.
 | 1.13 | Settings → Safari → Advanced → Website Data. | No stored client data: only the offline cache of program files and the small preferences entry (language, view and similar). |
 | 1.15 | In iPad portrait, choose "Both" and place markings on front and back with a finger. | Both figures are large enough to tap accurately; zoom works on each. |
 | 1.14 | Turn on VoiceOver and move through the start screen and session form. | Controls are announced with meaningful names. |
+| 1.16 | With Apple Pencil, rest your hand on the screen and place several needles close together on Hands. | Only the pencil places needles; the chart does not move or zoom. |
+| 1.17 | Pinch to zoom on one hand, then drag with one finger on an empty spot. | The chart zooms in on the spot between your fingers. |
 
 ## 2. Booking-system round trip
 

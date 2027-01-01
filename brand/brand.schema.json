@@ -43,7 +43,7 @@
       }
     },
     "logo": { "type": "string", "pattern": "^(|logo\\.(svg|png|jpe?g))$", "description": "File name of the logo in the brand folder. PNG or JPEG logos are also placed in PDFs." },
-    "defaultLanguage": { "enum": ["da", "en"] },
+    "defaultLanguage": { "enum": ["en", "da", "sv", "nb", "de"] },
     "pdf": {
       "type": "object",
       "additionalProperties": false,

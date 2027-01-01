@@ -6,7 +6,7 @@ const DEMO = 'http://localhost:4174/palpanote/';
 
 test('the progress tab shows recorded intensities per place across sessions', async ({ page }) => {
   await page.goto(DEMO);
-  await page.getByTestId('lang-en').click();
+  await page.getByTestId('lang').selectOption('en');
   await page.getByTestId('tab-progress').click();
   const table = page.getByTestId('progress-table');
   await expect(table).toBeVisible();
@@ -28,7 +28,7 @@ test('the progress tab shows recorded intensities per place across sessions', as
 
 test('today’s markings appear in the progress tab at once, and a new client starts empty', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('lang-en').click();
+  await page.getByTestId('lang').selectOption('en');
   await createClient(page, 'PG-1');
   await page.getByTestId('tab-progress').click();
   await expect(page.getByTestId('progress-empty')).toBeVisible();

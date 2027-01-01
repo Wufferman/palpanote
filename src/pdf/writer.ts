@@ -381,6 +381,8 @@ function drawProgress(layout: Layout, table: ProgressTable, t: Translate, locale
     });
   };
 
+  // The heading and dates never stand alone at the foot of a page: small tables stay whole.
+  layout.ensure(Math.min(75 + (table.rows.length + 2) * (rowH + 1), 200));
   layout.heading(t('pdf.progress'), 11);
   layout.paragraph(t('pdf.progressNote'), { size: 8.5, color: MUTED, after: 2 });
   headerRow();

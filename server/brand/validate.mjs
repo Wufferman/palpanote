@@ -14,6 +14,9 @@ const MAX_LOGO_BYTES = 512 * 1024;
 const MAX_ICON_BYTES = 1024 * 1024;
 const MAX_SVG_BYTES = 256 * 1024;
 /** Mirrors QUICK_TEXT_FIELDS in src/brand/types.ts. */
+/** The languages of the user interface (src/i18n). */
+export const LANGUAGES = ['en', 'da', 'sv', 'nb', 'de'];
+
 export const QUICK_TEXT_FIELDS = ['reasonForVisit', 'indication', 'informationGiven', 'treatmentNotes', 'clientResponse', 'plan'];
 export const QUICK_TEXT_LIMITS = { perField: 30, length: 200 };
 const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]+$/;
@@ -181,7 +184,7 @@ export function loadBrandDir(brandDir) {
     support: { email: str(support.email, '$.support.email', errors, 120, { email: true }), url: str(support.url, '$.support.url', errors, 300, { url: true }) },
     quickTexts,
   };
-  if (config.defaultLanguage !== 'da' && config.defaultLanguage !== 'en') errors.push({ path: '$.defaultLanguage', message: 'must be "da" or "en"' });
+  if (typeof config.defaultLanguage !== 'string' || !LANGUAGES.includes(config.defaultLanguage)) errors.push({ path: '$.defaultLanguage', message: `must be one of: ${LANGUAGES.join(', ')}` });
 
   if (errors.length === 0) {
     for (const [fg, bg, min, what] of CONTRAST_RULES) {
