@@ -35,8 +35,9 @@ GitHub Pages demo), Safari on iPadOS.
 | 1.16 | With Apple Pencil, rest your hand on the screen and place several needles close together on Hands. | Only the pencil places needles; the chart does not move or zoom. |
 | 1.17 | Pinch to zoom on one hand, then drag with one finger on an empty spot. | The chart zooms in on the spot between your fingers. |
 | 1.18 | Open a client with an earlier session. Fold "Last time", close the client and open it again. | Shows the last plan, response, notes and addenda above the form. Stays folded. |
-| 1.19 | Select a marking, tap "Record intensity after treatment" and lower it. Export, and open the PDF again. | "7→3" on the chart, in Progress and in the PDF, and still there after opening. |
+| 1.19 | Select a marking, tap "+ After treatment" and lower it. Export, and open the PDF again. | "7→3" on the chart, in Progress and in the PDF, and still there after opening. |
 | 1.20 | Ask someone who has never seen the app to record a visit in the demo. Do not help. | They get from a new client to a saved PDF. Note where they hesitate. |
+| 1.21 | On the iPad in portrait, tap the lower leg on the body chart. | The editor opens at the bottom of the screen and the marking stays in sight above it. The dropdowns open as the iPad's own menus. |
 
 ## 2. Booking-system round trip
 

@@ -5,8 +5,8 @@ test('preferences are remembered on the device, and nothing about the client is 
   await page.goto('/');
   await page.getByTestId('lang').selectOption('en');
   await createClient(page, 'PREF-7731', 'Fictional Prefname');
-  await page.getByTestId('view-back').click();
-  await page.getByTestId('type-needle').click();
+  await page.getByTestId('view').selectOption('back');
+  await page.getByTestId('mark-type').selectOption('needle');
   await page.locator('details.chart-options > summary').click();
   await page.getByTestId('show-client').uncheck();
   await tapFigure(page, 'back', 100, 200);
@@ -20,9 +20,9 @@ test('preferences are remembered on the device, and nothing about the client is 
   await page.getByTestId('new-number').fill('PREF-2');
   await page.getByTestId('new-create').click();
   await step(page, 'chart');
-  await expect(page.getByTestId('view-back')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('view')).toHaveValue('back');
   await expect(page.getByTestId('chart-back')).toBeVisible();
-  await expect(page.getByTestId('type-needle')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('mark-type')).toHaveValue('needle');
   await expect(page.locator('details.chart-options')).toHaveAttribute('open', '');
   await expect(page.getByTestId('show-client')).not.toBeChecked();
 
@@ -57,34 +57,33 @@ test('keyboard shortcuts: Escape closes the marking editor, Ctrl+Z and Ctrl+Shif
   await expect(page.getByTestId('marking')).toHaveCount(1);
 });
 
-test('front and back side by side: place on either view, counts on the view buttons', async ({ page }) => {
+test('front and back side by side: place on either view, markings on a hidden side are mentioned', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('lang').selectOption('en');
   await createClient(page, 'BOTH-1');
-  await page.getByTestId('view-both').click();
+  await page.getByTestId('view').selectOption('both');
   await expect(page.getByTestId('chart-front')).toBeVisible();
   await expect(page.getByTestId('chart-back')).toBeVisible();
   await expect(page.getByTestId('label-viewer-left').first()).toHaveText('← Right');
 
-  await page.getByTestId('type-needle').click();
+  await page.getByTestId('mark-type').selectOption('needle');
   await tapFigure(page, 'back', 100, 200);
   await expect(page.getByTestId('marking-editor')).toContainText('needle');
   await tapFigure(page, 'front', 100, 200);
   await expect(page.getByTestId('chart-back').getByTestId('marking')).toHaveCount(1);
   await expect(page.getByTestId('chart-front').getByTestId('marking')).toHaveCount(1);
-  await expect(page.getByTestId('view-count-front')).toHaveText('1');
-  await expect(page.getByTestId('view-count-back')).toHaveText('1');
+  await expect(page.getByTestId('elsewhere')).toHaveCount(0); // everything marked is in sight
 
   // Single view again: the count still shows markings on the hidden side.
-  await page.getByTestId('view-front').click();
+  await page.getByTestId('view').selectOption('front');
   await expect(page.getByTestId('chart-back')).toHaveCount(0);
-  await expect(page.getByTestId('view-count-back')).toHaveText('1');
-  await page.getByTestId('view-both').click();
+  await expect(page.getByTestId('also-back')).toHaveText('Back (1)');
+  await page.getByTestId('view').selectOption('both');
   await page.reload();
   await page.getByTestId('start-new').click();
   await page.getByTestId('new-number').fill('BOTH-2');
   await page.getByTestId('new-create').click();
   await step(page, 'chart');
-  await expect(page.getByTestId('view-both')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('view')).toHaveValue('both');
   await expect(page.getByTestId('chart-back')).toBeVisible();
 });

@@ -37,13 +37,15 @@ export async function step(page: Page, name: 'before' | 'chart' | 'after'): Prom
   await page.getByTestId(`step-${name}`).click();
 }
 
-/** Creates a client and opens the body chart of today's session. */
+/** Creates a client and opens the body chart of today's session, showing the front only unless the device remembers another view. */
 export async function createClient(page: Page, clientNumber: string, name = ''): Promise<void> {
   await page.getByTestId('start-new').click();
   await page.getByTestId('new-number').fill(clientNumber);
   if (name) await page.getByTestId('new-name').fill(name);
   await page.getByTestId('new-create').click();
   await step(page, 'chart');
+  const remembered = await page.evaluate(() => (localStorage.getItem('palpanote.prefs') ?? '').includes('"view"'));
+  if (!remembered) await page.getByTestId('view').selectOption('front');
   await expect(page.locator('.chart-svg').first()).toBeVisible();
 }
 

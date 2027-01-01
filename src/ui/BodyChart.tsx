@@ -347,12 +347,16 @@ export function BodyChart(props: BodyChartProps) {
         <button type="button" className="icon-btn" onClick={() => setZoom((z) => clampZoom({ ...z, scale: z.scale * 1.4 }))} aria-label={t('chart.zoomIn')} title={t('chart.zoomIn')}>
           +
         </button>
-        <button type="button" className="icon-btn" onClick={() => setZoom((z) => clampZoom({ ...z, scale: z.scale / 1.4 }))} aria-label={t('chart.zoomOut')} title={t('chart.zoomOut')}>
-          −
-        </button>
-        <button type="button" className="icon-btn" onClick={() => setZoom({ scale: 1, cx: W / 2, cy: H / 2 })} aria-label={t('chart.zoomReset')} title={t('chart.zoomReset')} disabled={zoom.scale === 1}>
-          ⤢
-        </button>
+        {zoom.scale > 1 && (
+          <>
+            <button type="button" className="icon-btn" onClick={() => setZoom((z) => clampZoom({ ...z, scale: z.scale / 1.4 }))} aria-label={t('chart.zoomOut')} title={t('chart.zoomOut')}>
+              −
+            </button>
+            <button type="button" className="icon-btn" onClick={() => setZoom({ scale: 1, cx: W / 2, cy: H / 2 })} aria-label={t('chart.zoomReset')} title={t('chart.zoomReset')}>
+              ⤢
+            </button>
+          </>
+        )}
       </div>
       <p id={helpId} className="sr-only">
         {readOnly ? '' : `${t('chart.help')} ${t('chart.keyboardHelp')}`}

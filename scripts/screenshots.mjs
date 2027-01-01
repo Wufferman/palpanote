@@ -47,15 +47,15 @@ async function prepare(/** @type {import('playwright').Page} */ page) {
   await page.getByTestId('tab-today').click();
   await page.getByTestId('start-session').click();
   await page.getByTestId('step-chart').click();
-  await page.getByTestId('type-tension').click();
+  await page.getByTestId('mark-type').selectOption('tension');
   await tap(page, 70, 92);
-  await page.getByTestId('type-pain').click();
+  await page.getByTestId('mark-type').selectOption('pain');
   await tap(page, 112, 215);
-  await page.getByTestId('layer-therapist').click();
-  await page.getByTestId('type-reducedMobility').click();
+  await page.getByTestId('mark-layer').selectOption('therapist');
+  await page.getByTestId('mark-type').selectOption('reducedMobility');
   await tap(page, 100, 60);
   await page.getByTestId('marking-done').click();
-  await page.getByTestId('type-needle').click();
+  await page.getByTestId('mark-type').selectOption('needle');
   /** @type {Array<[number, number]>} */
   const needles = [[160, 214], [40, 214], [85, 385]];
   for (const [x, y] of needles) {

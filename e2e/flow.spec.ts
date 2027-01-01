@@ -25,10 +25,10 @@ test('full flow: new client, document, export, close, import, addendum, second e
   await editor.getByRole('button', { name: 'Færdig' }).click();
 
   // Back view, viewer's left lower back = client's LEFT side.
-  await page.getByTestId('view-back').click();
+  await page.getByTestId('view').selectOption('back');
   await expect(page.getByTestId('label-viewer-left')).toContainText('Klientens venstre');
-  await page.getByTestId('type-pain').click();
-  await page.getByTestId('layer-client').click();
+  await page.getByTestId('mark-type').selectOption('pain');
+  await page.getByTestId('mark-layer').selectOption('client');
   await tapFigure(page, 'back', 75, 190);
   await expect(editor).toContainText('Venstre lænd: smerte 5/10');
 
@@ -104,7 +104,7 @@ test('full flow: new client, document, export, close, import, addendum, second e
   await page.getByText('Visningsvalg').click();
   await page.getByTestId('copy-last').click();
   await expect(page.getByTestId('marking')).toHaveCount(1); // front view shows the shoulder
-  await page.getByTestId('view-back').click();
+  await page.getByTestId('view').selectOption('back');
   await expect(page.getByTestId('marking')).toHaveCount(1);
   await step(page, 'before');
   await page.locator('#f-reason').fill('Opfølgning');
@@ -129,7 +129,7 @@ test('language switch translates the interface', async ({ page }) => {
   await expect(page.getByTestId('start-new')).toHaveText('New client');
   await createClient(page, 'E-1');
   await expect(page.getByTestId('label-viewer-left')).toContainText("Client's right");
-  await page.getByTestId('view-back').click();
+  await page.getByTestId('view').selectOption('back');
   await expect(page.getByTestId('label-viewer-left')).toContainText("Client's left");
 });
 
@@ -183,10 +183,10 @@ test('a confirmed save through the file picker needs no question', async ({ page
 
 test('needles: placed on the chart, counted, described, exported and imported', async ({ page }) => {
   await createClient(page, 'K-3100');
-  await page.getByTestId('type-needle').click();
+  await page.getByTestId('mark-type').selectOption('needle');
   // Needles are always the therapist's: the client layer cannot be chosen for them.
-  await expect(page.getByTestId('layer-client')).toBeDisabled();
-  await expect(page.getByTestId('layer-therapist')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('mark-layer')).toBeDisabled();
+  await expect(page.getByTestId('mark-layer')).toHaveValue('therapist');
 
   await tapFigure(page, 'front', 160, 210); // client's left forearm
   await expect(page.getByTestId('marking-editor')).toContainText('Venstre underarm: nål');
@@ -215,7 +215,7 @@ test('needles: placed on the chart, counted, described, exported and imported', 
   await step(page, 'chart');
   // Changing a needle to another type gives it an intensity again.
   await needles.last().click();
-  await page.getByTestId('edit-type-pain').click();
+  await page.getByTestId('edit-type').selectOption('pain');
   await expect(page.getByTestId('intensity-value')).toHaveText('5');
   await page.getByTestId('undo').click();
   await expect(needles).toHaveCount(2);

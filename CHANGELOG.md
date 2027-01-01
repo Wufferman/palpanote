@@ -6,6 +6,18 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+* The body chart has three dropdowns that show what is selected (what to
+  mark, who noticed it, part of the body) instead of rows of buttons.
+* Front and back are shown together by default, except on a phone. A view
+  chosen earlier on the device is kept.
+* Markings on a part that is not shown are listed under "Also marked", one tap
+  away.
+* On iPad and phone, the marking editor opens at the bottom of the screen and
+  the page moves so that the marking stays in sight. Before, it opened below
+  the figure, often out of sight.
+* Redo, zoom out and reset zoom appear only when they can be used.
+
 ## [0.4.0] - 2027-01-01
 
 ### Changed
