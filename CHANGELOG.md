@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
 ### Changed
 * Today's session follows the visit in three steps: Before, Body chart and
   After. They can be opened in any order, and nothing is required.

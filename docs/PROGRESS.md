@@ -48,7 +48,7 @@ the browser tests.
 
 * 0.3.0: last time (D32), booking system test (D33), before
   and after (D34), own checklist questions (D35), schema 4.
-* Simpler Today in three steps, plainer words, calmer chart (D36).
+* 0.4.0: simpler Today in three steps, plainer words, calmer chart (D36).
 
 ## Next (needs the repository owner, see PUBLISHING.md)
 * Done: merged to `main` (Wufferman/palpanote#1); the Pages demo is live at
