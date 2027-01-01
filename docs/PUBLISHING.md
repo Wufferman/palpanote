@@ -69,6 +69,10 @@ workflow:
    `palpanote-<version>-static-kit.zip` (export with your own brand using
    Node.js only) and `SHA256SUMS`. See docs/STATIC_HOSTING.md.
 
+If the registry with the base images is busy, the image build is tried again
+after 2 and then 5 minutes. If it still fails, nothing is released: open the
+failed "Publish" run on GitHub later and choose **Re-run failed jobs**.
+
 To release a new version, in a pull request:
 
 * raise `version` in `package.json` (and run `npm install` so the lockfile
