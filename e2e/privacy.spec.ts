@@ -104,6 +104,7 @@ test('no request carries client data, and no browser storage contains it', async
       showTherapist: (v) => typeof v === 'boolean',
       showPrevious: (v) => typeof v === 'boolean',
       optionsOpen: (v) => typeof v === 'boolean',
+      lastTimeOpen: (v) => typeof v === 'boolean',
       demoBrand: (v) => typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v),
     };
     for (const [k, v] of Object.entries(prefs)) expect(allowed[k]?.(v), `${k}=${JSON.stringify(v)}`).toBe(true);

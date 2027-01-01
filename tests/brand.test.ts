@@ -59,6 +59,11 @@ const SAMPLES: Array<[string, (b: any) => void]> = [
   ['empty quick text', (b) => (b.quickTexts = { plan: [' '] })],
   ['too long quick text', (b) => (b.quickTexts = { plan: ['x'.repeat(201)] })],
   ['too many quick texts', (b) => (b.quickTexts = { plan: Array.from({ length: 31 }, (_, i) => `t${i}`) })],
+  ['questions not a list', (b) => (b.checklistQuestions = 'Epilepsy')],
+  ['empty question', (b) => (b.checklistQuestions = [' '])],
+  ['too long question', (b) => (b.checklistQuestions = ['x'.repeat(121)])],
+  ['too many questions', (b) => (b.checklistQuestions = Array.from({ length: 21 }, (_, i) => `q${i}`))],
+  ['the same question twice', (b) => (b.checklistQuestions = ['Epilepsy', 'Epilepsy'])],
   ['quick text as number', (b) => (b.quickTexts = { plan: [3] })],
 ];
 

@@ -57,6 +57,11 @@ English).
   the clinic name and address.
 * `privacyPolicyUrl` and `support.url` must be `https://` links. They open in
   a new tab; the app itself never contacts them.
+* `checklistQuestions`: your clinic's own yes/no questions, for example
+  `["Epilepsy", "Metal allergy"]`. They follow the four built-in questions in
+  the checklist of new sessions. Up to 20, each up to 120 characters. The
+  question is stored with its answer, so changing the list later never changes
+  earlier records.
 * `quickTexts`: your clinic's own phrases, shown as buttons under a session's
   text field (`reasonForVisit`, `indication`, `informationGiven`,
   `treatmentNotes`, `clientResponse`, `plan`). A tap adds the phrase on a new

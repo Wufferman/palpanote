@@ -3,7 +3,9 @@ import { todayIso, type Session } from '../domain/types';
 import { needleCount } from '../domain/markingText';
 import { formatDate, lowerInText } from '../i18n';
 import { isEditable, type Action, type AppState } from '../state/store';
+import { checklistQuestionsOf } from '../brand/runtime';
 import { useUi } from './context';
+import { LastTime } from './LastTime';
 import { SessionForm, SessionView } from './SessionForm';
 import { TextArea } from './fields';
 import { ProgressView } from './ProgressView';
@@ -11,7 +13,7 @@ import { ProgressView } from './ProgressView';
 type Tab = 'today' | 'history' | 'progress' | 'client';
 
 export function Workspace({ state, dispatch }: { state: AppState; dispatch: Dispatch<Action> }) {
-  const { t, locale } = useUi();
+  const { t, locale, brand } = useUi();
   const [tab, setTab] = useState<Tab>('today');
   const [openSessionId, setOpenSessionId] = useState<string | null>(null);
   // Kept in memory only, like all client data.
@@ -48,6 +50,15 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
       </div>
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="tabpanel">
+        {tab === 'today' && previous && (
+          <LastTime
+            session={previous}
+            onOpen={() => {
+              setOpenSessionId(previous.id);
+              setTab('history');
+            }}
+          />
+        )}
         {tab === 'today' &&
           (current ? (
             <SessionForm
@@ -66,7 +77,7 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
           ) : (
             <div className="card empty">
               <p>{t('today.none')}</p>
-              <button type="button" className="btn btn-primary btn-large" onClick={() => dispatch({ type: 'startSession', date: todayIso() })} data-testid="start-session">
+              <button type="button" className="btn btn-primary btn-large" onClick={() => dispatch({ type: 'startSession', date: todayIso(), questions: checklistQuestionsOf(brand) })} data-testid="start-session">
                 {t('today.start')}
               </button>
             </div>

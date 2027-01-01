@@ -6,6 +6,24 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
+### Added
+* "Last time": the previous session's plan, client response, treatment notes
+  and addenda are shown above today's form. It folds, and the app remembers
+  that on the device.
+* Booking system test, on the start screen: export a fictional record, upload
+  it, download it again and let Palpanote check that it came back intact.
+* Intensity after the treatment, next to the one before, per marking. Shown
+  as "7→3" on the chart, in Progress and in the PDFs.
+* A clinic's own yes/no questions in the checklist (`checklistQuestions` in
+  `brand.json`).
+
+### Changed
+* The history in the PDF has schema version 4. PDFs from every earlier
+  version open as before, but earlier versions cannot open PDFs made by this
+  one: update the app on every device.
+
 ## [0.2.0] - 2027-01-01
 
 ### Added

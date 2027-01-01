@@ -59,6 +59,7 @@ export function loadRuntimeBrand(brandDir, defaultBrandDir, id = 'brand') {
     support: c.support,
     bodyFigure: loaded.files.body,
     quickTexts: c.quickTexts,
+    checklistQuestions: c.checklistQuestions,
     hash: '',
   };
   const hashInput = JSON.stringify(brand) + icon192.toString('base64') + icon512.toString('base64') + (logo ? logo.bytes.toString('base64') : '');

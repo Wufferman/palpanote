@@ -14,11 +14,17 @@ import { SCHEMA_VERSION } from './types';
  *
  * Version 3 added the close-up views "head", "hands" and "feet" for markings.
  * Version 2 documents are valid version 3 documents, so only the number changes.
+ *
+ * Version 4 added `intensityAfter` to markings and `extraChecks` to sessions.
+ * Older documents recorded neither, so they become null and an empty list.
  */
 type Json = Record<string, unknown>;
 type Migration = (doc: Json) => Json;
 
 const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Maps the objects of a list; anything else is left for the validation to reject. */
+const mapObjects = (list: unknown, fn: (o: Json) => Json): unknown => (Array.isArray(list) ? list.map((v: unknown) => (isObj(v) ? fn(v) : v)) : list);
 
 export const MIGRATIONS: Record<number, Migration> = {
   0: (doc) => {
@@ -55,6 +61,17 @@ export const MIGRATIONS: Record<number, Migration> = {
   },
   1: (doc) => ({ ...doc, schemaVersion: 2 }),
   2: (doc) => ({ ...doc, schemaVersion: 3 }),
+  3: (doc) => {
+    const client = isObj(doc.client) ? doc.client : {};
+    return {
+      ...doc,
+      schemaVersion: 4,
+      client: {
+        ...client,
+        sessions: mapObjects(client.sessions, (s) => ({ ...s, extraChecks: [], markings: mapObjects(s.markings, (m) => ({ ...m, intensityAfter: null })) })),
+      },
+    };
+  },
 };
 
 export type MigrationResult = { ok: true; value: unknown; from: number } | { ok: false; reason: 'newer' | 'unknown' };

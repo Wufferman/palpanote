@@ -16,6 +16,8 @@ export interface ProgressRow {
   side: Side;
   /** One value per session column, oldest first: the highest intensity recorded there, or null. */
   values: Array<number | null>;
+  /** What was recorded after the treatment for that same marking, or null. */
+  after: Array<number | null>;
 }
 
 export interface ProgressTable {
@@ -44,11 +46,16 @@ export function progressTable(allSessions: Session[], maxSessions = 8): Progress
       const key = [m.layer, m.type, m.view, m.regionId, m.side].join('|');
       let row = rows.get(key);
       if (!row) {
-        row = { key, layer: m.layer, type: m.type, view: m.view, regionId: m.regionId, side: m.side, values: sessions.map(() => null) };
+        row = { key, layer: m.layer, type: m.type, view: m.view, regionId: m.regionId, side: m.side, values: sessions.map(() => null), after: sessions.map(() => null) };
         rows.set(key, row);
       }
       const current = row.values[column] ?? null;
-      row.values[column] = current === null ? m.intensity : Math.max(current, m.intensity);
+      // Before and after always come from the same marking, never mixed from two.
+      const higher = current === null || m.intensity > current || (m.intensity === current && (m.intensityAfter ?? -1) > (row.after[column] ?? -1));
+      if (higher) {
+        row.values[column] = m.intensity;
+        row.after[column] = m.intensityAfter;
+      }
     }
   });
   const order = (r: ProgressRow) => [

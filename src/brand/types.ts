@@ -36,6 +36,8 @@ export interface RuntimeBrand {
   bodyFigure: { front: { outline: string[]; details: string[] }; back: { outline: string[]; details: string[] } } | null;
   /** The clinic's own phrases per text field, inserted on a tap. Never suggested by the app itself. */
   quickTexts: Partial<Record<QuickTextField, string[]>>;
+  /** The clinic's own yes/no questions, added to the checklist of new sessions. */
+  checklistQuestions: string[];
   /** Hash of the brand configuration, also part of the service worker cache name. */
   hash: string;
 }

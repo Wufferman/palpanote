@@ -53,6 +53,9 @@ export function SessionForm({ session, previous, canUndo, canRedo, onPatch, onMa
           {CHECKLIST_ITEMS.map((item) => (
             <TriStateField key={item} label={t(`check.${item}`)} value={session.checklist[item]} onChange={(v) => onPatch({ checklist: { ...session.checklist, [item]: v } })} />
           ))}
+          {session.extraChecks.map((e, i) => (
+            <TriStateField key={i} label={e.question} value={e.answer} onChange={(answer) => onPatch({ extraChecks: session.extraChecks.map((x, n) => (n === i ? { ...x, answer } : x)) })} />
+          ))}
         </fieldset>
         <TextArea
           label={t('session.treatmentNotes')}
@@ -144,7 +147,7 @@ export function SessionView({ session, newAddendumIds, onAddAddendum }: ViewProp
         <ReadOnlyText label={t('session.indication')} value={session.indication} />
         <ReadOnlyText label={t('session.informationGiven')} value={session.informationGiven} />
         <ReadOnlyText label={t('session.consent')} value={tri(session.consent)} />
-        <ReadOnlyText label={t('session.checklist')} value={CHECKLIST_ITEMS.map((i) => `${t(`check.${i}`)}: ${tri(session.checklist[i])}`).join('\n')} />
+        <ReadOnlyText label={t('session.checklist')} value={[...CHECKLIST_ITEMS.map((i) => `${t(`check.${i}`)}: ${tri(session.checklist[i])}`), ...session.extraChecks.map((e) => `${e.question}: ${tri(e.answer)}`)].join('\n')} />
         <ReadOnlyText label={t('session.markings')} value={text || t('session.noMarkings')} />
         <ReadOnlyText label={t('session.treatmentNotes')} value={session.treatmentNotes} />
         <ReadOnlyText label={t('session.clientResponse')} value={session.clientResponse} />

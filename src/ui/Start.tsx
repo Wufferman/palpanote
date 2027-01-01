@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useUi } from './context';
 
-export function StartScreen({ onNew, onImport }: { onNew: () => void; onImport: () => void }) {
+export function StartScreen({ onNew, onImport, onTest }: { onNew: () => void; onImport: () => void; onTest: () => void }) {
   const { t } = useUi();
   return (
     <section className="card start" aria-labelledby="start-title">
@@ -17,6 +17,12 @@ export function StartScreen({ onNew, onImport }: { onNew: () => void; onImport: 
           {t('start.openPdf')}
         </button>
       </div>
+      <p className="help start-test">
+        {t('test.why')}{' '}
+        <button type="button" className="btn btn-small" onClick={onTest} data-testid="start-test">
+          {t('test.title')}
+        </button>
+      </p>
     </section>
   );
 }

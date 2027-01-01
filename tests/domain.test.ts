@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { REGIONS, VIEW_BOX } from '../src/bodychart/figure';
 import { allRegionIds, clientSideAt, regionAt, viewerHalfOf } from '../src/bodychart/regions';
 import { sampleClient } from '../src/demo/sampleData';
-import { appendToNotes, describeMarking, describeMarkings, needleCount } from '../src/domain/markingText';
+import { appendToNotes, describeMarking, describeOnChart, describeMarkings, needleCount } from '../src/domain/markingText';
 import { migrate } from '../src/domain/migrations';
+import { copiedMarkings } from '../src/state/store';
 import { SCHEMA_VERSION, VIEWS, newSession, withType, type Marking } from '../src/domain/types';
 import { validateHistoryDocument } from '../src/domain/validate';
 import { buildHistoryDocument } from '../src/history/codec';
@@ -89,7 +90,7 @@ describe("client's left and right", () => {
 });
 
 describe('text generated from markings', () => {
-  const m: Marking = { id: 'a', view: 'front', regionId: 'shoulder', side: 'right', x: 0.3, y: 0.2, layer: 'therapist', type: 'tension', intensity: 7, note: '' };
+  const m: Marking = { id: 'a', view: 'front', regionId: 'shoulder', side: 'right', x: 0.3, y: 0.2, layer: 'therapist', type: 'tension', intensity: 7, intensityAfter: null, note: '' };
 
   it('restates a marking', () => {
     expect(describeMarking(m, en)).toBe('Right shoulder: tension 7/10');
@@ -97,6 +98,16 @@ describe('text generated from markings', () => {
     expect(describeMarking({ ...m, side: 'center', regionId: 'abdomen', type: 'pain', intensity: 3, note: 'after meals' }, en)).toBe(
       'Abdomen: pain 3/10 (after meals)',
     );
+  });
+
+  it('shows before and after the treatment, and drops it for a needle', () => {
+    const treated = { ...m, intensityAfter: 3 };
+    expect(describeMarking(treated, en)).toBe('Right shoulder: tension 7/10 → 3/10');
+    expect(describeMarking({ ...m, intensityAfter: 0 }, en)).toBe('Right shoulder: tension 7/10 → 0/10');
+    expect(describeOnChart(treated, en)).toBe('Right shoulder: tension 7→3/10');
+    expect(withType(treated, 'pain').intensityAfter).toBe(3);
+    expect(withType(treated, 'needle').intensityAfter).toBeNull();
+    expect(copiedMarkings([treated])[0]).toMatchObject({ intensity: 7, intensityAfter: null });
   });
 
   it('groups by layer and includes only recorded data', () => {
@@ -154,6 +165,10 @@ describe('schema validation', () => {
     ['negative needles', (d: any) => (d.client.sessions[0].needlesIn = -1)],
     ['missing intensity on a non-needle marking', (d: any) => (d.client.sessions[0].markings[0].intensity = null)],
     ['needle with an intensity', (d: any) => Object.assign(d.client.sessions[0].markings[0], { type: 'needle', layer: 'therapist', intensity: 3 })],
+    ['needle with an intensity after', (d: any) => Object.assign(d.client.sessions[0].markings[0], { type: 'needle', layer: 'therapist', intensity: null, intensityAfter: 3 })],
+    ['intensity after above 10', (d: any) => Object.assign(d.client.sessions[0].markings[0], { type: 'pain', intensity: 3, intensityAfter: 11 })],
+    ['own question without text', (d: any) => (d.client.sessions[0].extraChecks = [{ question: ' ', answer: 'yes' }])],
+    ['own question with an unknown answer', (d: any) => (d.client.sessions[0].extraChecks = [{ question: 'Epilepsy', answer: 'maybe' }])],
     ['needle on the client layer', (d: any) => Object.assign(d.client.sessions[0].markings[0], { type: 'needle', layer: 'client', intensity: null })],
   ])('rejects %s', (_name, mutate) => {
     const d = valid();
@@ -195,7 +210,7 @@ describe('migrations', () => {
   });
 
   it('reads version 1 documents (before needles) as the current version', () => {
-    expect(SCHEMA_VERSION).toBe(3);
+    expect(SCHEMA_VERSION).toBe(4);
     const v2 = buildHistoryDocument(sampleClient(3), 1, 'test');
     const v1 = {
       ...v2,
@@ -205,7 +220,7 @@ describe('migrations', () => {
     const m1 = migrate(v1);
     expect(m1.ok && m1.from).toBe(1);
     const r = validateHistoryDocument(m1.ok ? m1.value : null);
-    expect(r.ok && r.value.schemaVersion).toBe(3);
+    expect(r.ok && r.value.schemaVersion).toBe(4);
     expect(r.ok && r.value.client).toEqual(v1.client);
   });
 

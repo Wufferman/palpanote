@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useReducer, useState } from 'react';
-import { applyBrandColors, loadBrandBundle } from '../brand/runtime';
+import { applyBrandColors, checklistQuestionsOf, loadBrandBundle } from '../brand/runtime';
 import type { RuntimeBrand } from '../brand/types';
 import { todayIso } from '../domain/types';
 import { createTranslator, LOCALE_IDS, LOCALE_NAMES, type Locale } from '../i18n';
 import { loadPrefs, savePref, usePref } from '../state/prefs';
 import { hasUnexportedChanges, initialState, reducer } from '../state/store';
+import { BookingTest } from './BookingTest';
 import { ClientCopyDialog } from './ClientCopyDialog';
 import { Ui } from './context';
 import { Dialog } from './Dialog';
@@ -25,7 +26,7 @@ function hasFiles(e: DragEvent): boolean {
   return e.dataTransfer?.types.includes('Files') ?? false;
 }
 
-type Screen = 'start' | 'new' | 'import';
+type Screen = 'start' | 'new' | 'import' | 'test';
 type DialogKind = 'export' | 'copy' | 'close' | null;
 
 export function App() {
@@ -98,7 +99,7 @@ export function App() {
       const file = e.dataTransfer?.files[0];
       if (acceptsDrop && file) {
         setDropped(file);
-        setScreen('import');
+        setScreen((s) => (s === 'test' ? s : 'import'));
       }
     };
     window.addEventListener('dragenter', onEnter);
@@ -258,7 +259,7 @@ export function App() {
             onCancel={() => setScreen('start')}
             onCreate={(clientNumber, name) => {
               dispatch({ type: 'newClient', clientNumber, name });
-              dispatch({ type: 'startSession', date: todayIso() });
+              dispatch({ type: 'startSession', date: todayIso(), questions: checklistQuestionsOf(brand) });
             }}
           />
         ) : screen === 'import' ? (
@@ -273,8 +274,19 @@ export function App() {
               dispatch({ type: 'import', document });
             }}
           />
+        ) : screen === 'test' ? (
+          <BookingTest
+            file={dropped}
+            onBack={() => {
+              setDropped(null);
+              setScreen('start');
+            }}
+          />
         ) : (
-          <StartScreen onNew={() => setScreen('new')} onImport={() => setScreen('import')} />
+          <StartScreen onNew={() => setScreen('new')} onImport={() => setScreen('import')} onTest={() => {
+              setDropped(null);
+              setScreen('test');
+            }} />
         )}
       </main>
 

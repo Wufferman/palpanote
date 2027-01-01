@@ -78,12 +78,12 @@ A reader must:
 
 Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
 
-## JSON document, schema version 3
+## JSON document, schema version 4
 
 ```jsonc
 {
   "format": "palpanote-history",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "exportId": "I4CHDR4IOK",           // same as in the lines
   "exportedAt": "2026-01-15T09:30:00.000Z",
   "exportVersion": 5,                 // 1 for the first export, +1 per export
@@ -104,6 +104,9 @@ Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
           "pregnancy": "notAsked", "bloodThinners": "notAsked",
           "pacemaker": "notAsked", "recentHeadInjury": "notAsked"
         },
+        "extraChecks": [                // the clinic's own questions, as they were asked
+          { "question": "Epilepsy", "answer": "no" }   // "notAsked" | "yes" | "no"
+        ],
         "markings": [
           {
             "id": "uuid",
@@ -114,6 +117,7 @@ Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
             "layer": "client",        // "client" | "therapist"; always "therapist" for "needle"
             "type": "tension",        // "pain" | "tension" | "reducedMobility" | "scar" | "avoid" | "needle"
             "intensity": 7,           // 0-10; null for "needle" (a needle has a place, not an intensity)
+            "intensityAfter": 3,      // 0-10 after the treatment; null when not recorded, and for "needle"
             "note": ""
           }
         ],
@@ -131,7 +135,7 @@ The regions of each view are listed in `src/bodychart/figure.ts` and
 left of the drawing; in every other view the client's right is.
 
 Text limits: short fields 200 characters, long fields 20 000 characters,
-2 000 sessions, 500 markings and 200 addenda per session. Unknown keys are
+2 000 sessions, 500 markings, 200 addenda and 50 own questions per session. Unknown keys are
 rejected. All text is shown as plain text, never as HTML.
 
 The authoritative definitions are `src/domain/types.ts` and
@@ -151,6 +155,9 @@ The authoritative definitions are `src/domain/types.ts` and
   0.2.0) added the close-up views `"head"`, `"hands"` and `"feet"`, again
   with a migration that only raises the number. Palpanote 0.1.0 wrote version
   2 and refuses version 3 with the message above.
+  Version 4 added `intensityAfter` to markings and `extraChecks` to sessions.
+  The migration sets them to `null` and an empty list: older records do not
+  say. Palpanote 0.2.0 wrote version 3.
 * The reading and writing of lines sits behind the `HistoryCarrier` interface
   (`src/history/carrier.ts`), so another carrier, such as QR codes, can be
   added without changing the JSON layer.

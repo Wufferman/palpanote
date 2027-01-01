@@ -44,7 +44,7 @@ export type Action =
   | { type: 'import'; document: HistoryDocument }
   | { type: 'close' }
   | { type: 'updateClient'; patch: ClientPatch }
-  | { type: 'startSession'; date: string }
+  | { type: 'startSession'; date: string; questions?: readonly string[] }
   | { type: 'discardSession'; sessionId: string }
   | { type: 'updateSession'; sessionId: string; patch: SessionPatch }
   | { type: 'setMarkings'; sessionId: string; markings: Marking[] }
@@ -82,7 +82,7 @@ export function reducer(state: AppState, action: Action): AppState {
       return state.client ? { ...state, client: { ...state.client, ...action.patch } } : state;
     case 'startSession': {
       if (!state.client || state.editableSessionIds.length > 0) return state;
-      const session = newSession(action.date);
+      const session = newSession(action.date, action.questions);
       return {
         ...state,
         client: { ...state.client, sessions: sortSessions([...state.client.sessions, session]) },
@@ -154,7 +154,7 @@ export function isEditable(state: AppState, sessionId: string): boolean {
   return state.editableSessionIds.includes(sessionId);
 }
 
-/** New markings copied from the latest earlier session. */
+/** New markings copied from the latest earlier session. What was recorded after that treatment stays behind. */
 export function copiedMarkings(source: Marking[]): Marking[] {
-  return source.map((m) => ({ ...m, id: newId() }));
+  return source.map((m) => ({ ...m, id: newId(), intensityAfter: null }));
 }

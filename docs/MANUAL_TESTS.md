@@ -34,6 +34,8 @@ GitHub Pages demo), Safari on iPadOS.
 | 1.14 | Turn on VoiceOver and move through the start screen and session form. | Controls are announced with meaningful names. |
 | 1.16 | With Apple Pencil, rest your hand on the screen and place several needles close together on Hands. | Only the pencil places needles; the chart does not move or zoom. |
 | 1.17 | Pinch to zoom on one hand, then drag with one finger on an empty spot. | The chart zooms in on the spot between your fingers. |
+| 1.18 | Open a client with an earlier session. Fold "Last time", close the client and open it again. | Shows the last plan, response, notes and addenda above the form. Stays folded. |
+| 1.19 | Select a marking, tap "Record intensity after treatment" and lower it. Export, and open the PDF again. | "7→3" on the chart, in Progress and in the PDF, and still there after opening. |
 
 ## 2. Booking-system round trip
 
@@ -42,6 +44,7 @@ fictional name.
 
 | # | Step | Expected |
 | --- | --- | --- |
+| 2.0 | On the start screen, run "Test your booking system" from start to end. | "The PDF came back intact." |
 | 2.1 | Export a record PDF with at least 3 sessions and long notes with æ, ø and å. | PDF saved. |
 | 2.2 | Upload it to the test client in the booking system. | Upload accepted. Note any size limit. |
 | 2.3 | Download it again from the booking system, on the iPad and on a computer. | The file opens. Compare file sizes: a different size means the system rewrote the PDF. |

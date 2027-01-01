@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { describeProgressRow } from '../domain/markingText';
+import { describeProgressRow, intensityText } from '../domain/markingText';
 import { REGIONS_IN_SEVERAL_VIEWS, progressTable } from '../domain/progress';
 import { LAYERS, type Client } from '../domain/types';
 import { formatDate, formatShortDate, inlineViewName, markingTextLabels } from '../i18n';
@@ -16,7 +16,7 @@ export function ProgressView({ client }: { client: Client }) {
   return (
     <section className="card" aria-labelledby="progress-title" data-testid="progress">
       <h2 id="progress-title">{t('progress.title')}</h2>
-      <p className="help">{t('progress.help', { count: table.sessions.length })}</p>
+      <p className="help">{t('progress.help', { count: table.sessions.length })}{table.rows.some((r) => r.after.some((v) => v !== null)) && ` ${t('legend.after')}.`}</p>
       {table.rows.length === 0 ? (
         <p data-testid="progress-empty">{t('progress.empty')}</p>
       ) : (
@@ -47,7 +47,7 @@ export function ProgressView({ client }: { client: Client }) {
                       <th scope="row">{describeProgressRow(row, labels, viewName, inSeveral)}</th>
                       {row.values.map((v, i) => (
                         <td key={table.sessions[i]!.id} className={v === null ? 'progress-none' : `progress-cell lvl-${v}`}>
-                          {v === null ? <span aria-label={t('progress.notMarked')}>–</span> : v}
+                          {v === null ? <span aria-label={t('progress.notMarked')}>–</span> : intensityText(v, row.after[i] ?? null)}
                         </td>
                       ))}
                     </tr>

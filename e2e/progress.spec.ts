@@ -17,7 +17,7 @@ test('the progress tab shows recorded intensities per place across sessions', as
   for (const row of await rows.all()) {
     const cells = await row.locator('td').allTextContents();
     expect(cells).toHaveLength(5);
-    for (const c of cells) expect(c).toMatch(/^(–|\d|10)$/);
+    for (const c of cells) expect(c).toMatch(/^(–|(\d|10)(→(\d|10))?)$/);
   }
   await expect(page.getByTestId('progress')).toContainText('it does not mean 0');
   if (test.info().project.name === 'chromium') {

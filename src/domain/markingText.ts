@@ -17,11 +17,24 @@ function capitalise(text: string): string {
   return text.charAt(0).toLocaleUpperCase() + text.slice(1);
 }
 
-/** "Right shoulder: tension 7/10". Only restates recorded data. */
+/** "Right shoulder: tension 7/10", or "… 7/10 → 3/10" before and after the treatment. Only restates recorded data. */
 export function describeMarking(m: Marking, l: MarkingTextLabels): string {
+  const after = m.intensityAfter === null ? '' : ` → ${m.intensityAfter}/10`;
+  return describe(m, l, m.intensity === null ? '' : ` ${m.intensity}/10${after}`);
+}
+
+/**
+ * The name of a marking on the chart: "Right shoulder: tension 7→3/10". It
+ * contains the number exactly as drawn beside the symbol, so that voice
+ * control finds it by what is visible.
+ */
+export function describeOnChart(m: Marking, l: MarkingTextLabels): string {
+  return describe(m, l, m.intensity === null ? '' : ` ${intensityText(m.intensity, m.intensityAfter)}/10`);
+}
+
+function describe(m: Marking, l: MarkingTextLabels, intensity: string): string {
   const place = describePlace(m, l);
   const note = m.note.trim() ? ` (${m.note.trim()})` : '';
-  const intensity = m.intensity === null ? '' : ` ${m.intensity}/10`;
   return `${place}: ${l.type(m.type)}${intensity}${note}`;
 }
 
@@ -86,4 +99,9 @@ export function appendLine(existing: string, text: string): string {
 /** The close-up charts that have markings in this session. Unused ones are not shown in the history or the PDF. */
 export function closeupsUsed(session: Pick<Session, 'markings'>): Array<(typeof CLOSEUP_VIEWS)[number]> {
   return CLOSEUP_VIEWS.filter((view) => session.markings.some((m) => m.view === view));
+}
+
+/** The number beside a symbol and in the progress table: "7", or "7→3" before and after the treatment. */
+export function intensityText(before: number, after: number | null): string {
+  return after === null ? String(before) : `${before}→${after}`;
 }
