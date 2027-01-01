@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
 ### Added
 * "Last time": the previous session's plan, client response, treatment notes
   and addenda are shown above today's form. It folds, and the app remembers

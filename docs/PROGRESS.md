@@ -46,7 +46,7 @@ the browser tests.
   charts with schema 3 (D29), intensity by size and pen input (D30), Swedish,
   Norwegian and German (D31).
 
-* Follow-up after 0.2.0: last time (D32), booking system test (D33), before
+* 0.3.0: last time (D32), booking system test (D33), before
   and after (D34), own checklist questions (D35), schema 4.
 
 ## Next (needs the repository owner, see PUBLISHING.md)
