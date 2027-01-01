@@ -15,6 +15,8 @@ At the next visit, open the latest PDF and the full history is back, ready to co
 
 **Try the demo:** https://wufferman.github.io/palpanote/ (fictional data only).
 
+**Made by:** [jeffstampe.dk](https://jeffstampe.dk)
+
 ![Palpanote on an iPad in portrait: the body chart with markings](docs/screenshots/ipad-portrait.png)
 
 <table>
@@ -219,6 +221,11 @@ The unit tests re-save PDFs with qpdf, mutool, Ghostscript, pypdf and pikepdf
 and extract text with pdftotext; see [CONTRIBUTING.md](CONTRIBUTING.md) for
 how to install them. The browser tests need
 `npx playwright install chromium webkit` once.
+
+## Author
+
+Palpanote is made by [jeffstampe.dk](https://jeffstampe.dk). Found a bug or have an idea?
+[Open an issue](https://github.com/Wufferman/palpanote/issues).
 
 ## Licence
 
