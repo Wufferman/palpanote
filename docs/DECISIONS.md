@@ -229,3 +229,17 @@ alternatives considered.
   are never overwritten.
 * Tag pushes no longer trigger anything. A tag made by the workflow's token
   would not start other workflows anyway.
+
+## D27. Progress across sessions
+* One row per layer, kind, view, region and side; one column per session
+  (the last 8). When a place has several markings of the same kind in one
+  session, the highest intensity is shown. Needles have no intensity and are
+  left out.
+* It restates recorded data only: no arrows, words such as "better" or
+  "worse", averages or trends. An empty cell is shown as "–" and explained as
+  "not marked, not 0", so a missing marking is never read as recovery.
+* The view is added to the label only for regions that exist in both views
+  (shoulder, neck, arms), so "Right shoulder (front)" and "(back)" stay apart.
+* The record PDF shows it across the client's sessions, the client copy only
+  across two or more chosen sessions. It is computed from the sessions, so
+  the history format is unchanged.

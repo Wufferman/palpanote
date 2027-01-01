@@ -19,8 +19,7 @@ function capitalise(text: string): string {
 
 /** "Right shoulder: tension 7/10". Only restates recorded data. */
 export function describeMarking(m: Marking, l: MarkingTextLabels): string {
-  const region = l.region(m.regionId);
-  const place = m.side === 'center' ? capitalise(region) : capitalise(l.sideRegion(l.side(m.side), region));
+  const place = describePlace(m, l);
   const note = m.note.trim() ? ` (${m.note.trim()})` : '';
   const intensity = m.intensity === null ? '' : ` ${m.intensity}/10`;
   return `${place}: ${l.type(m.type)}${intensity}${note}`;
@@ -41,10 +40,15 @@ export function describeMarkings(session: Pick<Session, 'markings'>, l: MarkingT
   return blocks.join('\n\n');
 }
 
+/** "Right forearm": the place of a marking, with the client's side. */
+export function describePlace(m: Pick<Marking, 'regionId' | 'side'>, l: MarkingTextLabels): string {
+  const region = l.region(m.regionId);
+  return m.side === 'center' ? capitalise(region) : capitalise(l.sideRegion(l.side(m.side), region));
+}
+
 /** "Right forearm (LI4)": the place, and the therapist's own note if any. */
 export function describeNeedle(m: Marking, l: MarkingTextLabels): string {
-  const region = l.region(m.regionId);
-  const place = m.side === 'center' ? capitalise(region) : capitalise(l.sideRegion(l.side(m.side), region));
+  const place = describePlace(m, l);
   return m.note.trim() ? `${place} (${m.note.trim()})` : place;
 }
 
@@ -58,4 +62,16 @@ export function appendToNotes(existing: string, generated: string): string {
   if (!generated) return existing;
   if (!existing.trim()) return generated;
   return `${existing.replace(/\s+$/, '')}\n\n${generated}`;
+}
+
+/** Label of a progress row: "Right shoulder (back) · tension". */
+export function describeProgressRow(
+  row: Pick<Marking, 'regionId' | 'side' | 'type' | 'view'>,
+  l: MarkingTextLabels,
+  viewName: (view: Marking['view']) => string,
+  inSeveralViews: (regionId: string) => boolean,
+): string {
+  const place = describePlace(row, l);
+  const where = inSeveralViews(row.regionId) ? `${place} (${viewName(row.view)})` : place;
+  return `${where} · ${l.type(row.type)}`;
 }

@@ -170,6 +170,32 @@ describe('client copy', () => {
   });
 });
 
+describe('progress in the PDF', () => {
+  const marking = (intensity: number) => ({ id: crypto.randomUUID(), view: 'front' as const, regionId: 'shoulder', side: 'right' as const, x: 0.3, y: 0.2, layer: 'client' as const, type: 'tension' as const, intensity, note: '' });
+
+  it('the record shows the recorded intensities across sessions; the history is unchanged by it', async () => {
+    const client = sampleClient(3, 9);
+    client.sessions.forEach((s, i) => (s.markings = [marking([7, 5, 3][i]!)]));
+    const { bytes } = await exportRecord(client, 1, await testContext('en'));
+    const text = await extractPdfText(bytes, await nodePdfjs());
+    expect(text).toContain('Progress across sessions');
+    expect(text).toMatch(/Right shoulder \(front\) · tension\s+7\s+5\s+3/);
+    const r = await importText(bytes);
+    expect(r.ok && canonicalJson(r.document.client)).toBe(canonicalJson(client));
+  });
+
+  it('a client copy shows progress only across two or more chosen sessions', async () => {
+    const client = sampleClient(3, 9);
+    client.sessions.forEach((s, i) => (s.markings = [marking([7, 5, 3][i]!)]));
+    const one = await exportClientCopy(client, [client.sessions[2]!], await testContext('en'));
+    expect(await extractPdfText(one.bytes, await nodePdfjs())).not.toContain('Progress across sessions');
+    const two = await exportClientCopy(client, [client.sessions[0]!, client.sessions[2]!], await testContext('en'));
+    const text = await extractPdfText(two.bytes, await nodePdfjs());
+    expect(text).toContain('Progress across sessions');
+    expect(text).toMatch(/Right shoulder \(front\) · tension\s+7\s+3/);
+  });
+});
+
 describe('file names', () => {
   it('sanitises client numbers', () => {
     expect(sanitiseForFilename('K-1042')).toBe('K-1042');

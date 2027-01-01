@@ -6,8 +6,9 @@ import { isEditable, type Action, type AppState } from '../state/store';
 import { useUi } from './context';
 import { SessionForm, SessionView } from './SessionForm';
 import { TextArea } from './fields';
+import { ProgressView } from './ProgressView';
 
-type Tab = 'today' | 'history' | 'client';
+type Tab = 'today' | 'history' | 'progress' | 'client';
 
 export function Workspace({ state, dispatch }: { state: AppState; dispatch: Dispatch<Action> }) {
   const { t, locale } = useUi();
@@ -28,6 +29,7 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
   const tabs: Array<[Tab, string]> = [
     ['today', t('tab.today')],
     ['history', `${t('tab.history')} (${earlier.length})`],
+    ['progress', t('tab.progress')],
     ['client', t('tab.client')],
   ];
 
@@ -121,6 +123,8 @@ export function Workspace({ state, dispatch }: { state: AppState; dispatch: Disp
               </ul>
             </section>
           ))}
+
+        {tab === 'progress' && <ProgressView client={client} />}
 
         {tab === 'client' && (
           <section className="card" aria-labelledby="client-title">

@@ -1116,3 +1116,71 @@ fieldset {
     display: none;
   }
 }
+
+/* ---- Progress ---- */
+
+.progress-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.progress-scroll:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
+.progress-table {
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  min-width: 100%;
+}
+
+.progress-table th,
+.progress-table td {
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.progress-table th[scope='row'],
+.progress-table thead th:first-child {
+  text-align: left;
+  font-weight: 500;
+  white-space: normal;
+  min-width: 11rem;
+}
+
+.progress-date abbr {
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-layer th {
+  text-align: left;
+  font-weight: 700;
+  padding-top: 0.9rem;
+  color: var(--muted);
+}
+
+.progress-none {
+  color: var(--muted);
+}
+
+.progress-cell {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-text);
+}
+
+/* Shade grows with the recorded intensity (0-10). Plain shading, no judgement. */
+.lvl-0 { background: color-mix(in srgb, var(--brand-primary) 3%, transparent); }
+.lvl-1 { background: color-mix(in srgb, var(--brand-primary) 6%, transparent); }
+.lvl-2 { background: color-mix(in srgb, var(--brand-primary) 9%, transparent); }
+.lvl-3 { background: color-mix(in srgb, var(--brand-primary) 12%, transparent); }
+.lvl-4 { background: color-mix(in srgb, var(--brand-primary) 15%, transparent); }
+.lvl-5 { background: color-mix(in srgb, var(--brand-primary) 18%, transparent); }
+.lvl-6 { background: color-mix(in srgb, var(--brand-primary) 21%, transparent); }
+.lvl-7 { background: color-mix(in srgb, var(--brand-primary) 24%, transparent); }
+.lvl-8 { background: color-mix(in srgb, var(--brand-primary) 27%, transparent); }
+.lvl-9 { background: color-mix(in srgb, var(--brand-primary) 30%, transparent); }
+.lvl-10 { background: color-mix(in srgb, var(--brand-primary) 33%, transparent); }

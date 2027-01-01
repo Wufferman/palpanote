@@ -43,9 +43,23 @@ export function markingTextLabels(t: Translate): MarkingTextLabels {
   };
 }
 
-export function formatDate(iso: string, locale: Locale): string {
+/** BCP 47 tags for dates and the PDF's language. */
+export const LOCALE_TAGS: Record<Locale, string> = { en: 'en-GB', da: 'da-DK' };
+
+function dateOf(iso: string): Date | null {
   const [y, m, d] = iso.split('-').map(Number);
-  if (!y || !m || !d) return iso;
-  return new Intl.DateTimeFormat(locale === 'da' ? 'da-DK' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-    .format(new Date(Date.UTC(y, m - 1, d)));
+  return y && m && d ? new Date(Date.UTC(y, m - 1, d)) : null;
+}
+
+export function formatDate(iso: string, locale: Locale): string {
+  const date = dateOf(iso);
+  if (!date) return iso;
+  return new Intl.DateTimeFormat(LOCALE_TAGS[locale], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+/** A compact date for table columns, e.g. 03.11.26 or 03/11/2026. */
+export function formatShortDate(iso: string, locale: Locale): string {
+  const date = dateOf(iso);
+  if (!date) return iso;
+  return new Intl.DateTimeFormat(LOCALE_TAGS[locale], { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'UTC' }).format(date);
 }

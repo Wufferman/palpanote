@@ -6,6 +6,14 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+* Progress across sessions: a Progress tab, and a section in the record PDF
+  (and in a client copy of two or more sessions), shows the intensity
+  recorded for each place and kind of finding in the last 8 sessions, with
+  light shading by intensity. It only restates what was recorded: an empty
+  cell means nothing of that kind was marked there, not 0. Needles are not
+  included.
+
 ## [0.1.0] - 2026-12-28
 
 First release.
