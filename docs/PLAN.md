@@ -64,7 +64,6 @@ Dockerfile, docker-compose.yml, deploy/ (reverse proxy example)
 | --- | --- | --- |
 | react, react-dom | UI framework required by the brief | MIT |
 | pdf-lib | Writes PDFs in the browser with embedded fonts and real text | MIT |
-| @pdf-lib/fontkit | Embeds TrueType fonts in pdf-lib (needed for æ, ø, å and monospace) | MIT |
 | pdfjs-dist | Reads the text layer of any PDF, including re-saved ones | Apache-2.0 |
 
 Gzip uses the browser's built-in `CompressionStream`, and hashing uses Web

@@ -3,6 +3,7 @@ import {
   newClient,
   newId,
   newSession,
+  withShortIds,
   type Client,
   type HistoryDocument,
   type Marking,
@@ -18,7 +19,7 @@ export interface AppState {
   /** Sessions and addenda created in this app instance; everything else is read-only. */
   editableSessionIds: string[];
   newAddendumIds: string[];
-  /** Canonical JSON of the client at the last import or export; null for a new client. */
+  /** Contents of the client at the last import or export; null for a new client. */
   baseline: string | null;
   /** Export version of the last imported or exported PDF (0 for a new client). */
   exportVersion: number;
@@ -55,6 +56,11 @@ export type Action =
 
 const MAX_UNDO = 100;
 
+/** What would be saved, for comparing with what was saved. The PDF numbers its items, so ids are left out of it. */
+function contents(client: Client): string {
+  return canonicalJson(withShortIds(client));
+}
+
 function sortSessions(sessions: Session[]): Session[] {
   return [...sessions].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
@@ -74,7 +80,7 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...initialState, client: newClient(action.clientNumber.trim(), action.name.trim()) };
     case 'import': {
       const client = { ...action.document.client, sessions: sortSessions(action.document.client.sessions) };
-      return { ...initialState, client, baseline: canonicalJson(client), exportVersion: action.document.exportVersion };
+      return { ...initialState, client, baseline: contents(client), exportVersion: action.document.exportVersion };
     }
     case 'close':
       return initialState;
@@ -139,7 +145,7 @@ export function reducer(state: AppState, action: Action): AppState {
       };
     }
     case 'exported':
-      return { ...state, baseline: canonicalJson(action.document.client), exportVersion: action.document.exportVersion };
+      return { ...state, baseline: contents(action.document.client), exportVersion: action.document.exportVersion };
   }
 }
 
@@ -147,7 +153,7 @@ export function reducer(state: AppState, action: Action): AppState {
 export function hasUnexportedChanges(state: AppState): boolean {
   if (!state.client) return false;
   if (state.baseline === null) return true;
-  return canonicalJson(state.client) !== state.baseline;
+  return contents(state.client) !== state.baseline;
 }
 
 export function isEditable(state: AppState, sessionId: string): boolean {

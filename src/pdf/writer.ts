@@ -1,4 +1,3 @@
-import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
 import { DEFAULT_FIGURE, VIEW_BOX, type FigureArt } from '../bodychart/figure';
 import { viewerHalfOf } from '../bodychart/regions';
@@ -8,6 +7,7 @@ import { REGIONS_IN_SEVERAL_VIEWS, progressTable, type ProgressTable } from '../
 import { BODY_VIEWS, CHECKLIST_ITEMS, LAYERS, MARKING_TYPES, hasIntensity, type Client, type Marking, type Session, type ViewId } from '../domain/types';
 import { LOCALE_TAGS, formatDate, formatShortDate, inlineViewName, markingTextLabels, type Locale, type Translate } from '../i18n';
 import { pdfFonts } from './fonts';
+import { readTrueType } from './trueType';
 
 export interface PdfBrand {
   appName: string;
@@ -81,7 +81,7 @@ class Layout {
       this.charsets.set(font, set);
     }
     const s = set;
-    return Array.from(text.normalize('NFC').replace(/\t/g, '    ').replace(/\r/g, ''), (ch) =>
+    return Array.from(text.normalize('NFC').replace(/\t/g, '    ').replace(/[\r\u00AD]/g, ''), (ch) =>
       ch === '\n' || s.has(ch.codePointAt(0) as number) ? ch : '?',
     ).join('');
   }
@@ -433,7 +433,8 @@ export async function writePdf(input: WritePdfInput): Promise<Uint8Array> {
   const figure = input.figure ?? DEFAULT_FIGURE;
 
   const doc = await PDFDocument.create();
-  doc.registerFontkit(fontkit);
+  // pdf-lib's type asks for all of fontkit; embedding a whole font uses only what readTrueType returns.
+  doc.registerFontkit({ create: readTrueType } as unknown as Parameters<PDFDocument['registerFontkit']>[0]);
   const bytes = pdfFonts();
   const fonts: Fonts = {
     sans: await doc.embedFont(bytes.sans, { subset: false }),

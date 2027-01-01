@@ -70,6 +70,7 @@ export const de: Messages = {
   'import.err.hashMismatch': 'Der Verlauf hat die Integritätsprüfung (SHA-256) nicht bestanden.',
   'import.err.notJson': 'Die Verlaufsdaten sind beschädigt.',
   'import.err.newerVersion': 'Diese PDF wurde mit einer neueren Version der App erstellt. Aktualisieren Sie die App und versuchen Sie es erneut.',
+  'import.err.olderVersion': 'Diese PDF wurde mit einer Version vor 0.4.0 erstellt, die die App nicht mehr öffnen kann.',
   'import.err.invalidData': 'Die Verlaufsdaten entsprechen nicht dem erwarteten Format.',
   'import.err.exportIdMismatch': 'Die Verlaufszeilen passen nicht zu ihrer Export-ID.',
   'import.err.notPdf': 'Die Datei konnte nicht als PDF geöffnet werden.',

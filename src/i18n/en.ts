@@ -65,6 +65,7 @@ export const en = {
   'import.err.hashMismatch': 'The history failed its integrity check (SHA-256).',
   'import.err.notJson': 'The history data is damaged.',
   'import.err.newerVersion': 'This PDF was made by a newer version of the app. Update the app and try again.',
+  'import.err.olderVersion': 'This PDF was made by a version before 0.4.0, which this app can no longer open.',
   'import.err.invalidData': 'The history data does not match the expected format.',
   'import.err.exportIdMismatch': 'The history lines do not match their export id.',
   'import.err.notPdf': 'The file could not be opened as a PDF.',

@@ -6,6 +6,25 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-01
+
+### Changed
+* The history in the PDF is shorter: 3 pages instead of 5 for a sample client
+  with 50 sessions. Records from 0.4.0 and 0.5.0 get shorter the next time they
+  are saved.
+* The part of the app that makes and reads PDFs is about 40% smaller to
+  download.
+* Fewer dependencies: @pdf-lib/fontkit, @vitejs/plugin-react, vite-node and
+  globals are gone.
+
+### Fixed
+* An invisible soft hyphen in pasted text no longer leaves a gap in the word in
+  the PDF.
+
+### Removed
+* PDFs made by versions before 0.4.0 can no longer be opened. The app says so
+  when it is given one.
+
 ## [0.5.0] - 2027-01-01
 
 ### Changed

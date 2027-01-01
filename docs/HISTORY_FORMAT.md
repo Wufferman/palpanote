@@ -96,7 +96,7 @@ Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
     "precautions": "",
     "sessions": [                     // oldest first
       {
-        "id": "uuid",
+        "id": "1",
         "date": "2026-01-15",
         "reasonForVisit": "", "indication": "", "informationGiven": "",
         "consent": "notAsked",        // "notAsked" | "yes" | "no"
@@ -109,7 +109,7 @@ Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
         ],
         "markings": [
           {
-            "id": "uuid",
+            "id": "1",
             "view": "front",          // "front" | "back" | "head" | "hands" | "feet"
             "regionId": "shoulder",   // region of that view, see below
             "side": "right",          // the CLIENT's side: "right" | "left" | "center"
@@ -123,7 +123,7 @@ Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
         ],
         "treatmentNotes": "", "clientResponse": "", "plan": "",
         "needlesIn": null, "needlesOut": null,   // integer 0-1000 or null
-        "addenda": [ { "id": "uuid", "createdAt": "ISO date-time", "text": "" } ]
+        "addenda": [ { "id": "1", "createdAt": "ISO date-time", "text": "" } ]
       }
     ]
   }
@@ -148,16 +148,11 @@ The authoritative definitions are `src/domain/types.ts` and
 * A change to the JSON raises `schemaVersion`. Readers migrate older versions
   forward (`src/domain/migrations.ts`) and refuse newer ones with a clear
   message ("This PDF was made by a newer version of the app").
-* Version history: 1 was the first public version. Version 2 (Palpanote
-  0.1.0) added the marking type `"needle"`, whose `intensity` is `null` and
-  whose `layer` is `"therapist"`. A version 1 document is a valid version 2
-  document, so the migration only raises the number. Version 3 (Palpanote
-  0.2.0) added the close-up views `"head"`, `"hands"` and `"feet"`, again
-  with a migration that only raises the number. Palpanote 0.1.0 wrote version
-  2 and refuses version 3 with the message above.
-  Version 4 added `intensityAfter` to markings and `extraChecks` to sessions.
-  The migration sets them to `null` and an empty list: older records do not
-  say. Palpanote 0.2.0 wrote version 3.
+* Version 4 is the oldest version Palpanote reads. Only Palpanote 0.1 to 0.3
+  wrote older ones; they are refused with a clear message.
+* Ids of sessions, markings and addenda only tell items apart in their own
+  list. Palpanote numbers them from 1 in every export. Palpanote 0.4 and 0.5
+  wrote UUIDs, which are read the same way.
 * The reading and writing of lines sits behind the `HistoryCarrier` interface
   (`src/history/carrier.ts`), so another carrier, such as QR codes, can be
   added without changing the JSON layer.

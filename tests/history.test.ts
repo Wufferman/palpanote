@@ -150,3 +150,10 @@ describe('text-line history carrier', () => {
     expect(failure(await decodeHistory(lines.join('\n'))).code).toBe('tooLarge');
   });
 });
+
+describe('versions before 0.4.0', () => {
+  it('are refused with their own message, not as damaged data', async () => {
+    const doc = { ...buildHistoryDocument(sampleClient(1), 1, 'Palpanote test'), schemaVersion: 3 } as unknown as Parameters<typeof encodeHistory>[0];
+    expect(await decodeHistory((await encodeHistory(doc)).join('\n'))).toEqual({ ok: false, problem: { code: 'olderVersion' } });
+  });
+});

@@ -19,7 +19,7 @@ const demo = process.argv.includes('--demo');
 const distDir = join(root, demo ? 'dist-demo' : 'dist');
 
 if (demo) {
-  execFileSync('npx', ['vite-node', 'scripts/make-sample-pdf.ts', join(distDir, 'sample.pdf'), 'da'], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, ['scripts/run-ts.mjs', 'scripts/make-sample-pdf.ts', join(distDir, 'sample.pdf'), 'da'], { cwd: root, stdio: 'inherit' });
 }
 
 const { files, warnings, brand } = generateBrandFiles({

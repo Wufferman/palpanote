@@ -45,13 +45,14 @@ alternatives considered.
 * Alternatives: Noto Sans (larger), the PDF standard fonts (no reliable æøå
   extraction, not embedded).
 
-## D8. Schema version 0 is a test-only draft
-* Reason: the brief requires migrations; version 1 is the first released
-  schema. A never-shipped version 0 exercises the migration path in tests.
+## D8. Schema migrations
+* Reason: the brief requires migrations. The path is tested with steps made up
+  for the test, so it works when the next schema change needs it (D38).
 
-## D9. Scripts run through vite-node
-* Reason: scripts reuse the app's TypeScript (including inlined fonts) without
-  a separate build.
+## D9. TypeScript scripts run through Vite
+* `scripts/run-ts.mjs` loads a script with Vite, which is there already for the
+  build. It resolves imports as the app does, including fonts with `?inline`.
+  It replaced vite-node (D38).
 
 ## D10. Container serves the app with a small Node server, not nginx
 * Reason: the brand must be validated (JSON rules, SVG checks, contrast) and
@@ -267,8 +268,7 @@ alternatives considered.
 * A brand can replace the front and back figures, not the close-ups.
 * Unused close-ups are left out of the history view and the PDF.
 * New view names are a schema change (version 3), because earlier versions
-  reject unknown views. `tests/fixtures/record-v0.1.0-schema2.pdf` was
-  written by the 0.1.0 code and is opened in the tests.
+  reject unknown views.
 
 ## D30. Intensity by size, and pen input
 * Symbols scale from 75 % to 125 % with the intensity. Colour and shape already
@@ -341,3 +341,19 @@ alternatives considered.
 * Front and back together is the default because it is how paper charts look,
   and it removes the most common switch. This replaces "More" from D36; "Also
   marked" keeps its rule that nothing recorded is hidden.
+
+## D38. Fewer dependencies, shorter history, and a clean start at schema 4
+* @pdf-lib/fontkit was the largest library in the PDF part of the app, used
+  only to read glyph ids, widths and metrics of fonts that are embedded whole.
+  `src/pdf/trueType.ts` does that. A test holds the values fontkit gave for
+  every character. Shaping and subsetting in the browser are not supported.
+* Also removed: @vitejs/plugin-react (Vite compiles JSX itself; the built app
+  is the same, and an edit now reloads the page during development), vite-node
+  and globals. Kept: ajv, as an independent check of the brand schema.
+* Ids are numbered when a PDF is written. Random UUIDs do not compress and took
+  up to half of the history in long records. Inside the open app, new items
+  still get UUIDs, so they cannot clash with numbered ones.
+* Migrations from schema 1 to 3 (Palpanote 0.1 to 0.3) were removed on the
+  owner's decision, as nobody had used those versions. Such a PDF gets its own message.
+  The schema number stays 4, so PDFs from 0.4 and 0.5 open. From here on, every
+  version must again read what earlier versions from 0.4 wrote.

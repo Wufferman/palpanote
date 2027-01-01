@@ -1,4 +1,3 @@
-import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { loadRuntimeBrand, renderBrandScript, renderManifest } from './server/brand/generate.mjs';
@@ -33,7 +32,7 @@ export default defineConfig(({ mode }) => ({
   // Relative base: the same build works at the domain root (Docker) and under
   // a repository subpath (GitHub Pages).
   base: './',
-  plugins: [react(), devBrand()],
+  plugins: [devBrand()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
