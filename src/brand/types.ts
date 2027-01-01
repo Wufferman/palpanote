@@ -12,6 +12,10 @@ export interface BrandColors {
   text: string;
 }
 
+/** Text fields of a session that can have clinic-defined quick texts. */
+export const QUICK_TEXT_FIELDS = ['reasonForVisit', 'indication', 'informationGiven', 'treatmentNotes', 'clientResponse', 'plan'] as const;
+export type QuickTextField = (typeof QUICK_TEXT_FIELDS)[number];
+
 export interface RuntimeBrand {
   id: string;
   appName: string;
@@ -29,6 +33,8 @@ export interface RuntimeBrand {
   support: { email: string; url: string };
   /** Optional replacement outline paths for the body chart. */
   bodyFigure: { front: { outline: string[]; details: string[] }; back: { outline: string[]; details: string[] } } | null;
+  /** The clinic's own phrases per text field, inserted on a tap. Never suggested by the app itself. */
+  quickTexts: Partial<Record<QuickTextField, string[]>>;
   /** Hash of the brand configuration, also part of the service worker cache name. */
   hash: string;
 }

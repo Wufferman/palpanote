@@ -75,3 +75,10 @@ export function describeProgressRow(
   const where = inSeveralViews(row.regionId) ? `${place} (${viewName(row.view)})` : place;
   return `${where} · ${l.type(row.type)}`;
 }
+
+/** Adds a quick text on a new line, never replacing what is there. */
+export function appendLine(existing: string, text: string): string {
+  if (!text) return existing;
+  if (!existing.trim()) return text;
+  return `${existing.replace(/\s+$/, '')}\n${text}`;
+}

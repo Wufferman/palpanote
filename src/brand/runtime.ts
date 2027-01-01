@@ -1,6 +1,6 @@
 import { decodeBase64 } from '../history/base64';
 import type { PdfBrand } from '../pdf/writer';
-import type { BrandBundle, RuntimeBrand } from './types';
+import type { BrandBundle, QuickTextField, RuntimeBrand } from './types';
 
 export const FALLBACK_BRAND: RuntimeBrand = {
   id: 'default',
@@ -16,8 +16,15 @@ export const FALLBACK_BRAND: RuntimeBrand = {
   privacyPolicyUrl: '',
   support: { email: '', url: '' },
   bodyFigure: null,
+  quickTexts: {},
   hash: 'fallback',
 };
+
+/** The brand's quick texts for one field, defensively: strings only, as configured. */
+export function quickTextsFor(brand: RuntimeBrand, field: QuickTextField): string[] {
+  const list = (brand.quickTexts as Record<string, unknown> | undefined)?.[field];
+  return Array.isArray(list) ? list.filter((s): s is string => typeof s === 'string' && s.trim() !== '') : [];
+}
 
 export function loadBrandBundle(): BrandBundle {
   const bundle = typeof window !== 'undefined' ? window.PALPANOTE_BRAND : undefined;

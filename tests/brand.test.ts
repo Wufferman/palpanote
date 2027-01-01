@@ -54,6 +54,12 @@ const SAMPLES: Array<[string, (b: any) => void]> = [
   ['bad email', (b) => (b.contact.email = 'not an email')],
   ['very long name', (b) => (b.appName = 'x'.repeat(500))],
   ['colour as number', (b) => (b.colors.text = 123)],
+  ['quick texts for an unknown field', (b) => (b.quickTexts = { diagnosis: ['x'] })],
+  ['quick texts not a list', (b) => (b.quickTexts = { plan: 'Follow-up' })],
+  ['empty quick text', (b) => (b.quickTexts = { plan: [' '] })],
+  ['too long quick text', (b) => (b.quickTexts = { plan: ['x'.repeat(201)] })],
+  ['too many quick texts', (b) => (b.quickTexts = { plan: Array.from({ length: 31 }, (_, i) => `t${i}`) })],
+  ['quick text as number', (b) => (b.quickTexts = { plan: [3] })],
 ];
 
 describe('brand validation', () => {

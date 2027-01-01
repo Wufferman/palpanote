@@ -1184,3 +1184,37 @@ fieldset {
 .lvl-8 { background: color-mix(in srgb, var(--brand-primary) 27%, transparent); }
 .lvl-9 { background: color-mix(in srgb, var(--brand-primary) 30%, transparent); }
 .lvl-10 { background: color-mix(in srgb, var(--brand-primary) 33%, transparent); }
+
+/* ---- Quick texts (the clinic's own phrases, from brand.json) ---- */
+
+.quick-texts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.chip {
+  min-height: var(--target);
+  max-width: 100%;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--brand-surface);
+  color: var(--brand-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--brand-primary);
+}
+
+.chip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}

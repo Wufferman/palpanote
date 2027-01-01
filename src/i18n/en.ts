@@ -85,6 +85,7 @@ export const en = {
   'client.cancel': 'Cancel',
   'client.unloadWarning': 'You have unexported changes.',
 
+  'quick.label': 'Quick texts for {field}',
   'tab.today': 'Today',
   'tab.history': 'History',
   'tab.client': 'Client details',

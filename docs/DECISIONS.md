@@ -243,3 +243,15 @@ alternatives considered.
 * The record PDF shows it across the client's sessions, the client copy only
   across two or more chosen sessions. It is computed from the sessions, so
   the history format is unchanged.
+
+## D28. Quick texts come from the brand, not the browser
+* Phrases are configured per clinic in `brand.json`, validated like the rest
+  of the brand (known fields only, at most 30 per field, 200 characters
+  each) and delivered with the brand script. Keeping them in the browser
+  would be simpler to edit, but free text a user types there could hold
+  client details, which must never be stored on the device.
+* A tap appends the phrase on a new line and returns focus to the field; it
+  never replaces text. Palpanote offers only the clinic's own words, so it
+  still suggests nothing by itself.
+* One list per field, not per language: a clinic writes in the language it
+  works in.

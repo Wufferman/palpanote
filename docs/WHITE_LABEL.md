@@ -40,7 +40,11 @@ English).
   "defaultLanguage": "da",
   "pdf": { "header": "Klinik Nordlys · …", "footer": "… · CVR …" },
   "privacyPolicyUrl": "https://…/privacy",
-  "support": { "email": "…", "url": "https://…" }
+  "support": { "email": "…", "url": "https://…" },
+  "quickTexts": {
+    "treatmentNotes": ["Behandlet i rygleje, 45 min", "Let kontakt ved kranie og sacrum"],
+    "plan": ["Opfølgning om 2 uger", "Opfølgning om 4 uger"]
+  }
 }
 ```
 
@@ -53,6 +57,14 @@ English).
   the clinic name and address.
 * `privacyPolicyUrl` and `support.url` must be `https://` links. They open in
   a new tab; the app itself never contacts them.
+* `quickTexts`: your clinic's own phrases, shown as buttons under a session's
+  text field (`reasonForVisit`, `indication`, `informationGiven`,
+  `treatmentNotes`, `clientResponse`, `plan`). A tap adds the phrase on a new
+  line; it never replaces what is written. Up to 30 phrases per field, each
+  up to 200 characters, written in the language your clinic uses. Palpanote
+  shows them exactly as written and never suggests anything itself, so keep
+  them to wording you would type anyway. They are part of the brand, not of
+  any client, and are not stored in the browser.
 
 Your editor can validate the file against `brand.schema.json` through the
 `$schema` line. The server checks the same rules at start-up.

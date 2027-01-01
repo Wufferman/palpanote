@@ -87,6 +87,7 @@ export const da: Messages = {
   'client.cancel': 'Annullér',
   'client.unloadWarning': 'Du har ændringer, der ikke er eksporteret.',
 
+  'quick.label': 'Hurtigtekster til {field}',
   'tab.today': 'I dag',
   'tab.history': 'Historik',
   'tab.client': 'Klientoplysninger',

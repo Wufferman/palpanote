@@ -13,6 +13,10 @@ All notable changes are listed here. The format follows
   light shading by intensity. It only restates what was recorded: an empty
   cell means nothing of that kind was marked there, not 0. Needles are not
   included.
+* Quick texts: a clinic can list its own phrases per text field in
+  `brand.json` (`quickTexts`). They appear as buttons under the field, and a
+  tap adds the phrase on a new line. The demo brands "Nordlys Journal" and
+  "Havbris Notes" show examples.
 
 ## [0.1.0] - 2026-12-28
 

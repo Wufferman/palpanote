@@ -16,5 +16,11 @@
   "defaultLanguage": "en",
   "pdf": { "header": "Havbris Acupuncture", "footer": "Havbris Acupuncture · fictional demo clinic" },
   "privacyPolicyUrl": "",
-  "support": { "email": "", "url": "" }
+  "support": { "email": "", "url": "" },
+  "quickTexts": {
+    "reasonForVisit": ["Follow-up", "First visit"],
+    "treatmentNotes": ["Needles retained 20 min", "Needles retained 30 min", "All needles removed and counted"],
+    "clientResponse": ["Relaxed during treatment", "No discomfort"],
+    "plan": ["Follow-up in 1 week", "Follow-up in 2 weeks"]
+  }
 }

@@ -13,6 +13,9 @@ const LOGO_FILE = /^logo\.(svg|png|jpe?g)$/;
 const MAX_LOGO_BYTES = 512 * 1024;
 const MAX_ICON_BYTES = 1024 * 1024;
 const MAX_SVG_BYTES = 256 * 1024;
+/** Mirrors QUICK_TEXT_FIELDS in src/brand/types.ts. */
+export const QUICK_TEXT_FIELDS = ['reasonForVisit', 'indication', 'informationGiven', 'treatmentNotes', 'clientResponse', 'plan'];
+export const QUICK_TEXT_LIMITS = { perField: 30, length: 200 };
 const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]+$/;
 
 /** @typedef {{ path: string, message: string }} Problem */
@@ -138,7 +141,21 @@ export function loadBrandDir(brandDir) {
     return { errors, warnings, config: null, files };
   }
 
-  const top = obj(raw, '$', ['$schema', 'appName', 'shortName', 'clinicName', 'contact', 'colors', 'logo', 'defaultLanguage', 'pdf', 'privacyPolicyUrl', 'support'], errors, ['appName', 'colors']);
+  const top = obj(raw, '$', ['$schema', 'appName', 'shortName', 'clinicName', 'contact', 'colors', 'logo', 'defaultLanguage', 'pdf', 'privacyPolicyUrl', 'support', 'quickTexts'], errors, ['appName', 'colors']);
+  const quick = obj(top.quickTexts, '$.quickTexts', QUICK_TEXT_FIELDS, errors);
+  /** @type {Record<string, string[]>} */
+  const quickTexts = {};
+  for (const field of QUICK_TEXT_FIELDS) {
+    const list = quick[field];
+    if (list === undefined) continue;
+    const path = `$.quickTexts.${field}`;
+    if (!Array.isArray(list)) {
+      errors.push({ path, message: 'must be a list of texts' });
+      continue;
+    }
+    if (list.length > QUICK_TEXT_LIMITS.perField) errors.push({ path, message: `must have at most ${QUICK_TEXT_LIMITS.perField} texts` });
+    quickTexts[field] = list.map((item, i) => str(item, `${path}[${i}]`, errors, QUICK_TEXT_LIMITS.length, { required: true }));
+  }
   const contact = obj(top.contact, '$.contact', ['address', 'phone', 'email', 'website'], errors);
   const colors = obj(top.colors, '$.colors', ['primary', 'onPrimary', 'accent', 'background', 'surface', 'text'], errors, ['primary', 'onPrimary', 'accent', 'background', 'surface', 'text']);
   const pdf = obj(top.pdf, '$.pdf', ['header', 'footer'], errors);
@@ -162,6 +179,7 @@ export function loadBrandDir(brandDir) {
     pdf: { header: str(pdf.header, '$.pdf.header', errors, 120), footer: str(pdf.footer, '$.pdf.footer', errors, 200) },
     privacyPolicyUrl: str(top.privacyPolicyUrl, '$.privacyPolicyUrl', errors, 300, { url: true }),
     support: { email: str(support.email, '$.support.email', errors, 120, { email: true }), url: str(support.url, '$.support.url', errors, 300, { url: true }) },
+    quickTexts,
   };
   if (config.defaultLanguage !== 'da' && config.defaultLanguage !== 'en') errors.push({ path: '$.defaultLanguage', message: 'must be "da" or "en"' });
 

@@ -6,6 +6,7 @@ import type { SessionPatch } from '../state/store';
 import { BodyChart } from './BodyChart';
 import { ChartPanel, Legend, useFigure } from './ChartPanel';
 import { useUi } from './context';
+import { quickTextsFor } from '../brand/runtime';
 import { ReadOnlyText, TextArea, TriStateField } from './fields';
 
 function parseCount(value: string): number | null {
@@ -31,7 +32,7 @@ interface FormProps {
 }
 
 export function SessionForm({ session, previous, canUndo, canRedo, onPatch, onMarkings, onUndo, onRedo, onDiscard }: FormProps) {
-  const { t } = useUi();
+  const { t, brand } = useUi();
   const show = (n: number | null) => (n === null ? '?' : String(n));
   return (
     <div className="workspace-grid">
@@ -43,9 +44,9 @@ export function SessionForm({ session, previous, canUndo, canRedo, onPatch, onMa
           <label htmlFor="session-date">{t('session.date')}</label>
           <input id="session-date" type="date" required value={session.date} onChange={(e) => e.target.value && onPatch({ date: e.target.value })} />
         </div>
-        <TextArea label={t('session.reasonForVisit')} value={session.reasonForVisit} onChange={(v) => onPatch({ reasonForVisit: v })} rows={2} id="f-reason" />
-        <TextArea label={t('session.indication')} value={session.indication} onChange={(v) => onPatch({ indication: v })} rows={2} id="f-indication" />
-        <TextArea label={t('session.informationGiven')} value={session.informationGiven} onChange={(v) => onPatch({ informationGiven: v })} rows={2} id="f-info" />
+        <TextArea label={t('session.reasonForVisit')} value={session.reasonForVisit} onChange={(v) => onPatch({ reasonForVisit: v })} rows={2} id="f-reason" quick={quickTextsFor(brand, 'reasonForVisit')} />
+        <TextArea label={t('session.indication')} value={session.indication} onChange={(v) => onPatch({ indication: v })} rows={2} id="f-indication" quick={quickTextsFor(brand, 'indication')} />
+        <TextArea label={t('session.informationGiven')} value={session.informationGiven} onChange={(v) => onPatch({ informationGiven: v })} rows={2} id="f-info" quick={quickTextsFor(brand, 'informationGiven')} />
         <TriStateField label={t('session.consent')} value={session.consent} onChange={(v) => onPatch({ consent: v })} />
         <fieldset className="checklist">
           <legend>{t('session.checklist')}</legend>
@@ -59,6 +60,7 @@ export function SessionForm({ session, previous, canUndo, canRedo, onPatch, onMa
           onChange={(v) => onPatch({ treatmentNotes: v })}
           rows={5}
           id="f-notes"
+          quick={quickTextsFor(brand, 'treatmentNotes')}
           help={
             <>
               <button
@@ -74,8 +76,8 @@ export function SessionForm({ session, previous, canUndo, canRedo, onPatch, onMa
             </>
           }
         />
-        <TextArea label={t('session.clientResponse')} value={session.clientResponse} onChange={(v) => onPatch({ clientResponse: v })} rows={2} id="f-response" />
-        <TextArea label={t('session.plan')} value={session.plan} onChange={(v) => onPatch({ plan: v })} rows={2} id="f-plan" />
+        <TextArea label={t('session.clientResponse')} value={session.clientResponse} onChange={(v) => onPatch({ clientResponse: v })} rows={2} id="f-response" quick={quickTextsFor(brand, 'clientResponse')} />
+        <TextArea label={t('session.plan')} value={session.plan} onChange={(v) => onPatch({ plan: v })} rows={2} id="f-plan" quick={quickTextsFor(brand, 'plan')} />
         <div className="needles">
           <div className="field">
             <label htmlFor="needles-in">{t('session.needlesIn')}</label>
