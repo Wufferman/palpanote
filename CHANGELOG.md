@@ -9,7 +9,8 @@ All notable changes are listed here. The format follows
 ### Added
 * Foot zones for reflexologists: the soles and both sides of the feet divided
   into zones, in the app, the history and the PDF. "Show a zone" points one out
-  by name, and the circles have letters with a key beside the chart. A clinic chooses between a common international chart and a detailed
+  by name, and the circles have letters with a key beside the chart.
+  Soft colours show which part of the body a zone belongs to, and can be turned off. A clinic chooses between a common international chart and a detailed
   Danish one with `footZoneChart` in `brand.json`.
 * Overview: every chart at once with the number of markings on each. Tap a chart
   or a marking to open it.

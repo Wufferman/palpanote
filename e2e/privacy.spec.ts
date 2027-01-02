@@ -104,6 +104,7 @@ test('no request carries client data, and no browser storage contains it', async
       showClient: (v) => typeof v === 'boolean',
       showTherapist: (v) => typeof v === 'boolean',
       showPrevious: (v) => typeof v === 'boolean',
+      zoneColors: (v) => typeof v === 'boolean',
       optionsOpen: (v) => typeof v === 'boolean',
       lastTimeOpen: (v) => typeof v === 'boolean',
       demoBrand: (v) => typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v),

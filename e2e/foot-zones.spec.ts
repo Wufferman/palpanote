@@ -51,6 +51,14 @@ test('foot zones: the clinic’s chart, finding a zone, and the way through the 
   await heart.click();
   await expect(page.getByTestId('highlight')).toHaveCount(0);
   await expect(page.getByTestId('marking')).toHaveCount(0);
+  // Colours can be turned off, and stay off on this device.
+  await expect(page.getByTestId('zone-colors')).toHaveCount(1);
+  await expect(page.getByTestId('zone-groups')).toContainText('Digestion');
+  await page.getByTestId('zone-colors-toggle').uncheck();
+  await expect(page.getByTestId('zone-colors')).toHaveCount(0);
+  await expect(page.getByTestId('zone-groups')).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('palpanote.prefs') ?? '{}').zoneColors)).toBe(false);
+  await page.getByTestId('zone-colors-toggle').check();
   // The default brand uses the Danish chart.
   await tapFigure(page, 'footZones', 65, 210);
   await expect(page.getByTestId('marking-editor')).toContainText('Left foot, Olesen’s point zone');

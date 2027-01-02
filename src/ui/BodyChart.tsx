@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { VIEW_BOX, type FigureArt } from '../bodychart/figure';
+import { VIEW_BOX, type FigureArt, type RegionShape } from '../bodychart/figure';
+import { zoneColor } from '../bodychart/footZones';
 import { shapesOf, regionAt, viewerHalfOf, type RegionHit } from '../bodychart/regions';
 import { TYPE_STYLE, isFilled, symbolPath, symbolScale } from '../bodychart/symbols';
 import { describeOnChart, intensityText } from '../domain/markingText';
@@ -16,6 +17,8 @@ export interface BodyChartProps {
   readOnly?: boolean;
   /** Short side labels, for two charts side by side. The sides are always the client's. */
   compact?: boolean;
+  /** Foot zones: fill the zones with the colour of their group. */
+  zoneColors?: boolean;
   /** Larger symbols, so that they stand out on a small chart. */
   largeSymbols?: boolean;
   selectedId?: string | null;
@@ -297,24 +300,32 @@ export function BodyChart(props: BodyChartProps) {
         {figure.outline.map((d, i) => (
           <path key={`o${i}`} d={d} className="figure-outline" strokeWidth={1.2 / zoom.scale} />
         ))}
-        {props.highlight && (
+        {(props.highlight || props.zoneColors) && (
           <>
             <clipPath id={clipId}>
               {figure.outline.map((d, i) => (
                 <path key={i} d={d} />
               ))}
+              {/* An empty corner below the figure: without it Chromium leaves a faint line along the lower edge of the clip. */}
+              <path d={`M0,${H - 1} h1 v1 h-1 Z`} />
             </clipPath>
-            <g clipPath={`url(#${clipId})`} className="region-highlight" data-testid="highlight">
-              {shapesOf(view, props.highlight, figure.regions).map((s, i) =>
-                s.kind === 'rect' ? (
-                  <rect key={i} x={s.x0} y={s.y0} width={s.x1 - s.x0} height={s.y1 - s.y0} />
-                ) : s.kind === 'ellipse' ? (
-                  <ellipse key={i} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} />
-                ) : (
-                  <polygon key={i} points={s.points.map((p) => p.join(',')).join(' ')} />
-                ),
-              )}
-            </g>
+            {props.zoneColors && (
+              // The first match decides what a tap means, so it is drawn last.
+              <g clipPath={`url(#${clipId})`} className="zone-colors" data-testid="zone-colors">
+                {(figure.regions ?? []).toReversed().flatMap((region, i) => {
+                  const color = zoneColor(region.id);
+                  // A region without a colour still covers what is below it.
+                  return shapesOf(view, region.id, [region]).map((s, n) => <Shape key={`${i}-${n}`} shape={s} fill={color ?? 'white'} />);
+                })}
+              </g>
+            )}
+            {props.highlight && (
+              <g clipPath={`url(#${clipId})`} className="region-highlight" data-testid="highlight">
+                {shapesOf(view, props.highlight, figure.regions).map((s, i) => (
+                  <Shape key={i} shape={s} />
+                ))}
+              </g>
+            )}
           </>
         )}
         {figure.details.map((d, i) => (
@@ -395,6 +406,12 @@ export function BodyChart(props: BodyChartProps) {
       </p>
     </div>
   );
+}
+
+function Shape({ shape: s, fill }: { shape: RegionShape; fill?: string | undefined }) {
+  if (s.kind === 'rect') return <rect x={s.x0} y={s.y0} width={s.x1 - s.x0} height={s.y1 - s.y0} fill={fill} />;
+  if (s.kind === 'ellipse') return <ellipse cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={fill} />;
+  return <polygon points={s.points.map((p) => p.join(',')).join(' ')} fill={fill} />;
 }
 
 /** A small symbol for legends and buttons. */

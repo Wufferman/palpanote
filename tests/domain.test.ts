@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { REGIONS, VIEW_BOX, figureWith } from '../src/bodychart/figure';
-import { FOOT_AREAS, FOOT_ZONE_CHARTS } from '../src/bodychart/footZones';
+import { FOOT_AREAS, FOOT_ZONE_CHARTS, ZONE_GROUPS } from '../src/bodychart/footZones';
 import { allRegionIds, clientSideAt, regionAt, shapesOf, viewerHalfOf } from '../src/bodychart/regions';
 import { shapeContains } from '../src/bodychart/shapes';
 import { sampleClient } from '../src/demo/sampleData';
@@ -139,6 +139,12 @@ describe('foot zones', () => {
         }
       }
     }
+  });
+
+  it('gives every zone one colour group', () => {
+    const grouped = Object.values(ZONE_GROUPS).flatMap((g) => [...g.zones] as string[]);
+    const zones = new Set([...standard.regions, ...danish.regions].map((r) => r.id).filter((id) => id.startsWith('zone')));
+    expect(grouped.sort()).toEqual([...zones].sort());
   });
 
   it('has a letter in every circle, the same on both feet and for one zone only', () => {

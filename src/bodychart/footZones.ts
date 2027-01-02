@@ -149,6 +149,37 @@ const DANISH: RegionDef[] = [
   zone('outerSideOfFoot', rect(1, 356, 99, 432)),
 ];
 
+/**
+ * Soft colours for the parts of the body, so that the chart is quicker to read.
+ * Only a way to find a zone: the colours say nothing about a finding. Paler than
+ * the marking symbols, and no yellow, which points a zone out.
+ */
+export const ZONE_GROUPS = {
+  head: { color: '#e3d3f2', zones: ['zoneHead', 'zonePituitary', 'zoneMedulla', 'zoneNeck', 'zoneSinuses', 'zoneEyes', 'zoneEars'] },
+  chest: { color: '#f8ced4', zones: ['zoneHeart', 'zoneCirculation', 'zoneLungs', 'zoneChest', 'zoneRibs', 'zoneDiaphragm'] },
+  digestion: {
+    color: '#f7d9b8',
+    zones: [
+      'zoneLiver', 'zoneGallbladder', 'zoneStomach', 'zonePancreas', 'zoneDuodenum', 'zoneSmallIntestine', 'zoneIleocaecalValve',
+      'zoneAscendingColon', 'zoneTransverseColon', 'zoneDescendingColon', 'zoneSigmoidColon', 'zoneOlesen',
+    ],
+  },
+  urinary: { color: '#b9dcf5', zones: ['zoneKidneys', 'zoneUreter', 'zoneBladder'] },
+  glands: { color: '#f0bfe2', zones: ['zoneThyroid', 'zoneAdrenals', 'zoneUterusProstate', 'zoneOvariesTestes'] },
+  joints: {
+    color: '#c9e6c3',
+    zones: ['zoneShoulder', 'zoneArm', 'zoneKnee', 'zoneHip', 'zonePelvis', 'zoneLowerBack', 'zoneCervicalSpine', 'zoneThoracicSpine', 'zoneLumbarSpine', 'zoneSacrum'],
+  },
+  nerves: { color: '#b5e3dc', zones: ['zoneSolarPlexus', 'zoneSciaticNerve', 'zoneLumbarNerve', 'zoneSympatheticTrunk', 'zoneLymph', 'zoneGroin', 'zoneSpleen'] },
+} as const;
+export type ZoneGroup = keyof typeof ZONE_GROUPS;
+export const ZONE_GROUP_IDS = Object.keys(ZONE_GROUPS) as ZoneGroup[];
+
+/** The colour of a zone, or none for the plain sides of the foot. */
+export function zoneColor(id: string): string | undefined {
+  return Object.values(ZONE_GROUPS).find((g) => (g.zones as readonly string[]).includes(id))?.color;
+}
+
 // ---- The drawing ----
 
 const INNER_TO_OUTER = 90; // the outer sides are drawn this much lower

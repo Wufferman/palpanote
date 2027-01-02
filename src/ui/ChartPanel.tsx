@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { REGIONS, figureWith, type FigureArt, type RegionDef } from '../bodychart/figure';
+import { ZONE_GROUPS, ZONE_GROUP_IDS } from '../bodychart/footZones';
 import { describeMarking } from '../domain/markingText';
 import { BODY_VIEWS, LAYERS, MARKING_TYPES, VIEWS, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
 import { LOCALE_TAGS, hasKey, markingTextLabels } from '../i18n';
@@ -44,6 +45,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
     if (next.therapist !== showTherapist) setShowTherapist(next.therapist);
   };
   const [showPrevious, setShowPrevious] = usePref('showPrevious', false);
+  const [zoneColors, setZoneColors] = usePref('zoneColors', true);
   const [optionsOpen, setOptionsOpen] = usePref('optionsOpen', false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -140,6 +142,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
             compact={view === 'both'}
             figure={figure[v]}
             highlight={v === 'footZones' ? zone : null}
+            zoneColors={v === 'footZones' && zoneColors}
             markings={markings}
             previous={showPrevious && previous ? previous : undefined}
             visibleLayers={visible}
@@ -245,6 +248,26 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
         </div>
       )}
 
+      {view === 'footZones' && (
+        <>
+          <label className="check">
+            <input type="checkbox" checked={zoneColors} onChange={(e) => setZoneColors(e.target.checked)} data-testid="zone-colors-toggle" />
+            {t('zones.colors')}
+          </label>
+          {zoneColors && (
+            <ul className="zone-groups" aria-label={t('zones.colors')} data-testid="zone-groups">
+              {ZONE_GROUP_IDS.map((g) => (
+                <li key={g}>
+                  <svg width={18} height={18} aria-hidden="true">
+                    <rect width={18} height={18} fill={ZONE_GROUPS[g].color} />
+                  </svg>
+                  {t(`zoneGroup.${g}`)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
       {view === 'footZones' && figure.footZones.letters && <ZoneKey letters={figure.footZones.letters} value={zone} onChange={setZone} />}
 
       <details className="options chart-options" open={optionsOpen} onToggle={(e) => setOptionsOpen(e.currentTarget.open)}>

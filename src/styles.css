@@ -1267,6 +1267,33 @@ html:has(.chart-panel) {
   outline-offset: 1px;
 }
 
+.zone-colors {
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.zone-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.2rem 0 0.9rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.zone-groups li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.zone-groups svg {
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+
 .zone-letter {
   fill: var(--brand-text);
   font-weight: 600;

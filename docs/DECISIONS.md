@@ -376,6 +376,10 @@ alternatives considered.
 * The circles are too small for a name, so they have letters with a key beside the
   chart. Letters, because a number could be taken for an intensity. They are left out of the PDF and the
   overview, where they would be too small; the PDF names each marked zone in text.
+* Zones are coloured by part of the body, on by default and remembered per device.
+  The colours are paler than the symbols and never the only way to tell zones apart (lines,
+  letters, "Show a zone"). The grouping is ours, for finding zones only, not part of the
+  record. The PDF stays uncoloured, so that the symbols stand out on paper.
 * Zone lines are worked out from the shapes that decide what a tap means.
 * Neither chart has been reviewed by a practising reflexologist yet.
 
