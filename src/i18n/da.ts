@@ -199,7 +199,7 @@ export const da: Messages = {
   'caption.backOfHands': 'Håndrygge',
   'caption.palms': 'Håndflader',
   'caption.topOfFeet': 'Fodrygge',
-  'caption.soles': 'Fodsåler',
+  'caption.soles': 'Fodsåler (som fodaftryk)',
   'chart.back': 'Bagside',
   'chart.both': 'For- og bagside',
   'chart.elsewhere': 'Også markeret:',

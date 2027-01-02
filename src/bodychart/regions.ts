@@ -5,15 +5,16 @@ import { mirrorShape, shapeContains } from './shapes';
 
 const MID = VIEW_BOX.width / 2;
 
+/** Views where the client faces the viewer. In the others left is on the left: seen from behind, or as the client sees their own hands and feet. */
+const FACING_VIEWER: readonly ViewId[] = ['front', 'head'];
+
 /**
- * The client's side for a point on screen. In the front view the client faces
- * the viewer, so the viewer's left is the client's RIGHT. In the back view the
- * viewer looks at the client's back, so the viewer's left is the client's LEFT.
+ * The client's own side for a point on screen. When the client faces the
+ * viewer, the viewer's left is the client's RIGHT.
  */
 export function clientSideAt(view: ViewId, viewerX: number): 'left' | 'right' {
   const onViewerLeft = viewerX < MID;
-  // Only the back view is seen from behind; the close-ups are drawn like the front.
-  if (view !== 'back') return onViewerLeft ? 'right' : 'left';
+  if (FACING_VIEWER.includes(view)) return onViewerLeft ? 'right' : 'left';
   return onViewerLeft ? 'left' : 'right';
 }
 

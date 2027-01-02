@@ -95,7 +95,7 @@ try {
     if (s.name === 'desktop') {
       await page.getByTestId('view').selectOption('footZones');
       await page.getByTestId('mark-type').selectOption('pain');
-      for (const [x, y] of /** @type {Array<[number, number]>} */ ([[30, 130], [135, 210], [55, 150]])) {
+      for (const [x, y] of /** @type {Array<[number, number]>} */ ([[172, 128], [65, 210], [145, 150]])) {
         await tap(page, x, y);
         await page.getByTestId('marking-done').click();
       }

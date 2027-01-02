@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { REGIONS, VIEW_BOX, figureWith } from '../src/bodychart/figure';
-import { FOOT, PROFILE, polygonOf } from '../src/bodychart/footShape';
+import { FOOT, PROFILE, move, polygonOf } from '../src/bodychart/footShape';
 import { FOOT_ZONE_CHARTS } from '../src/bodychart/footZones';
 import { allRegionIds, clientSideAt, regionAt, shapesOf, viewerHalfOf } from '../src/bodychart/regions';
 import { shapeContains } from '../src/bodychart/shapes';
@@ -66,23 +66,25 @@ describe("client's left and right", () => {
     expect(Object.keys(REGIONS).sort()).toEqual([...VIEWS].sort());
   });
 
-  it('close-ups: the viewer’s left half is the client’s right side, in both parts of the chart', () => {
+  it('head: the client faces the viewer, so the viewer’s left half is the client’s right side', () => {
     expect(regionAt('head', ...at(40, 112))).toEqual({ regionId: 'ear', side: 'right' });
     expect(regionAt('head', ...at(160, 112))).toEqual({ regionId: 'ear', side: 'left' });
     expect(regionAt('head', ...at(100, 60))).toEqual({ regionId: 'forehead', side: 'center' });
     expect(regionAt('head', ...at(70, 310))).toEqual({ regionId: 'parietal', side: 'right' });
-    expect(regionAt('hands', ...at(10, 120))).toEqual({ regionId: 'backOfThumb', side: 'right' });
-    expect(regionAt('hands', ...at(190, 120))).toEqual({ regionId: 'backOfThumb', side: 'left' });
-    expect(regionAt('hands', ...at(90, 340))).toEqual({ regionId: 'palmSideOfThumb', side: 'right' });
-    expect(regionAt('hands', ...at(150, 360))).toEqual({ regionId: 'palm', side: 'left' });
-    expect(regionAt('feet', ...at(55, 110))).toEqual({ regionId: 'topOfFoot', side: 'right' });
-    expect(regionAt('feet', ...at(145, 400))).toEqual({ regionId: 'heel', side: 'left' });
+  });
+
+  it('hands and feet: left is on the left, with thumbs and toes pointing the way they do on that side', () => {
+    // Fingers up, a left hand has its thumb on the right seen from the back, and on the left seen from the palm.
+    expect(regionAt('hands', ...at(90, 120))).toEqual({ regionId: 'backOfThumb', side: 'left' });
+    expect(regionAt('hands', ...at(110, 120))).toEqual({ regionId: 'backOfThumb', side: 'right' });
+    expect(regionAt('hands', ...at(10, 340))).toEqual({ regionId: 'palmSideOfThumb', side: 'left' });
+    expect(regionAt('hands', ...at(150, 360))).toEqual({ regionId: 'palm', side: 'right' });
     expect(regionAt('hands', ...at(100, 225))).toBeNull();
-    // Fingers up, a right hand has its thumb on the left seen from the back and on the right seen from
-    // the palm. Tops of the feet: toes down, as the client faces the viewer. Soles: toes up.
-    expect(regionAt('feet', ...at(70, 185))).toEqual({ regionId: 'topOfToes', side: 'right' });
-    expect(regionAt('feet', ...at(55, 60))).toEqual({ regionId: 'frontOfAnkle', side: 'right' });
-    expect(regionAt('feet', ...at(70, 275))).toEqual({ regionId: 'undersideOfToes', side: 'right' });
+    expect(regionAt('feet', ...at(70, 50))).toEqual({ regionId: 'topOfToes', side: 'left' });
+    expect(regionAt('feet', ...at(55, 110))).toEqual({ regionId: 'topOfFoot', side: 'left' });
+    expect(regionAt('feet', ...at(145, 180))).toEqual({ regionId: 'frontOfAnkle', side: 'right' });
+    expect(regionAt('feet', ...at(145, 400))).toEqual({ regionId: 'heel', side: 'right' });
+    for (const view of ['hands', 'feet', 'footZones'] as const) expect(viewerHalfOf(view, 'left')).toBe('viewerLeft');
   });
 
   it('every region of every view can be reached by tapping', () => {
@@ -103,22 +105,25 @@ describe('foot zones', () => {
   it('has the organs of one side on that foot only, and the others on both', () => {
     for (const { regions } of [standard, danish]) {
       const hit = (x: number, y: number) => regionAt('footZones', ...at(x, y), regions);
-      expect(hit(18, 135)).toEqual({ regionId: 'zoneLiver', side: 'right' });
-      expect(hit(182, 135)).toEqual({ regionId: 'zoneSpleen', side: 'left' });
-      expect(hit(133, 98)).toEqual({ regionId: 'zoneHeart', side: 'left' });
-      expect(hit(67, 98)).toEqual({ regionId: 'zoneLungs', side: 'right' });
-      expect(hit(55, 153)).toEqual({ regionId: 'zoneKidneys', side: 'right' });
-      expect(hit(145, 153)).toEqual({ regionId: 'zoneKidneys', side: 'left' });
+      expect(hit(182, 135)).toEqual({ regionId: 'zoneLiver', side: 'right' });
+      expect(hit(18, 135)).toEqual({ regionId: 'zoneSpleen', side: 'left' });
+      expect(hit(67, 98)).toEqual({ regionId: 'zoneHeart', side: 'left' });
+      expect(hit(133, 98)).toEqual({ regionId: 'zoneLungs', side: 'right' });
+      expect(hit(55, 153)).toEqual({ regionId: 'zoneKidneys', side: 'left' });
+      expect(hit(145, 153)).toEqual({ regionId: 'zoneKidneys', side: 'right' });
       // The big toe is the head, the heel the pelvis; the spine follows the inner edge.
       expect(hit(90, 30)?.regionId).toBe('zoneHead');
       expect(hit(50, 244)?.regionId).toBe('zonePelvis');
-      expect(hit(30, 330)).toEqual({ regionId: 'zoneThoracicSpine', side: 'right' });
+      expect(hit(70, 330)).toEqual({ regionId: 'zoneThoracicSpine', side: 'left' });
+      // Side views: the toes of the left foot point right seen from the inside, and left seen from the outside.
+      expect(hit(92, 330)).toEqual({ regionId: 'zoneCervicalSpine', side: 'left' });
+      expect(hit(8, 420)).toEqual({ regionId: 'zoneShoulder', side: 'left' });
     }
   });
 
   it('has Olesens punkt at the inner edge of the left heel in the Danish chart', () => {
-    expect(regionAt('footZones', ...at(135, 210), danish.regions)).toEqual({ regionId: 'zoneOlesen', side: 'left' });
-    expect(regionAt('footZones', ...at(65, 210), danish.regions)?.regionId).not.toBe('zoneOlesen');
+    expect(regionAt('footZones', ...at(65, 210), danish.regions)).toEqual({ regionId: 'zoneOlesen', side: 'left' });
+    expect(regionAt('footZones', ...at(135, 210), danish.regions)?.regionId).not.toBe('zoneOlesen');
   });
 
   it('every part of the drawn feet can be marked, and every zone can be reached, in each chart', () => {
@@ -129,7 +134,7 @@ describe('foot zones', () => {
         if (r) hit.add(r.regionId);
       }
       expect([...hit].sort(), name).toEqual([...new Set(regions.map((r) => r.id))].sort());
-      for (const outline of [FOOT, PROFILE]) {
+      for (const outline of [FOOT, move(PROFILE, ([x, y]) => [100 - x, y])]) {
         const points = polygonOf(outline);
         for (let x = 0; x <= 100; x += 1) for (let y = 20; y <= 340; y += 1) {
           if (shapeContains({ kind: 'polygon', points }, x, y)) expect(regionAt('footZones', ...at(x, y), regions), `${name} ${x},${y}`).not.toBeNull();
@@ -140,8 +145,8 @@ describe('foot zones', () => {
 
   it('points a zone out on each foot that has it', () => {
     expect(shapesOf('footZones', 'zoneKidneys')).toHaveLength(2);
-    expect(shapesOf('footZones', 'zoneHeart')).toEqual([expect.objectContaining({ cx: 139 })]);
-    expect(shapesOf('footZones', 'zoneLiver')).toEqual([expect.objectContaining({ x0: 6 })]);
+    expect(shapesOf('footZones', 'zoneHeart')).toEqual([expect.objectContaining({ cx: 61 })]);
+    expect(shapesOf('footZones', 'zoneLiver')).toEqual([expect.objectContaining({ x0: 146 })]);
   });
 
   it('follows the clinic’s choice, and the default for anything else', () => {
@@ -260,7 +265,7 @@ describe('migrations', () => {
     expect(migrate(doc)).toEqual({ ok: true, value: doc, from: SCHEMA_VERSION });
   });
 
-  it('moves schema 4 markings on hands and feet along with the corrected drawing, and keeps their place and side', () => {
+  it('moves schema 4 markings on hands and feet to where that hand or foot is now, and keeps their place and side', () => {
     const doc = buildHistoryDocument(sampleClient(1), 1, 'test');
     const mark = (id: string, view: string, regionId: string, side: string, x: number, y: number) => ({ id, view, regionId, side, x: x / 200, y: y / 440, layer: 'therapist', type: 'pain', intensity: 5, intensityAfter: null, note: '' });
     // Where these parts were drawn in schema 4.
@@ -275,7 +280,7 @@ describe('migrations', () => {
     const moved = valid.value.client.sessions[0]!.markings;
     for (const m of moved) expect(regionAt(m.view, m.x, m.y), m.id).toEqual({ regionId: m.regionId, side: m.side });
     expect(moved.map((m) => m.regionId)).toEqual(old.map((m) => m.regionId));
-    expect(moved.slice(5).map((m) => [m.x, m.y])).toEqual(old.slice(5).map((m) => [m.x, m.y]));
+    expect(moved.at(-1)!.x).toBe(old.at(-1)!.x);
   });
 
   it('leaves damaged documents to the validation', () => {

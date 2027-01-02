@@ -197,7 +197,7 @@ export const en = {
   'caption.backOfHands': 'Backs of the hands',
   'caption.palms': 'Palms',
   'caption.topOfFeet': 'Tops of the feet',
-  'caption.soles': 'Soles',
+  'caption.soles': 'Soles (as footprints)',
   'chart.back': 'Back',
   'chart.both': 'Front and back',
   'chart.elsewhere': 'Also marked:',

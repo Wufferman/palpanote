@@ -9,10 +9,9 @@ import { SCHEMA_VERSION } from './types';
 type Json = Record<string, unknown>;
 export type Migrations = Record<number, (doc: Json) => Json>;
 export const MIGRATIONS: Migrations = {
-  // 5 added the view "footZones", and turned the hands and the tops of the feet
-  // in the drawing: a right hand or foot had been drawn as a left one. Markings
-  // move along, so that one on a thumb or a toe stays there.
-  4: (doc) => ({ ...withMarkings(doc, turnWithDrawing), schemaVersion: 5 }),
+  // 5 added the view "footZones", and put the left hand and foot on the left of
+  // their charts. Markings move along, so that they stay on the same hand or foot.
+  4: (doc) => ({ ...withMarkings(doc, swapHandsAndFeet), schemaVersion: 5 }),
 };
 
 /** Applies a change to every marking. Anything that is not shaped as expected is left for the validation to refuse. */
@@ -24,13 +23,9 @@ function withMarkings(doc: Json, change: (marking: Json) => Json): Json {
   return { ...doc, client: { ...doc.client, sessions } };
 }
 
-function turnWithDrawing(m: Json): Json {
-  if (typeof m.x !== 'number' || typeof m.y !== 'number') return m;
-  const round = (n: number) => Math.min(1, Math.max(0, Math.round(n * 10000) / 10000));
-  // Each hand is mirrored within its own half; the tops of the feet are turned upside down in the upper half.
-  if (m.view === 'hands') return { ...m, x: round(m.x < 0.5 ? 0.5 - m.x : 1.5 - m.x) };
-  if (m.view === 'feet' && m.y < 0.5) return { ...m, y: round(237 / 440 - m.y) };
-  return m;
+function swapHandsAndFeet(m: Json): Json {
+  if ((m.view !== 'hands' && m.view !== 'feet') || typeof m.x !== 'number') return m;
+  return { ...m, x: Math.round((1 - m.x) * 10000) / 10000 };
 }
 
 export type MigrationResult = { ok: true; value: unknown; from: number } | { ok: false; reason: 'newer' | 'older' | 'unknown' };

@@ -199,7 +199,7 @@ export const nb: Messages = {
   'caption.backOfHands': 'Håndrygger',
   'caption.palms': 'Håndflater',
   'caption.topOfFeet': 'Fotrygger',
-  'caption.soles': 'Fotsåler',
+  'caption.soles': 'Fotsåler (som fotavtrykk)',
   'chart.back': 'Bakside',
   'chart.both': 'For- og bakside',
   'chart.elsewhere': 'Også markert:',

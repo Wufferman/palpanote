@@ -5,11 +5,13 @@
  * the foot was marked, as on the therapist's own chart; they say nothing about
  * the organ itself. Sources and choices: docs/DECISIONS.md, D39.
  *
- * Same rules as the other close-ups: 200 x 440 view box, the client's RIGHT foot
- * on the viewer's LEFT, shapes given for the viewer's left half and mirrored.
- *   top:    the soles, big toes towards the middle;
- *   middle: the inner sides, toes outwards;
- *   bottom: the outer sides, toes towards the middle.
+ * 200 x 440 view box. As the client sees their own feet: the LEFT foot is on the
+ * LEFT. Shapes are given for the viewer's left half and mirrored.
+ *   top:    the soles as footprints, big toes towards the middle;
+ *   middle: the inner sides, toes towards the middle;
+ *   bottom: the outer sides, toes outwards.
+ * The shapes of the inner and outer sides below are written with the toes the other way, and
+ * turned within their half by `turnSides`.
  * Zones found on one foot only (liver, heart, ...) have `only`.
  *
  * Zone ids start with "zone" and mean the same in every chart. The lines between
@@ -18,7 +20,7 @@
  */
 import type { FigureArt, RegionDef, RegionShape } from './figure';
 import { FOOT, PROFILE, move, pathOf, polygonOf, type P } from './footShape';
-import { shapeContains } from './shapes';
+import { mirrorShape, shapeContains } from './shapes';
 
 const MID = 100;
 const f = (n: number) => String(Math.round(n * 10) / 10);
@@ -153,7 +155,12 @@ const INNER_TO_OUTER = 90; // the outer sides are drawn this much lower
 const same = (p: P): P => p;
 const mirror = ([x, y]: P): P => [2 * MID - x, y];
 const toOuter = ([x, y]: P): P => [MID - x, y + INNER_TO_OUTER];
-const OUTLINES = [FOOT, PROFILE, move(PROFILE, toOuter)];
+/** Turns a side view within its half of the chart. */
+const turn = ([x, y]: P): P => [MID - x, y];
+const OUTLINES = [FOOT, move(PROFILE, turn), move(move(PROFILE, toOuter), turn)];
+const BELOW_SOLES = 256;
+const top = (s: RegionShape) => (s.kind === 'rect' ? s.y0 : s.kind === 'ellipse' ? s.cy : Math.min(...s.points.map((p) => p[1])));
+const turnSides = (regions: RegionDef[]) => regions.map((r) => (top(r.shape) > BELOW_SOLES ? { ...r, shape: mirrorShape(r.shape, MID) } : r));
 const AREAS = OUTLINES.map(polygonOf);
 
 /** Points around a shape in small steps. Corners are kept when a straight run is shortened. */
@@ -178,7 +185,7 @@ function perimeter(s: RegionShape): Array<{ p: P; corner: boolean }> {
 /** The visible edges of the zones on one foot: inside the drawing, and not covered by a zone that comes first. */
 function zoneLines(regions: RegionDef[], side: 'left' | 'right'): string[] {
   const zones = regions.filter((r) => !r.only || r.only === side);
-  const write = (p: P) => (side === 'right' ? p : mirror(p)).map(f).join(',');
+  const write = (p: P) => (side === 'left' ? p : mirror(p)).map(f).join(',');
   return zones.flatMap((z, i) => {
     if (!z.id.startsWith('zone')) return [];
     const runs: P[][] = [];
@@ -199,6 +206,7 @@ function zoneLines(regions: RegionDef[], side: 'left' | 'right'): string[] {
 
 /** Ankle bones, nails and toes, for the viewer's left half. */
 const SIDE_DETAILS = [
+  // As written for the toes at the left (inner) and right (outer).
   // Inner side: ankle bone, nail and the crease behind the big toe
   { start: [72, 295], curves: [[[72, 287], [83, 287], [83, 295]]] },
   { start: [5, 320], curves: [[[7, 318], [10, 317.5], [12, 318]]] },
@@ -214,7 +222,7 @@ const bothFeet = <T>(build: (to: (p: P) => P) => T[]): T[] => [...build(same), .
 const chart = (regions: RegionDef[]): FigureArt & { regions: RegionDef[] } => ({
   regions,
   outline: bothFeet((to) => OUTLINES.map((o) => pathOf(move(o, to)))),
-  details: [...bothFeet((to) => SIDE_DETAILS.map((o) => pathOf(move(o, to), false))), ...zoneLines(regions, 'right'), ...zoneLines(regions, 'left')],
+  details: [...bothFeet((to) => SIDE_DETAILS.map((o) => pathOf(move(move(o, turn), to), false))), ...zoneLines(regions, 'right'), ...zoneLines(regions, 'left')],
   captions: [
     { id: 'soles', x: 100, y: 14 },
     { id: 'innerSides', x: 100, y: 262 },
@@ -223,5 +231,5 @@ const chart = (regions: RegionDef[]): FigureArt & { regions: RegionDef[] } => ({
 });
 
 /** The charts a clinic can choose between. */
-export const FOOT_ZONE_CHARTS = { standard: chart(STANDARD), danish: chart(DANISH) };
+export const FOOT_ZONE_CHARTS = { standard: chart(turnSides(STANDARD)), danish: chart(turnSides(DANISH)) };
 export type FootZoneChart = keyof typeof FOOT_ZONE_CHARTS;

@@ -202,7 +202,7 @@ export const de: Messages = {
   'caption.backOfHands': 'Handrücken',
   'caption.palms': 'Handflächen',
   'caption.topOfFeet': 'Fußrücken',
-  'caption.soles': 'Fußsohlen',
+  'caption.soles': 'Fußsohlen (als Abdruck)',
   'chart.back': 'Rückseite',
   'chart.both': 'Vorder- und Rückseite',
   'chart.elsewhere': 'Auch markiert:',

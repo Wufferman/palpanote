@@ -20,11 +20,10 @@ All notable changes are listed here. The format follows
   but 0.6.0 and earlier cannot open records saved from this version on.
 
 ### Fixed
-* On the hands chart and the tops of the feet, the client's right was drawn as a
-  left hand or foot, and the other way round. The side labels and the recorded
-  sides were correct. Thumbs and toes now point the right way, and markings in
-  older records move along with the drawing.
-* Publishing tries the image build again when the base image registry is busy.
+* Hands and feet now have left on the left and right on the right. Before, the
+  client's right was on the left, and the hands and the tops of the feet were drawn
+  as the opposite hand or foot. The recorded sides were correct and stay as they are;
+  markings in older records move along with the drawing.
 
 ## [0.6.0] - 2027-01-01
 

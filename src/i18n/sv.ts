@@ -199,7 +199,7 @@ export const sv: Messages = {
   'caption.backOfHands': 'Handryggar',
   'caption.palms': 'Handflator',
   'caption.topOfFeet': 'Fotryggar',
-  'caption.soles': 'Fotsulor',
+  'caption.soles': 'Fotsulor (som fotavtryck)',
   'chart.back': 'Baksida',
   'chart.both': 'Fram- och baksida',
   'chart.elsewhere': 'Också markerat:',

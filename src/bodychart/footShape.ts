@@ -1,7 +1,7 @@
 /**
  * The outline of a foot, shared by the feet chart and the foot zone chart.
- * Given for the client's right foot as it is drawn on the viewer's left: big
- * toe towards the middle. Drawn for this project.
+ * Given for the client's left foot, drawn on the viewer's left: big toe
+ * towards the middle. Drawn for this project.
  */
 export type P = readonly [number, number];
 /** A start point, then cubic curves: two control points and an end point each. */
@@ -70,7 +70,7 @@ export const NAILS: ReadonlyArray<readonly [number, number, number, number]> = [
   [17.3, 65, 3, 4],
 ];
 
-/** The foot from its inner side, toes at the viewer's left, within y 270-337. */
+/** The foot from its inner side, written with the toes at the left, within y 270-337. */
 export const PROFILE: Outline = {
   start: [63, 270],
   curves: [

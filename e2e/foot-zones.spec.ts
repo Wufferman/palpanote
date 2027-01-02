@@ -7,7 +7,7 @@ test('the overview shows every chart, and a tap opens one', async ({ page }) => 
   await createClient(page, 'OV-1');
   await tapFigure(page, 'front', 70, 92);
   await page.getByTestId('view').selectOption('hands');
-  await tapFigure(page, 'hands', 50, 140);
+  await tapFigure(page, 'hands', 150, 140);
   await page.getByTestId('view').selectOption('all');
   const overview = page.getByTestId('overview');
   await expect(overview.locator('.chart-svg')).toHaveCount(6);
@@ -23,7 +23,7 @@ test('the overview shows every chart, and a tap opens one', async ({ page }) => 
 
   // A tap on a marking opens its chart with the marking ready to edit.
   await page.getByTestId('view').selectOption('all');
-  await tapFigure(page, 'hands', 50, 140);
+  await tapFigure(page, 'hands', 150, 140);
   await expect(page.getByTestId('view')).toHaveValue('hands');
   await expect(page.getByTestId('marking-editor')).toContainText('Right back of hand');
 
@@ -43,7 +43,7 @@ test('foot zones: the clinic’s chart, finding a zone, and the way through the 
   await expect(page.getByTestId('highlight').locator('ellipse')).toHaveCount(2);
   await expect(page.getByTestId('marking')).toHaveCount(0);
   // The default brand uses the Danish chart.
-  await tapFigure(page, 'footZones', 135, 210);
+  await tapFigure(page, 'footZones', 65, 210);
   await expect(page.getByTestId('marking-editor')).toContainText('Left foot, Olesen’s point zone');
   await page.getByTestId('marking-done').click();
   const gap = await figurePoint(page, 'footZones', 100, 258);

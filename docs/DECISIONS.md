@@ -382,11 +382,15 @@ alternatives considered.
   so a tap opens the chart instead. Empty charts are shown as well, with 0.
 * The history and the PDF already show every chart that has markings.
 
-## D41. Hands and feet drawn with the right thumb and toe direction
-* Up to 0.6.0 the hands and the tops of the feet had the client's right on the
-  viewer's left, but drawn as a left hand or foot. The rule from D29 stays (the
-  client's right on the viewer's left), so the drawing was turned instead: backs of
-  the hands with the thumbs outwards, palms with the thumbs in, and the tops of the
-  feet with the toes down, as the client is seen from in front.
+## D41. Left is on the left for hands and feet
+* Up to 0.6.0 every close-up had the client's right on the viewer's left. For the
+  hands and the tops of the feet the drawing did not match: what was labelled
+  right was drawn as a left hand or foot.
+* On the owner's decision, hands, feet and foot zones now have left on the left and
+  right on the right, upright, as the client sees their own. The front view and the
+  head keep the client's right on the left, because there the client faces the
+  viewer. This replaces "one rule" in D29; the side labels are always shown.
+* Soles are drawn as footprints, and labelled so. Seen straight on, soles with the left foot
+  on the left would have the big toes outwards.
 * The recorded side and region were always what the labels said, so they are kept.
-  Only the position moves, to stay on the same thumb or toe.
+  Markings in older records only move to where that hand or foot is drawn now.
