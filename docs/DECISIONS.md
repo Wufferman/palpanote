@@ -373,6 +373,9 @@ alternatives considered.
   inner heel edge of the left foot. The drawing is our own.
 * The numbers on Danish charts are not shown: they are no official standard, and a
   number next to a symbol already means intensity.
+* The circles are too small for a name, so they have letters with a key beside the
+  chart. Letters, because a number could be taken for an intensity. They are left out of the PDF and the
+  overview, where they would be too small; the PDF names each marked zone in text.
 * Zone lines are worked out from the shapes that decide what a tap means.
 * Neither chart has been reviewed by a practising reflexologist yet.
 

@@ -183,7 +183,8 @@ npm run serve          # http://localhost:8080, BRAND_DIR=... for a brand
 
 **Foot zones** shows the soles and both sides of the feet divided into zones, for
 reflexologists. A marking there reads "Right foot, liver zone: pain 6/10". **Show a
-zone** points a zone out by name. Your clinic chooses the chart in `brand.json`:
+zone** points a zone out by name, and the letters in the circles are explained
+beside the chart. Your clinic chooses the chart in `brand.json`:
 `"standard"` (common internationally) or `"danish"` (detailed, as used in Denmark,
 with Olesens punkt; the default when you run Palpanote without your own brand). Charts
 differ between schools, and no reflexologist has reviewed these two yet, so compare

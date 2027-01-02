@@ -268,6 +268,7 @@ export const nb: Messages = {
   'caption.outerSides': 'Yttersider',
   'text.footZone': 'fot, sone for {zone}',
   'zones.find': 'Vis en sone',
+  'zones.key': 'Bokstaver på kartet',
   'zones.none': 'Ingen',
   'zones.note': 'Soner som på et vanlig soneterapikart. Kartene varierer fra skole til skole.',
   'region.innerSideOfFoot': 'innside av fot',

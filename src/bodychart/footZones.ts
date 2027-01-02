@@ -19,7 +19,7 @@
  * they can never disagree.
  */
 import type { FigureArt, RegionDef, RegionShape } from './figure';
-import { FOOT, PROFILE, move, pathOf, polygonOf, type P } from './footShape';
+import { FOOT, INNER_NAIL, INNER_SIDE, OUTER_SIDE, SMALL_TOES_FROM_SIDE, move, pathOf, polygonOf, type Outline, type P } from './footShape';
 import { mirrorShape, shapeContains } from './shapes';
 
 const MID = 100;
@@ -71,7 +71,7 @@ const STANDARD: RegionDef[] = [
   // Inner side
   zone('zoneUterusProstate', oval(84, 311, 7, 6)),
   zone('zoneGroin', poly([48, 288], [62, 278], [70, 287], [56, 300])),
-  zone('zoneCervicalSpine', rect(0, 320, 19, 340)),
+  zone('zoneCervicalSpine', rect(0, 310, 19, 340)),
   zone('zoneThoracicSpine', rect(19, 320, 44, 340)),
   zone('zoneLumbarSpine', rect(44, 320, 68, 340)),
   zone('zoneSacrum', rect(68, 320, 99, 340)),
@@ -79,10 +79,10 @@ const STANDARD: RegionDef[] = [
   // Outer side
   zone('zoneOvariesTestes', oval(16, 401, 7, 6)),
   zone('zoneGroin', poly([52, 378], [38, 368], [30, 377], [44, 390])),
-  zone('zoneShoulder', rect(80, 410, 99, 430)),
-  zone('zoneArm', rect(56, 410, 80, 430)),
-  zone('zoneKnee', rect(36, 410, 56, 430)),
-  zone('zoneHip', rect(16, 410, 36, 430)),
+  zone('zoneShoulder', poly([62, 410], [80, 410], [80, 400], [99, 400], [99, 430], [62, 430])),
+  zone('zoneArm', rect(46, 410, 62, 430)),
+  zone('zoneKnee', rect(31, 410, 46, 430)),
+  zone('zoneHip', rect(16, 410, 31, 430)),
   zone('outerSideOfFoot', rect(1, 356, 99, 432)),
 ];
 
@@ -131,7 +131,7 @@ const DANISH: RegionDef[] = [
   zone('zoneLumbarNerve', oval(65, 306, 6, 6)),
   zone('zoneLymph', poly([48, 288], [62, 276], [70, 285], [56, 299])),
   zone('zoneSympatheticTrunk', rect(19, 315, 68, 322)),
-  zone('zoneCervicalSpine', rect(0, 320, 19, 340)),
+  zone('zoneCervicalSpine', rect(0, 310, 19, 340)),
   zone('zoneThoracicSpine', rect(19, 322, 44, 340)),
   zone('zoneLumbarSpine', rect(44, 322, 68, 340)),
   zone('zoneSacrum', rect(68, 320, 99, 340)),
@@ -141,10 +141,10 @@ const DANISH: RegionDef[] = [
   zone('zoneSciaticNerve', poly([13, 382], [1, 382], [1, 410], [10, 410])),
   zone('zoneOvariesTestes', oval(20, 400, 7, 6)),
   zone('zoneLymph', poly([52, 378], [38, 366], [30, 375], [44, 389])),
-  zone('zoneShoulder', rect(80, 410, 99, 430)),
-  zone('zoneArm', rect(56, 410, 80, 430)),
-  zone('zoneKnee', rect(36, 410, 56, 430)),
-  zone('zoneHip', rect(16, 410, 36, 430)),
+  zone('zoneShoulder', poly([62, 410], [80, 410], [80, 400], [99, 400], [99, 430], [62, 430])),
+  zone('zoneArm', rect(46, 410, 62, 430)),
+  zone('zoneKnee', rect(31, 410, 46, 430)),
+  zone('zoneHip', rect(16, 410, 31, 430)),
   zone('zoneRibs', rect(50, 380, 80, 405)),
   zone('outerSideOfFoot', rect(1, 356, 99, 432)),
 ];
@@ -154,14 +154,17 @@ const DANISH: RegionDef[] = [
 const INNER_TO_OUTER = 90; // the outer sides are drawn this much lower
 const same = (p: P): P => p;
 const mirror = ([x, y]: P): P => [2 * MID - x, y];
-const toOuter = ([x, y]: P): P => [MID - x, y + INNER_TO_OUTER];
+const down = ([x, y]: P): P => [x, y + INNER_TO_OUTER];
 /** Turns a side view within its half of the chart. */
 const turn = ([x, y]: P): P => [MID - x, y];
-const OUTLINES = [FOOT, move(PROFILE, turn), move(move(PROFILE, toOuter), turn)];
+const CLOSED = [FOOT, move(INNER_SIDE, turn), move(OUTER_SIDE, down)];
+/** Drawn over the foot, and open where they join it. */
+const TOES = SMALL_TOES_FROM_SIDE.map(({ toe }) => move(toe, down));
 const BELOW_SOLES = 256;
 const top = (s: RegionShape) => (s.kind === 'rect' ? s.y0 : s.kind === 'ellipse' ? s.cy : Math.min(...s.points.map((p) => p[1])));
 const turnSides = (regions: RegionDef[]) => regions.map((r) => (top(r.shape) > BELOW_SOLES ? { ...r, shape: mirrorShape(r.shape, MID) } : r));
-const AREAS = OUTLINES.map(polygonOf);
+/** The drawn feet of the viewer's left half, as polygons. */
+export const FOOT_AREAS = [...CLOSED, ...TOES].map(polygonOf);
 
 /** Points around a shape in small steps. Corners are kept when a straight run is shortened. */
 function perimeter(s: RegionShape): Array<{ p: P; corner: boolean }> {
@@ -195,7 +198,7 @@ function zoneLines(regions: RegionDef[], side: 'left' | 'right'): string[] {
       run = [];
     };
     for (const q of perimeter(z.shape)) {
-      const onFoot = AREAS.some((points) => shapeContains({ kind: 'polygon', points }, ...q.p));
+      const onFoot = FOOT_AREAS.some((points) => shapeContains({ kind: 'polygon', points }, ...q.p));
       if (onFoot && !zones.slice(0, i).some((before) => shapeContains(before.shape, ...q.p))) run.push(q);
       else flush();
     }
@@ -204,25 +207,34 @@ function zoneLines(regions: RegionDef[], side: 'left' | 'right'): string[] {
   });
 }
 
-/** Ankle bones, nails and toes, for the viewer's left half. */
-const SIDE_DETAILS = [
-  // As written for the toes at the left (inner) and right (outer).
-  // Inner side: ankle bone, nail and the crease behind the big toe
-  { start: [72, 295], curves: [[[72, 287], [83, 287], [83, 295]]] },
-  { start: [5, 320], curves: [[[7, 318], [10, 317.5], [12, 318]]] },
-  // Outer side: ankle bone and the small toes in front of the big toe
-  { start: [17, 387], curves: [[[17, 379], [28, 379], [28, 387]]] },
-  { start: [79, 421], curves: [[[78, 412], [85, 411], [86, 420]]] },
-  { start: [85, 415], curves: [[[85, 408.5], [91, 408.5], [91.5, 416]]] },
-  { start: [90, 411.5], curves: [[[91, 406.5], [95, 407.5], [95.5, 413]]] },
-] as const;
+/** Ankle bones and nails, for the viewer's left half. */
+const SIDE_DETAILS: Outline[] = [
+  { start: [17, 295], curves: [[[17, 287], [28, 287], [28, 295]]] },
+  move(INNER_NAIL, turn),
+  { start: [72, 387], curves: [[[72, 379], [83, 379], [83, 387]]] },
+  ...SMALL_TOES_FROM_SIDE.map(({ nail }) => move(nail, down)),
+];
 
 const bothFeet = <T>(build: (to: (p: P) => P) => T[]): T[] => [...build(same), ...build(mirror)];
 
+/** A letter for each circle, from the toes down: too small to hold a name, so the app lists the names beside the chart. */
+function letters(regions: RegionDef[]): NonNullable<FigureArt['letters']> {
+  const ids: string[] = [];
+  return regions
+    .flatMap((r) => (r.shape.kind === 'ellipse' ? [{ ...r, cx: r.shape.cx, cy: r.shape.cy }] : []))
+    .sort((a, b) => a.cy - b.cy)
+    .flatMap(({ id, only, cx, cy }) => {
+      if (!ids.includes(id)) ids.push(id);
+      const letter = String.fromCharCode(65 + ids.indexOf(id));
+      return [...(only === 'right' ? [] : [{ id, letter, x: cx, y: cy }]), ...(only === 'left' ? [] : [{ id, letter, x: 2 * MID - cx, y: cy }])];
+    });
+}
+
 const chart = (regions: RegionDef[]): FigureArt & { regions: RegionDef[] } => ({
   regions,
-  outline: bothFeet((to) => OUTLINES.map((o) => pathOf(move(o, to)))),
-  details: [...bothFeet((to) => SIDE_DETAILS.map((o) => pathOf(move(move(o, turn), to), false))), ...zoneLines(regions, 'right'), ...zoneLines(regions, 'left')],
+  outline: bothFeet((to) => [...CLOSED.map((o) => pathOf(move(o, to))), ...TOES.map((o) => pathOf(move(o, to), false))]),
+  details: [...bothFeet((to) => SIDE_DETAILS.map((o) => pathOf(move(o, to), false))), ...zoneLines(regions, 'right'), ...zoneLines(regions, 'left')],
+  letters: letters(regions),
   captions: [
     { id: 'soles', x: 100, y: 14 },
     { id: 'innerSides', x: 100, y: 262 },

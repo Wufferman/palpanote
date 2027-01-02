@@ -70,22 +70,52 @@ export const NAILS: ReadonlyArray<readonly [number, number, number, number]> = [
   [17.3, 65, 3, 4],
 ];
 
-/** The foot from its inner side, written with the toes at the left, within y 270-337. */
-export const PROFILE: Outline = {
+const LEG_TO_TOES: Outline['curves'] = [
+  [[63, 283], [56, 291], [45, 298.5]],
+  [[37, 304], [29, 309], [23, 314.5]],
+  // The big toe: joint, nail and tip.
+  [[20, 317.3], [16, 318], [13, 317.5]],
+  [[8, 316.8], [3, 318.5], [2, 325]],
+  [[1.5, 331], [6, 334], [11, 333.5]],
+];
+const ARCH_TO_LEG: Outline['curves'] = [
+  [[49, 329.5], [60, 329], [68, 333]],
+  [[76, 337], [89, 338], [95, 331]],
+  [[99, 325], [97, 313], [93.5, 304]],
+  [[90.5, 295], [91.5, 282], [92, 270]],
+];
+
+/** The foot from its inner side, where only the big toe shows. Toes at the left, within y 270-338. */
+export const INNER_SIDE: Outline = {
   start: [63, 270],
-  curves: [
-    [[63, 283], [56, 291], [45, 298.5]],
-    [[36, 304], [27, 309], [20, 313]],
-    [[16, 315.5], [13, 315], [9, 316]],
-    [[3.5, 317.5], [2, 325], [3.5, 329.5]],
-    [[5, 334.5], [13, 335.5], [18, 332.5]],
-    [[23, 337.5], [34, 337.5], [41, 334]],
-    [[49, 329.5], [60, 329], [68, 333]],
-    [[76, 337], [89, 338], [95, 331]],
-    [[99, 325], [97, 313], [93.5, 304]],
-    [[90.5, 295], [91.5, 282], [92, 270]],
-  ],
+  curves: [...LEG_TO_TOES, [[15, 333.2], [17, 331.5], [20, 331.5]], [[24, 337], [33, 338], [41, 334]], ...ARCH_TO_LEG],
 };
+/** The lower edge of the big toe's nail, seen from the inner side. */
+export const INNER_NAIL: Outline = { start: [12.5, 317.6], curves: [[[10.5, 320.6], [6.5, 321.2], [3.3, 320.3]]] };
+
+/** The foot from its outer side, without the four small toes that stand in front of it. Same position as INNER_SIDE. */
+export const OUTER_SIDE: Outline = {
+  start: [63, 270],
+  curves: [...LEG_TO_TOES, [[17, 333], [25, 332], [32, 332.5]], [[35, 336.5], [40, 336], [45, 332.8]], ...ARCH_TO_LEG],
+};
+/** A small toe from the outer side, with its bent joint: open where it joins the foot. */
+function sideToe(tip: number, top: number): { toe: Outline; nail: Outline } {
+  const base = 334;
+  const h = base - top;
+  return {
+    toe: {
+      start: [tip + 12.5, top + 2.2],
+      curves: [
+        [[tip + 10.5, top - 0.6], [tip + 7, top - 0.6], [tip + 4.5, top + 1.8]],
+        [[tip + 2, top + h * 0.3], [tip, top + h * 0.45], [tip, top + h * 0.7]],
+        [[tip, base + 0.4], [tip + 4, base + 0.8], [tip + 7.5, base - 1]],
+      ],
+    },
+    nail: { start: [tip + 3.6, top + 2.7], curves: [[[tip + 4, top + h * 0.42], [tip + 2.6, top + h * 0.56], [tip + 0.4, top + h * 0.55]]] },
+  };
+}
+/** Second toe to little toe, each in front of the one before. */
+export const SMALL_TOES_FROM_SIDE = [sideToe(7, 319), sideToe(13, 319.6), sideToe(18.8, 320.8), sideToe(24.3, 322.6)];
 
 const f = (n: number) => String(Math.round(n * 10) / 10);
 export const pathOf = (o: Outline, close = true): string =>

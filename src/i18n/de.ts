@@ -271,6 +271,7 @@ export const de: Messages = {
   'caption.outerSides': 'Außenseiten',
   'text.footZone': 'Fuß, Zone {zone},',
   'zones.find': 'Zone zeigen',
+  'zones.key': 'Buchstaben auf der Karte',
   'zones.none': 'Keine',
   'zones.note': 'Zonen wie auf einer üblichen Fußreflexzonenkarte. Die Karten unterscheiden sich je nach Schule.',
   'region.innerSideOfFoot': 'Fußinnenseite',

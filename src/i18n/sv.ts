@@ -268,6 +268,7 @@ export const sv: Messages = {
   'caption.outerSides': 'Utsidor',
   'text.footZone': 'fot, zon för {zone}',
   'zones.find': 'Visa en zon',
+  'zones.key': 'Bokstäver på kartan',
   'zones.none': 'Ingen',
   'zones.note': 'Zoner som på en vanlig zonterapikarta. Kartorna skiljer sig mellan skolor.',
   'region.innerSideOfFoot': 'fotens insida',

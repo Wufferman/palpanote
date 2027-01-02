@@ -42,6 +42,15 @@ test('foot zones: the clinic’s chart, finding a zone, and the way through the 
   await page.getByTestId('find-zone').selectOption({ label: 'Kidney' });
   await expect(page.getByTestId('highlight').locator('ellipse')).toHaveCount(2);
   await expect(page.getByTestId('marking')).toHaveCount(0);
+  // The circles have letters, with their names in a key that points them out as well.
+  const heart = page.getByTestId('zone-key').getByRole('button', { name: 'Heart' });
+  await expect(heart).toHaveText('B Heart');
+  await heart.click();
+  await expect(page.getByTestId('highlight').locator('ellipse')).toHaveCount(1);
+  await expect(page.getByTestId('find-zone')).toHaveValue('zoneHeart');
+  await heart.click();
+  await expect(page.getByTestId('highlight')).toHaveCount(0);
+  await expect(page.getByTestId('marking')).toHaveCount(0);
   // The default brand uses the Danish chart.
   await tapFigure(page, 'footZones', 65, 210);
   await expect(page.getByTestId('marking-editor')).toContainText('Left foot, Olesen’s point zone');

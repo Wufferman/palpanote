@@ -1267,6 +1267,28 @@ html:has(.chart-panel) {
   outline-offset: 1px;
 }
 
+.zone-letter {
+  fill: var(--brand-text);
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
+
+.zone-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.zone-key [aria-pressed='true'] {
+  border-color: var(--brand-text);
+  background: #fcd34d;
+  color: #14181f;
+}
+
 .figure-caption {
   fill: var(--muted);
   stroke: #fff;

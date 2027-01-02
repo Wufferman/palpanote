@@ -266,6 +266,7 @@ export const en = {
   'caption.outerSides': 'Outer sides',
   'text.footZone': 'foot, {zone} zone',
   'zones.find': 'Show a zone',
+  'zones.key': 'Letters on the chart',
   'zones.none': 'None',
   'zones.note': 'Zones as on a common reflexology chart. Charts differ between schools.',
   'region.innerSideOfFoot': 'inner side of foot',

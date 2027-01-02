@@ -245,6 +245,8 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
         </div>
       )}
 
+      {view === 'footZones' && figure.footZones.letters && <ZoneKey letters={figure.footZones.letters} value={zone} onChange={setZone} />}
+
       <details className="options chart-options" open={optionsOpen} onToggle={(e) => setOptionsOpen(e.currentTarget.open)}>
         <summary>{t('chart.options')}</summary>
         <fieldset className="options-body">
@@ -323,13 +325,38 @@ function Overview({ markings, previous, figure, visible, onOpen }: OverviewProps
 }
 
 /** Points out a zone on the foot chart by name. It only shows where the zone is; it marks nothing. */
-function ZoneFinder({ regions, value, onChange }: { regions: RegionDef[]; value: string; onChange: (id: string) => void }) {
-  const { t, locale } = useUi();
-  const name = (id: string) => {
+/** The name of a zone on its own, as in a list. */
+function useZoneName(): (id: string) => string {
+  const { t } = useUi();
+  return (id) => {
     const key = `region.${id}`;
     const text = hasKey(key) ? t(key) : id;
     return text.charAt(0).toLocaleUpperCase() + text.slice(1);
   };
+}
+
+/** What the letters on the chart stand for. A tap points the zone out, and marks nothing. */
+function ZoneKey({ letters, value, onChange }: { letters: NonNullable<FigureArt['letters']>; value: string; onChange: (id: string) => void }) {
+  const { t } = useUi();
+  const name = useZoneName();
+  return (
+    <ul className="zone-key" aria-label={t('zones.key')} data-testid="zone-key">
+      {letters
+        .filter((l, i) => letters.findIndex((other) => other.id === l.id) === i)
+        .map((l) => (
+          <li key={l.id}>
+            <button type="button" className="chip" aria-pressed={value === l.id} onClick={() => onChange(value === l.id ? '' : l.id)}>
+              <strong>{l.letter}</strong> {name(l.id)}
+            </button>
+          </li>
+        ))}
+    </ul>
+  );
+}
+
+function ZoneFinder({ regions, value, onChange }: { regions: RegionDef[]; value: string; onChange: (id: string) => void }) {
+  const { t, locale } = useUi();
+  const name = useZoneName();
   const ids = [...new Set(regions.map((r) => r.id))].filter((id) => id.startsWith('zone'));
   const sorted = ids.sort((a, b) => name(a).localeCompare(name(b), LOCALE_TAGS[locale]));
   return (

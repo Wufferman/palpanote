@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { REGIONS, VIEW_BOX, figureWith } from '../src/bodychart/figure';
-import { FOOT, PROFILE, move, polygonOf } from '../src/bodychart/footShape';
-import { FOOT_ZONE_CHARTS } from '../src/bodychart/footZones';
+import { FOOT_AREAS, FOOT_ZONE_CHARTS } from '../src/bodychart/footZones';
 import { allRegionIds, clientSideAt, regionAt, shapesOf, viewerHalfOf } from '../src/bodychart/regions';
 import { shapeContains } from '../src/bodychart/shapes';
 import { sampleClient } from '../src/demo/sampleData';
@@ -134,12 +133,22 @@ describe('foot zones', () => {
         if (r) hit.add(r.regionId);
       }
       expect([...hit].sort(), name).toEqual([...new Set(regions.map((r) => r.id))].sort());
-      for (const outline of [FOOT, move(PROFILE, ([x, y]) => [100 - x, y])]) {
-        const points = polygonOf(outline);
-        for (let x = 0; x <= 100; x += 1) for (let y = 20; y <= 340; y += 1) {
+      for (const points of FOOT_AREAS) {
+        for (let x = 0; x <= 100; x += 1) for (let y = 20; y <= 432; y += 1) {
           if (shapeContains({ kind: 'polygon', points }, x, y)) expect(regionAt('footZones', ...at(x, y), regions), `${name} ${x},${y}`).not.toBeNull();
         }
       }
+    }
+  });
+
+  it('has a letter in every circle, the same on both feet and for one zone only', () => {
+    for (const { regions, letters } of [standard, danish]) {
+      const circles = regions.flatMap((r) => (r.shape.kind === 'ellipse' ? (r.only ? [r.id] : [r.id, r.id]) : []));
+      expect(letters!.map((l) => l.id).sort()).toEqual(circles.sort());
+      for (const l of letters!) expect(regionAt('footZones', ...at(l.x, l.y), regions)?.regionId, l.letter).toBe(l.id);
+      const pairs = new Set(letters!.map((l) => `${l.letter} ${l.id}`));
+      expect(pairs.size).toBe(new Set(circles).size);
+      expect(new Set(letters!.map((l) => l.letter)).size).toBe(pairs.size);
     }
   });
 

@@ -24,6 +24,8 @@ export interface FigureArt {
   regions?: RegionDef[];
   /** Close-ups only: titles of the chart's parts (translated as `caption.<id>`). */
   captions?: Array<{ id: CaptionId; x: number; y: number }>;
+  /** Letters on small regions, explained in a key beside the chart: the circles among the foot zones. */
+  letters?: Array<{ id: string; letter: string; x: number; y: number }>;
 }
 
 export type CaptionId = 'face' | 'fromAbove' | 'backOfHands' | 'palms' | 'topOfFeet' | 'soles' | 'innerSides' | 'outerSides';

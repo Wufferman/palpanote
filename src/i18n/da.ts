@@ -268,6 +268,7 @@ export const da: Messages = {
   'caption.outerSides': 'Ydersider',
   'text.footZone': 'fod, zone for {zone}',
   'zones.find': 'Vis en zone',
+  'zones.key': 'Bogstaver på kortet',
   'zones.none': 'Ingen',
   'zones.note': 'Zoner som på et almindeligt zoneterapikort. Kortene varierer fra skole til skole.',
   'region.innerSideOfFoot': 'inderside af fod',

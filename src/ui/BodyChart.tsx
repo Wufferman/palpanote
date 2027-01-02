@@ -326,6 +326,12 @@ export function BodyChart(props: BodyChartProps) {
             {t(`caption.${c.id}`)}
           </text>
         ))}
+        {!props.compact &&
+          figure.letters?.map((l) => (
+            <text key={`${l.id}-${l.x}`} x={l.x} y={l.y + 2.3} className="zone-letter" textAnchor="middle" fontSize={6.5} aria-hidden="true">
+              {l.letter}
+            </text>
+          ))}
         {ghosts.map((m) => (
           <g key={`g${m.id}`} transform={`translate(${m.x * W} ${m.y * H})`} className="marking-ghost" aria-hidden="true">
             <path d={symbolPath(m.type, r * symbolScale(m.intensity))} fill={isFilled(m.layer) ? TYPE_STYLE[m.type].color : 'white'} stroke={TYPE_STYLE[m.type].color} strokeWidth={stroke} />
