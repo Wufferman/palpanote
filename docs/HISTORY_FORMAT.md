@@ -78,12 +78,12 @@ A reader must:
 
 Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
 
-## JSON document, schema version 4
+## JSON document, schema version 5
 
 ```jsonc
 {
   "format": "palpanote-history",
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "exportId": "I4CHDR4IOK",           // same as in the lines
   "exportedAt": "2026-01-15T09:30:00.000Z",
   "exportVersion": 5,                 // 1 for the first export, +1 per export
@@ -110,7 +110,7 @@ Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
         "markings": [
           {
             "id": "1",
-            "view": "front",          // "front" | "back" | "head" | "hands" | "feet"
+            "view": "front",          // "front" | "back" | "head" | "hands" | "feet" | "footZones"
             "regionId": "shoulder",   // region of that view, see below
             "side": "right",          // the CLIENT's side: "right" | "left" | "center"
             "x": 0.35, "y": 0.21,     // 0-1 across and down the view, as drawn
@@ -131,7 +131,9 @@ Limits in Palpanote: at most 20 000 lines and 4 MiB of Base64.
 ```
 
 The regions of each view are listed in `src/bodychart/figure.ts` and
-`src/bodychart/closeups.ts`. In the back view the client's left is on the
+`src/bodychart/closeups.ts`; those of `footZones` are in `src/bodychart/footZones.ts`.
+A `zone…` id names a zone of the foot, and means the same in every foot zone
+chart. In the back view the client's left is on the
 left of the drawing; in every other view the client's right is.
 
 Text limits: short fields 200 characters, long fields 20 000 characters,
@@ -148,6 +150,9 @@ The authoritative definitions are `src/domain/types.ts` and
 * A change to the JSON raises `schemaVersion`. Readers migrate older versions
   forward (`src/domain/migrations.ts`) and refuse newer ones with a clear
   message ("This PDF was made by a newer version of the app").
+* Version 5 added the view `footZones`. It also turned the
+  drawing of the hands and of the tops of the feet, so those markings get new `x`
+  or `y` values when a version 4 document is read; `regionId` and `side` stay.
 * Version 4 is the oldest version Palpanote reads. Only Palpanote 0.1 to 0.3
   wrote older ones; they are refused with a clear message.
 * Ids of sessions, markings and addenda only tell items apart in their own

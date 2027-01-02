@@ -38,6 +38,7 @@ English).
   },
   "logo": "logo.svg",
   "defaultLanguage": "da",
+  "footZoneChart": "danish",
   "pdf": { "header": "Klinik Nordlys · …", "footer": "… · CVR …" },
   "privacyPolicyUrl": "https://…/privacy",
   "support": { "email": "…", "url": "https://…" },
@@ -57,6 +58,11 @@ English).
   the clinic name and address.
 * `privacyPolicyUrl` and `support.url` must be `https://` links. They open in
   a new tab; the app itself never contacts them.
+* `footZoneChart`: the chart behind **Foot zones** (reflexology). `"standard"` is a
+  common international chart, `"danish"` a detailed one as used in Denmark, with
+  Olesens punkt, the ureters and the sympathetic trunk. `"standard"` if left out.
+  The record stores the zone's name with each marking, so changing the chart
+  later never renames earlier markings. Only the lines drawn behind them change.
 * `checklistQuestions`: your clinic's own yes/no questions, for example
   `["Epilepsy", "Metal allergy"]`. They follow the four built-in questions in
   the checklist of new sessions. Up to 20, each up to 120 characters. The
@@ -84,6 +90,7 @@ the region names match what the therapist taps:
 * `viewBox="0 0 200 440"`, figure centred, head at the top, feet at the
   bottom, the front view seen from the front and the back view from behind. The
   close-ups of the head, hands and feet are always Palpanote's own drawings.
+  The foot zone chart is chosen with `footZoneChart`.
 * Only `<path d="…">` elements are read. Paths with `class="detail"` are drawn
   as thin detail lines, all others as the outline. Everything else in the SVG
   (styles, text, images, transforms) is ignored.

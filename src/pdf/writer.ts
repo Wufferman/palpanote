@@ -301,12 +301,12 @@ function drawChartBlock(layout: Layout, session: Session, t: Translate, figure: 
     }
   }
   layout.y = top - height;
-  // Close-ups of the head, hands and feet: only those with markings.
+  // Close-ups: only those with markings, three to a row.
   const closeups = closeupsUsed(session);
-  if (closeups.length > 0) {
+  for (let first = 0; first < closeups.length; first += 3) {
     layout.ensure(height + 12);
     const closeTop = layout.y - 12;
-    closeups.forEach((view, i) => drawFigure(layout, view, figure[view], session.markings, MARGIN + i * (figureWidth + 26), closeTop, figureWidth, t));
+    closeups.slice(first, first + 3).forEach((view, i) => drawFigure(layout, view, figure[view], session.markings, MARGIN + i * (figureWidth + 26), closeTop, figureWidth, t));
     layout.y = closeTop - height;
   }
   const text = describeMarkings(session, markingTextLabels(t));

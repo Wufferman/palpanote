@@ -824,6 +824,50 @@ fieldset {
   background: none;
 }
 
+/* Every chart at once. Only for looking, so a finger on a chart still scrolls the page. */
+.chart-all {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+@media (width >= 600px) {
+  .chart-all {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.overview-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.4rem;
+  text-align: center;
+}
+
+.overview-marked {
+  border: 2px solid var(--brand-text);
+}
+
+.overview-card .chart-view-name,
+.overview-card .chart-zoom {
+  display: none;
+}
+
+.overview-card .chart-sides {
+  font-size: 0.75rem;
+}
+
+.overview-card .chart-svg {
+  width: 100%;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.region-highlight {
+  fill: #fcd34d;
+  pointer-events: none;
+}
+
 .history-nav {
   justify-content: space-between;
   align-items: center;

@@ -15,8 +15,8 @@ import { LOCALE_IDS, type Locale } from '../i18n';
 
 export const PREFS_KEY = 'palpanote.prefs';
 
-/** What the chart shows while editing: one view or close-up, or front and back side by side. */
-export const CHART_VIEWS = [...BODY_VIEWS, 'both', ...CLOSEUP_VIEWS] as const;
+/** What the chart shows while editing: one view or close-up, front and back side by side, or an overview of every chart. */
+export const CHART_VIEWS = [...BODY_VIEWS, 'both', 'all', ...CLOSEUP_VIEWS] as const;
 export type ChartView = (typeof CHART_VIEWS)[number];
 
 export interface Prefs {

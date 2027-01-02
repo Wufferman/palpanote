@@ -357,3 +357,36 @@ alternatives considered.
   owner's decision, as nobody had used those versions. Such a PDF gets its own message.
   The schema number stays 4, so PDFs from 0.4 and 0.5 open. From here on, every
   version must again read what earlier versions from 0.4 wrote.
+
+## D39. Foot zones are places on the foot
+* A new view, `footZones` (schema 5), next to the plain feet, which stay for
+  ordinary findings. Like acupuncture points, zones are the therapist's own
+  system: Palpanote names the place that was marked and nothing more. The text is
+  always "Right foot, liver zone", never "liver". "Show a zone" goes from a name to a place; there
+  is nothing that goes from a complaint to a zone.
+* Charts differ between schools, so the clinic chooses one in `brand.json`. Zone
+  ids mean the same in every chart and are stored with the marking.
+* `standard` follows what common English-language charts agree on. `danish`
+  follows the numbered chart in Magasinet Liv (woman.dk, 2025) and the
+  list at soultransformation.dk. Where sources disagree, the majority decides:
+  heart on the left foot only, liver on the right only, and Olesens punkt at the
+  inner heel edge of the left foot. The drawing is our own.
+* The numbers on Danish charts are not shown: they are no official standard, and a
+  number next to a symbol already means intensity.
+* Zone lines are worked out from the shapes that decide what a tap means.
+* Neither chart has been reviewed by a practising reflexologist yet.
+
+## D40. The overview is for looking
+* Every chart at once, with a count on each, so nobody has to open six charts to
+  see whether anything is marked. Charts this small are too easy to mark wrongly,
+  so a tap opens the chart instead. Empty charts are shown as well, with 0.
+* The history and the PDF already show every chart that has markings.
+
+## D41. Hands and feet drawn with the right thumb and toe direction
+* Up to 0.6.0 the hands and the tops of the feet had the client's right on the
+  viewer's left, but drawn as a left hand or foot. The rule from D29 stays (the
+  client's right on the viewer's left), so the drawing was turned instead: backs of
+  the hands with the thumbs outwards, palms with the thumbs in, and the tops of the
+  feet with the toes down, as the client is seen from in front.
+* The recorded side and region were always what the labels said, so they are kept.
+  Only the position moves, to stay on the same thumb or toe.

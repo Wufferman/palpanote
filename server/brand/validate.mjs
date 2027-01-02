@@ -15,6 +15,8 @@ const MAX_ICON_BYTES = 1024 * 1024;
 const MAX_SVG_BYTES = 256 * 1024;
 /** The languages of the user interface (src/i18n). */
 export const LANGUAGES = ['en', 'da', 'sv', 'nb', 'de'];
+/** Mirrors FOOT_ZONE_CHARTS in src/bodychart/footZones.ts. */
+export const FOOT_ZONE_CHARTS = ['standard', 'danish'];
 /** The clinic's own checklist questions. */
 export const QUESTION_LIMITS = { count: 20, length: 120 };
 
@@ -146,7 +148,7 @@ export function loadBrandDir(brandDir) {
     return { errors, warnings, config: null, files };
   }
 
-  const top = obj(raw, '$', ['$schema', 'appName', 'shortName', 'clinicName', 'contact', 'colors', 'logo', 'defaultLanguage', 'pdf', 'privacyPolicyUrl', 'support', 'quickTexts', 'checklistQuestions'], errors, ['appName', 'colors']);
+  const top = obj(raw, '$', ['$schema', 'appName', 'shortName', 'clinicName', 'contact', 'colors', 'logo', 'defaultLanguage', 'pdf', 'privacyPolicyUrl', 'support', 'footZoneChart', 'quickTexts', 'checklistQuestions'], errors, ['appName', 'colors']);
   const quick = obj(top.quickTexts, '$.quickTexts', QUICK_TEXT_FIELDS, errors);
   /** @type {Record<string, string[]>} */
   const quickTexts = {};
@@ -191,9 +193,11 @@ export function loadBrandDir(brandDir) {
     pdf: { header: str(pdf.header, '$.pdf.header', errors, 120), footer: str(pdf.footer, '$.pdf.footer', errors, 200) },
     privacyPolicyUrl: str(top.privacyPolicyUrl, '$.privacyPolicyUrl', errors, 300, { url: true }),
     support: { email: str(support.email, '$.support.email', errors, 120, { email: true }), url: str(support.url, '$.support.url', errors, 300, { url: true }) },
+    footZoneChart: top.footZoneChart === undefined ? 'standard' : top.footZoneChart,
     quickTexts,
     checklistQuestions,
   };
+  if (typeof config.footZoneChart !== 'string' || !FOOT_ZONE_CHARTS.includes(config.footZoneChart)) errors.push({ path: '$.footZoneChart', message: `must be one of: ${FOOT_ZONE_CHARTS.join(', ')}` });
   if (typeof config.defaultLanguage !== 'string' || !LANGUAGES.includes(config.defaultLanguage)) errors.push({ path: '$.defaultLanguage', message: `must be one of: ${LANGUAGES.join(', ')}` });
 
   if (errors.length === 0) {

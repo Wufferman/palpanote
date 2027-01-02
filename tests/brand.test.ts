@@ -4,10 +4,11 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { generateBrandFiles, jsLiteral, renderIndexHtml } from '../server/brand/generate.mjs';
-import { contrastRatio, loadBrandDir } from '../server/brand/validate.mjs';
+import { generateBrandFiles, jsLiteral, loadRuntimeBrand, renderIndexHtml } from '../server/brand/generate.mjs';
+import { FOOT_ZONE_CHARTS, contrastRatio, loadBrandDir } from '../server/brand/validate.mjs';
 import { META_CSP, PAGE_CSP, SW_CSP } from '../server/headers.mjs';
 import { createAppServer } from '../server/server.mjs';
+import { FOOT_ZONE_CHARTS as APP_FOOT_ZONE_CHARTS } from '../src/bodychart/footZones';
 
 const root = join(__dirname, '..');
 const schema = JSON.parse(readFileSync(join(root, 'brand/brand.schema.json'), 'utf8'));
@@ -64,8 +65,20 @@ const SAMPLES: Array<[string, (b: any) => void]> = [
   ['too long question', (b) => (b.checklistQuestions = ['x'.repeat(121)])],
   ['too many questions', (b) => (b.checklistQuestions = Array.from({ length: 21 }, (_, i) => `q${i}`))],
   ['the same question twice', (b) => (b.checklistQuestions = ['Epilepsy', 'Epilepsy'])],
+  ['unknown foot zone chart', (b) => (b.footZoneChart = 'swedish')],
+  ['foot zone chart as number', (b) => (b.footZoneChart = 1)],
   ['quick text as number', (b) => (b.quickTexts = { plan: [3] })],
 ];
+
+describe('foot zone chart', () => {
+  it('offers the same charts in the app, the server and the schema, and passes the choice on', () => {
+    expect(Object.keys(APP_FOOT_ZONE_CHARTS)).toEqual(FOOT_ZONE_CHARTS);
+    expect(schema.properties.footZoneChart.enum).toEqual(FOOT_ZONE_CHARTS);
+    const chosen = (dir: string) => loadRuntimeBrand(join(root, dir), join(root, 'brand')).brand.footZoneChart;
+    expect(chosen('brand')).toBe('danish');
+    expect(chosen('brand-examples/havbris')).toBe('standard'); // not set
+  });
+});
 
 describe('brand validation', () => {
   it('accepts the default and the example brands, in both the server validator and the JSON Schema', () => {

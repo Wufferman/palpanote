@@ -1,22 +1,26 @@
 /**
- * Close-up charts: head, hands and feet. Drawn in the same 200 x 440 view box
+ * Close-up charts: head, hands and feet (the foot zones are in footZones.ts). Drawn in the same 200 x 440 view box
  * as the body, so zoom, placing and the PDF work the same way.
  *
  * Every close-up is drawn as the front view is: the client's RIGHT side is on
  * the viewer's LEFT. The two halves of each chart show:
  *   head:  the face from the front (top), the head seen from above, forehead
  *          towards the viewer (bottom);
- *   hands: the backs of the hands, thumbs towards the middle (top), and the
- *          palms, thumbs outwards (bottom), as the client holds them up;
- *   feet:  the tops of the feet (top) and the soles (bottom), big toes towards
- *          the middle, as seen from the foot end of the couch.
+ *   hands: the client's raised hands: the backs, thumbs outwards (top), and
+ *          the palms, thumbs towards the middle (bottom);
+ *   feet:  the tops of the feet as seen from in front of the client, so toes
+ *          down (top), and the soles from the foot end of the couch, toes up
+ *          (bottom). Big toes are towards the middle in both.
+ * Which way the thumbs and toes point is what tells a right hand or foot from
+ * a left one, so it must match the side labels (see tests/domain.test.ts).
  *
  * Region shapes are given for the viewer's left half (x <= 100) and mirrored,
  * as in figure.ts. The drawing was made for this project.
  */
 import type { FigureArt, RegionDef, RegionShape } from './figure';
+import { FOOT, FOOT_AND_ANKLE, NAILS, TOE_CREASES, move, pathOf, type Outline, type P } from './footShape';
+import { FOOT_ZONE_CHARTS } from './footZones';
 
-type P = readonly [number, number];
 const MID = 100;
 const f = (n: number) => String(Math.round(n * 100) / 100);
 const mirrorX = (x: number) => 2 * MID - x;
@@ -104,9 +108,8 @@ const FINGERS: Array<{ x: number; top: number }> = [
   { x: 70, top: 48 },
 ];
 
-/** One hand in the top row (back of the hand, thumb towards the middle), for the viewer's left half. */
+/** One hand, thumb towards the middle (a palm) or flipped to point outwards (a back), for the viewer's left half. */
 function handPaths(x: (n: number) => number, flipWithinHalf: boolean, dy: number): string[] {
-  // The palms row is the back row flipped within its half (thumb outwards).
   const hx = (n: number) => x(flipWithinHalf ? 100 - n : n);
   const out: string[] = [];
   for (const finger of FINGERS) out.push(capsule([hx(finger.x), 118 + dy], [hx(finger.x), finger.top + dy], 6.2));
@@ -119,11 +122,11 @@ function handPaths(x: (n: number) => number, flipWithinHalf: boolean, dy: number
 }
 
 const HANDS: FigureArt = {
-  outline: [...bothSides((x) => handPaths(x, false, 0)), ...bothSides((x) => handPaths(x, true, 220))],
+  outline: [...bothSides((x) => handPaths(x, true, 0)), ...bothSides((x) => handPaths(x, false, 220))],
   details: [
     // Nails on the backs of the hands, a crease in the palms.
-    ...bothSides((x) => FINGERS.map((finger) => ellipse(x(finger.x), finger.top + 2, 3.2, 4.2))),
-    ...bothSides((x) => [`M${f(x(74))},372 Q${f(x(48))},352 ${f(x(36))},336`]),
+    ...bothSides((x) => FINGERS.map((finger) => ellipse(x(100 - finger.x), finger.top + 2, 3.2, 4.2))),
+    ...bothSides((x) => [`M${f(x(26))},372 Q${f(x(52))},352 ${f(x(64))},336`]),
   ],
   captions: [
     { id: 'backOfHands', x: 100, y: 18 },
@@ -132,40 +135,41 @@ const HANDS: FigureArt = {
 };
 
 const HANDS_REGIONS: RegionDef[] = [
-  // Backs of the hands (top row): thumb towards the middle.
-  { id: 'backOfThumb', sided: true, shape: rect(80, 100, 99, 152) },
-  { id: 'backOfFingers', sided: true, shape: rect(18, 32, 80, 110) },
+  // Backs of the hands (top row): thumb outwards.
+  { id: 'backOfThumb', sided: true, shape: rect(1, 100, 20, 152) },
+  { id: 'backOfFingers', sided: true, shape: rect(20, 32, 82, 110) },
   { id: 'backOfHand', sided: true, shape: rect(18, 110, 82, 172) },
   { id: 'backOfWrist', sided: true, shape: rect(26, 172, 74, 204) },
-  // Palms (bottom row): thumb outwards.
-  { id: 'palmSideOfThumb', sided: true, shape: rect(1, 320, 20, 372) },
-  { id: 'palmSideOfFingers', sided: true, shape: rect(20, 252, 82, 330) },
+  // Palms (bottom row): thumb towards the middle.
+  { id: 'palmSideOfThumb', sided: true, shape: rect(80, 320, 99, 372) },
+  { id: 'palmSideOfFingers', sided: true, shape: rect(18, 252, 80, 330) },
   { id: 'palm', sided: true, shape: rect(18, 330, 82, 392) },
   { id: 'insideOfWrist', sided: true, shape: rect(26, 392, 74, 424) },
 ];
 
 // ---- Feet ----
 
-const FOOT = 'M55,196 C40,196 34,181 34,160 C34,130 28,100 30,82 C32,68 44,64 56,66 C70,64 84,68 84,84 C84,108 77,135 77,160 C77,183 70,196 55,196 Z';
-const TOES: Array<[number, number, number, number]> = [
-  [75, 58, 9.5, 11],
-  [61, 52, 6, 7.5],
-  [50, 53, 5.5, 7],
-  [40, 57, 5, 6.5],
-  [32, 64, 4.5, 5.5],
+/** The shared foot outline, made to fit one row of this chart. */
+const sole = (x: (n: number) => number) => ([px, py]: P): P => [x(20.5 + 0.68 * px), 241.5 + 0.7 * py];
+const top = (x: (n: number) => number) => ([px, py]: P): P => [x(20.5 + 0.68 * px), 215.5 - 0.7 * py];
+/** Tendons and knuckles on top of the foot; the fold behind the ball and the front of the heel on the sole. */
+const TOP_LINES: Outline[] = [
+  { start: [80, 84], curves: [[[76, 110], [66, 140], [60, 170]]] },
+  { start: [61, 84], curves: [[[60, 110], [57, 140], [54, 168]]] },
+  { start: [46, 88], curves: [[[47, 112], [48, 140], [48, 166]]] },
+  { start: [32, 93], curves: [[[35, 115], [40, 140], [43, 164]]] },
+];
+const SOLE_LINES: Outline[] = [
+  { start: [24, 122], curves: [[[40, 110], [66, 108], [82, 122]]] },
+  { start: [31, 208], curves: [[[42, 200], [60, 200], [71, 208]]] },
 ];
 
-function footPaths(x: (n: number) => number, dy: number): string[] {
-  const body = FOOT.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (_, px: string, py: string) => `${f(x(Number(px)))},${f(Number(py) + dy)}`);
-  return [...TOES.map(([cx, cy, rx, ry]) => ellipse(x(cx), cy + dy, rx, ry)), body];
-}
-
 const FEET: FigureArt = {
-  outline: [...bothSides((x) => footPaths(x, 0)), ...bothSides((x) => footPaths(x, 220))],
+  outline: bothSides((x) => [pathOf(move(FOOT_AND_ANKLE, top(x))), pathOf(move(FOOT, sole(x)))]),
   details: [
-    // Nails on the tops of the feet, creases in the soles.
-    ...bothSides((x) => TOES.map(([cx, cy, rx, ry]) => ellipse(x(cx), cy - ry * 0.45, rx * 0.5, ry * 0.35))),
-    ...bothSides((x) => [`M${f(x(40))},318 Q${f(x(55))},312 ${f(x(80))},318`, `M${f(x(42))},384 Q${f(x(55))},390 ${f(x(70))},384`]),
+    ...bothSides((x) => NAILS.map(([cx, cy, rx, ry]) => ellipse(...top(x)([cx, cy]), rx * 0.68, ry * 0.7))),
+    ...bothSides((x) => TOP_LINES.map((o) => pathOf(move(o, top(x)), false))),
+    ...bothSides((x) => [...TOE_CREASES, ...SOLE_LINES].map((o) => pathOf(move(o, sole(x)), false))),
   ],
   captions: [
     { id: 'topOfFeet', x: 100, y: 18 },
@@ -174,10 +178,10 @@ const FEET: FigureArt = {
 };
 
 const FEET_REGIONS: RegionDef[] = [
-  // Tops of the feet (top row).
-  { id: 'topOfToes', sided: true, shape: rect(24, 40, 88, 70) },
-  { id: 'topOfFoot', sided: true, shape: rect(28, 70, 86, 150) },
-  { id: 'frontOfAnkle', sided: true, shape: rect(30, 150, 82, 200) },
+  // Tops of the feet (top row), toes down.
+  { id: 'topOfToes', sided: true, shape: rect(24, 167, 88, 200) },
+  { id: 'topOfFoot', sided: true, shape: rect(26, 87, 88, 167) },
+  { id: 'frontOfAnkle', sided: true, shape: rect(28, 40, 86, 87) },
   // Soles (bottom row).
   { id: 'undersideOfToes', sided: true, shape: rect(24, 260, 88, 290) },
   { id: 'ballOfFoot', sided: true, shape: rect(26, 290, 88, 330) },
@@ -185,5 +189,5 @@ const FEET_REGIONS: RegionDef[] = [
   { id: 'heel', sided: true, shape: rect(30, 380, 82, 420) },
 ];
 
-export const CLOSEUP_FIGURE = { head: HEAD, hands: HANDS, feet: FEET } as const;
-export const CLOSEUP_REGIONS = { head: HEAD_REGIONS, hands: HANDS_REGIONS, feet: FEET_REGIONS } as const;
+export const CLOSEUP_FIGURE = { head: HEAD, hands: HANDS, feet: FEET, footZones: FOOT_ZONE_CHARTS.standard } as const;
+export const CLOSEUP_REGIONS = { head: HEAD_REGIONS, hands: HANDS_REGIONS, feet: FEET_REGIONS, footZones: FOOT_ZONE_CHARTS.standard.regions } as const;

@@ -1,3 +1,4 @@
+import type { FootZoneChart } from '../bodychart/footZones';
 import type { Locale } from '../i18n';
 /**
  * The brand object that the generated brand script (brand/brand.js) puts on
@@ -34,6 +35,8 @@ export interface RuntimeBrand {
   support: { email: string; url: string };
   /** Optional replacement outline paths for the body chart. */
   bodyFigure: { front: { outline: string[]; details: string[] }; back: { outline: string[]; details: string[] } } | null;
+  /** Which foot zone chart (reflexology) the clinic works with. */
+  footZoneChart: FootZoneChart;
   /** The clinic's own phrases per text field, inserted on a tap. Never suggested by the app itself. */
   quickTexts: Partial<Record<QuickTextField, string[]>>;
   /** The clinic's own yes/no questions, added to the checklist of new sessions. */

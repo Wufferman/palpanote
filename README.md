@@ -32,6 +32,10 @@ At the next visit, open the latest PDF and the full history is back, ready to co
 <td><img src="docs/screenshots/pdf-page-1.png" alt="First page of a record PDF: today's session with body chart and legend"></td>
 <td><img src="docs/screenshots/pdf-history-page.png" alt="History page of a record PDF: machine-readable text lines"></td>
 </tr>
+<tr>
+<td><img src="docs/screenshots/foot-zones.png" alt="Foot zones: the soles and both sides of the feet divided into reflexology zones, with three markings"></td>
+<td><img src="docs/screenshots/overview.png" alt="Overview: all six charts at once, with the number of markings on each"></td>
+</tr>
 </table>
 
 ## How it works
@@ -49,8 +53,9 @@ At the next visit, open the latest PDF and the full history is back, ready to co
      each with intensity 0-10 before and after the treatment and a note, and
      the needles you placed. The client's experience and your findings are
      separate layers. Three dropdowns choose what to mark, who noticed it and
-     the part of the body: front and back, or close-ups of the head, hands and
-     feet. Show the previous session underneath, or copy its
+     the part of the body: front and back, close-ups of the head, hands and
+     feet, foot zones for reflexology, or an overview of every chart with the
+     number of markings on each. Show the previous session underneath, or copy its
      markings.
    * **After:** treatment notes, client response, plan and needles in/out.
 
@@ -173,6 +178,16 @@ npm ci
 npm run build
 npm run serve          # http://localhost:8080, BRAND_DIR=... for a brand
 ```
+
+### Foot zones (reflexology)
+
+**Foot zones** shows the soles and both sides of the feet divided into zones, for
+reflexologists. A marking there reads "Right foot, liver zone: pain 6/10". **Show a
+zone** points a zone out by name. Your clinic chooses the chart in `brand.json`:
+`"standard"` (common internationally) or `"danish"` (detailed, as used in Denmark,
+with Olesens punkt; the default when you run Palpanote without your own brand). Charts
+differ between schools, and no reflexologist has reviewed these two yet, so compare
+them with your own first. The zone names only say where on the foot you marked.
 
 ## Privacy and security
 

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { figureWith, type FigureArt } from '../bodychart/figure';
+import { REGIONS, figureWith, type FigureArt, type RegionDef } from '../bodychart/figure';
 import { describeMarking } from '../domain/markingText';
-import { BODY_VIEWS, LAYERS, MARKING_TYPES, hasIntensity, layerFor, VIEWS, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
-import { markingTextLabels } from '../i18n';
+import { BODY_VIEWS, LAYERS, MARKING_TYPES, VIEWS, hasIntensity, layerFor, newId, withType, type LayerId, type Marking, type MarkingType, type ViewId } from '../domain/types';
+import { LOCALE_TAGS, hasKey, markingTextLabels } from '../i18n';
 import { copiedMarkings } from '../state/store';
-import { CHART_VIEWS, usePref, type ChartView } from '../state/prefs';
+import { usePref, type ChartView } from '../state/prefs';
 import { BodyChart, SymbolIcon } from './BodyChart';
 import { useUi } from './context';
 
@@ -20,7 +20,7 @@ interface Props {
 
 export function useFigure(): Record<ViewId, FigureArt> {
   const { brand } = useUi();
-  return figureWith(brand.bodyFigure);
+  return figureWith(brand.bodyFigure, brand.footZoneChart);
 }
 
 export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onUndo, onRedo }: Props) {
@@ -29,7 +29,8 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
   const labels = markingTextLabels(t);
   // Remembered on this device (src/state/prefs.ts): fixed values only, never client data.
   const [view, setView] = usePref('view', defaultView());
-  const shownViews: ViewId[] = view === 'both' ? [...BODY_VIEWS] : [view];
+  const shownViews: readonly ViewId[] = view === 'both' ? BODY_VIEWS : view === 'all' ? VIEWS : [view];
+  const [zone, setZone] = useState('');
   // Markings on a part that is not shown are always mentioned, never silently hidden.
   const elsewhere = VIEWS.filter((v) => !shownViews.includes(v) && markings.some((m) => m.view === v));
   const countOn = (v: ViewId) => markings.filter((m) => m.view === v).length;
@@ -49,6 +50,12 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
 
   const selected = markings.find((m) => m.id === selectedId) ?? null;
   const intensity = selected?.intensity ?? null;
+  /** Another part of the body, with the given marking selected, if any. */
+  const openView = (v: ChartView, markingId: string | null = null) => {
+    setView(v);
+    setSelectedId(markingId);
+    setMessage('');
+  };
   const update = (id: string, patch: Partial<Marking>) => onChange(markings.map((m) => (m.id === id ? { ...m, ...patch } : m)));
 
   // On a narrow screen the editor lies over the lower part of the figure.
@@ -96,7 +103,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
         <MarkChoice id="mark" type={type} layer={layerFor(type, layer)} onType={setType} onLayer={setLayer} />
         <div className="choice">
           <label htmlFor="chart-view">{t('session.view')}</label>
-          <select id="chart-view" value={view} onChange={(e) => setView(e.target.value as ChartView)} data-testid="view">
+          <select id="chart-view" value={view} onChange={(e) => openView(e.target.value as ChartView)} data-testid="view">
             {VIEW_ORDER.map((v) => (
               <option key={v} value={v}>
                 {t(`chart.${v}`)}
@@ -104,21 +111,27 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
             ))}
           </select>
         </div>
+        {view === 'footZones' && <ZoneFinder regions={figure.footZones.regions ?? REGIONS.footZones} value={zone} onChange={setZone} />}
       </div>
       {elsewhere.length > 0 && (
         <div className="elsewhere" data-testid="elsewhere">
           <span className="help">{t('chart.elsewhere')}</span>
           {elsewhere.map((v) => (
-            <button key={v} type="button" className="chip" onClick={() => setView(v)} data-testid={`also-${v}`}>
+            <button key={v} type="button" className="chip" onClick={() => openView(v)} data-testid={`also-${v}`}>
               {t(`chart.${v}`)} ({countOn(v)})
             </button>
           ))}
         </div>
       )}
-      <p className="help chart-help">{t('chart.help')}</p>
+      <p className="help chart-help">
+        {t(view === 'all' ? 'chart.allHelp' : 'chart.help')} {view === 'footZones' && t('zones.note')}
+      </p>
 
       <div className="chart-work">
       <div className="chart-main">
+      {view === 'all' ? (
+        <Overview markings={markings} previous={showPrevious && previous ? previous : undefined} figure={figure} visible={visible} onOpen={openView} />
+      ) : (
       <div className={view === 'both' ? 'chart-pair chart-pair-edit' : 'chart-single'}>
         {shownViews.map((v) => (
           <BodyChart
@@ -126,6 +139,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
             view={v}
             compact={view === 'both'}
             figure={figure[v]}
+            highlight={v === 'footZones' ? zone : null}
             markings={markings}
             previous={showPrevious && previous ? previous : undefined}
             visibleLayers={visible}
@@ -146,6 +160,7 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
           />
         ))}
       </div>
+      )}
         <div className="btn-row chart-undo">
           <button type="button" className="btn" onClick={onUndo} disabled={!canUndo} aria-keyshortcuts="Control+Z Meta+Z" title={`${t('chart.undo')} (Ctrl/⌘+Z)`} data-testid="undo">
             ↶ {t('chart.undo')}
@@ -272,11 +287,64 @@ export function ChartPanel({ markings, previous, canUndo, canRedo, onChange, onU
   );
 }
 
-const VIEW_ORDER: readonly ChartView[] = ['both', ...CHART_VIEWS.filter((v) => v !== 'both')];
+const VIEW_ORDER: readonly ChartView[] = ['both', 'all', ...VIEWS];
 
 /** Front and back together, as on paper, unless the screen is too narrow to hit the right spot. */
 function defaultView(): ChartView {
   return window.matchMedia('(width >= 600px)').matches ? 'both' : 'front';
+}
+
+interface OverviewProps {
+  markings: Marking[];
+  previous: Marking[] | undefined;
+  figure: Record<ViewId, FigureArt>;
+  visible: Record<LayerId, boolean>;
+  onOpen: (view: ViewId, markingId?: string | null) => void;
+}
+
+/** Every chart at once, small, with the number of markings on each. Only for looking: a tap opens that chart. */
+function Overview({ markings, previous, figure, visible, onOpen }: OverviewProps) {
+  const { t } = useUi();
+  return (
+    <div className="chart-all" data-testid="overview">
+      {VIEWS.map((v) => {
+        const count = markings.filter((m) => m.view === v).length;
+        return (
+          <div key={v} className={count > 0 ? 'overview-card overview-marked' : 'overview-card'}>
+            <button type="button" className="chip" onClick={() => onOpen(v)} data-testid={`open-${v}`}>
+              {t(`chart.${v}`)} ({count})
+            </button>
+            <BodyChart view={v} figure={figure[v]} markings={markings} previous={previous} visibleLayers={visible} readOnly compact largeSymbols onSelect={(id) => onOpen(v, id)} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Points out a zone on the foot chart by name. It only shows where the zone is; it marks nothing. */
+function ZoneFinder({ regions, value, onChange }: { regions: RegionDef[]; value: string; onChange: (id: string) => void }) {
+  const { t, locale } = useUi();
+  const name = (id: string) => {
+    const key = `region.${id}`;
+    const text = hasKey(key) ? t(key) : id;
+    return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+  };
+  const ids = [...new Set(regions.map((r) => r.id))].filter((id) => id.startsWith('zone'));
+  const sorted = ids.sort((a, b) => name(a).localeCompare(name(b), LOCALE_TAGS[locale]));
+  return (
+    <div className="choice">
+      <label htmlFor="find-zone">{t('zones.find')}</label>
+      <select id="find-zone" value={value} onChange={(e) => onChange(e.target.value)} data-testid="find-zone">
+        <option value="">{t('zones.none')}</option>
+        {sorted.map((id) => (
+          <option key={id} value={id}>
+            {name(id)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 }
 
 interface MarkChoiceProps {

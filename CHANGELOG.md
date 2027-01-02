@@ -6,7 +6,24 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+* Foot zones for reflexologists: the soles and both sides of the feet divided
+  into zones, in the app, the history and the PDF. "Show a zone" points one out
+  by name. A clinic chooses between a common international chart and a detailed
+  Danish one with `footZoneChart` in `brand.json`.
+* Overview: every chart at once with the number of markings on each. Tap a chart
+  or a marking to open it.
+
 ### Changed
+* The feet are drawn more realistically.
+* The history has schema version 5. Records from 0.4.0 and later open as before,
+  but 0.6.0 and earlier cannot open records saved from this version on.
+
+### Fixed
+* On the hands chart and the tops of the feet, the client's right was drawn as a
+  left hand or foot, and the other way round. The side labels and the recorded
+  sides were correct. Thumbs and toes now point the right way, and markings in
+  older records move along with the drawing.
 * Publishing tries the image build again when the base image registry is busy.
 
 ## [0.6.0] - 2027-01-01

@@ -93,6 +93,18 @@ try {
     if (s.name !== 'desktop') await showWorkspace(page);
     await page.screenshot({ path: join(OUT, `${s.name}.png`) });
     if (s.name === 'desktop') {
+      await page.getByTestId('view').selectOption('footZones');
+      await page.getByTestId('mark-type').selectOption('pain');
+      for (const [x, y] of /** @type {Array<[number, number]>} */ ([[30, 130], [135, 210], [55, 150]])) {
+        await tap(page, x, y);
+        await page.getByTestId('marking-done').click();
+      }
+      await page.getByTestId('chart-footZones').screenshot({ path: join(OUT, 'foot-zones.png') });
+      await page.getByTestId('view').selectOption('all');
+      await page.getByTestId('demo-banner').evaluate((el) => (el.style.display = 'none'));
+      await page.getByTestId('overview').screenshot({ path: join(OUT, 'overview.png') });
+      await page.getByTestId('demo-banner').evaluate((el) => el.style.removeProperty('display'));
+      await page.getByTestId('undo').click({ clickCount: 3 });
       await page.getByTestId('tab-progress').click();
       await page.screenshot({ path: join(OUT, 'progress.png') });
       await page.getByTestId('tab-history').click();

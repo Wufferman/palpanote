@@ -61,6 +61,11 @@
         "url": { "$ref": "#/$defs/httpsUrl" }
       }
     },
+    "footZoneChart": {
+      "enum": ["standard", "danish"],
+      "default": "standard",
+      "description": "The foot zone chart for reflexology: a common international one, or a detailed one as used in Denmark."
+    },
     "checklistQuestions": {
       "type": "array",
       "maxItems": 20,
