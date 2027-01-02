@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { expect, type Download, type Page, type TestInfo } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-type ChartName = 'front' | 'back' | 'head' | 'hands' | 'feet';
+type ChartName = 'front' | 'back' | 'head' | 'hands' | 'feet' | 'footZones';
 
 /** Clicks the body chart at figure coordinates (view box units, 200 x 440). */
 export async function tapFigure(page: Page, view: ChartName, fx: number, fy: number): Promise<void> {

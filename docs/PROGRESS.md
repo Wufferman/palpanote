@@ -51,6 +51,8 @@ the browser tests.
 * 0.4.0: simpler Today in three steps, plainer words, calmer chart (D36).
 * 0.5.0: dropdowns on the body chart, front and back together (D37).
 * 0.6.0: four dependencies removed, shorter history, schema 4 as the oldest (D38).
+* 0.7.0: foot zones with two charts, schema 5 (D39), overview (D40), left on the
+  left for hands and feet (D41), more realistic feet.
 
 ## Next (needs the repository owner, see PUBLISHING.md)
 * Done: merged to `main` (Wufferman/palpanote#1); the Pages demo is live at

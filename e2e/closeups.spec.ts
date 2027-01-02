@@ -8,7 +8,7 @@ test('needles on a close-up chart survive export and import, and show in the his
   await createClient(page, 'CU-1');
   await page.getByTestId('mark-type').selectOption('needle');
   await page.getByTestId('view').selectOption('hands');
-  const p = await figurePoint(page, 'hands', 50, 140);
+  const p = await figurePoint(page, 'hands', 150, 140);
   await page.mouse.click(p.x, p.y);
   await page.locator('#marking-note').fill('LI4');
   await expect(page.getByTestId('marking-editor')).toContainText('Right back of hand');

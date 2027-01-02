@@ -1,12 +1,12 @@
-/** Domain model, schema version 4. See docs/HISTORY_FORMAT.md for the JSON form. */
+/** Domain model, schema version 5. See docs/HISTORY_FORMAT.md for the JSON form. */
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 export const HISTORY_FORMAT = 'palpanote-history';
 
-export const VIEWS = ['front', 'back', 'head', 'hands', 'feet'] as const;
-/** The whole-body views. The others are close-ups (schema version 3). */
+export const VIEWS = ['front', 'back', 'head', 'hands', 'feet', 'footZones'] as const;
+/** The whole-body views. The others are close-ups; footZones came with schema version 5. */
 export const BODY_VIEWS = ['front', 'back'] as const;
-export const CLOSEUP_VIEWS = ['head', 'hands', 'feet'] as const;
+export const CLOSEUP_VIEWS = ['head', 'hands', 'feet', 'footZones'] as const;
 export const LAYERS = ['client', 'therapist'] as const;
 export const MARKING_TYPES = ['pain', 'tension', 'reducedMobility', 'scar', 'avoid', 'needle'] as const;
 export const SIDES = ['right', 'left', 'center'] as const;

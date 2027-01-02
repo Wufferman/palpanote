@@ -16,6 +16,7 @@ export const FALLBACK_BRAND: RuntimeBrand = {
   privacyPolicyUrl: '',
   support: { email: '', url: '' },
   bodyFigure: null,
+  footZoneChart: 'standard',
   quickTexts: {},
   checklistQuestions: [],
   hash: 'fallback',

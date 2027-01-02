@@ -13,6 +13,6 @@ export async function browserExportContext(brand: RuntimeBrand, t: Translate, lo
     brand: pdfBrandOf(brand),
     generator: `${brand.appName} (Palpanote ${__APP_VERSION__})`,
     pdfjs: mod.pdfjsLib,
-    figure: figureWith(brand.bodyFigure),
+    figure: figureWith(brand.bodyFigure, brand.footZoneChart),
   };
 }

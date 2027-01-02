@@ -87,8 +87,8 @@ Public. Then check that it can be pulled without logging in:
 
 ```bash
 docker logout ghcr.io
-docker pull ghcr.io/wufferman/palpanote:0.6.0
-docker run --rm -p 8080:8080 ghcr.io/wufferman/palpanote:0.6.0
+docker pull ghcr.io/wufferman/palpanote:0.7.0
+docker run --rm -p 8080:8080 ghcr.io/wufferman/palpanote:0.7.0
 ```
 
 ## 4. After publishing

@@ -58,6 +58,7 @@ export function loadRuntimeBrand(brandDir, defaultBrandDir, id = 'brand') {
     privacyPolicyUrl: c.privacyPolicyUrl,
     support: c.support,
     bodyFigure: loaded.files.body,
+    footZoneChart: c.footZoneChart,
     quickTexts: c.quickTexts,
     checklistQuestions: c.checklistQuestions,
     hash: '',

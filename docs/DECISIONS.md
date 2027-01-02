@@ -357,3 +357,47 @@ alternatives considered.
   owner's decision, as nobody had used those versions. Such a PDF gets its own message.
   The schema number stays 4, so PDFs from 0.4 and 0.5 open. From here on, every
   version must again read what earlier versions from 0.4 wrote.
+
+## D39. Foot zones are places on the foot
+* A new view, `footZones` (schema 5), next to the plain feet, which stay for
+  ordinary findings. Like acupuncture points, zones are the therapist's own
+  system: Palpanote names the place that was marked and nothing more. The text is
+  always "Right foot, liver zone", never "liver". "Show a zone" goes from a name to a place; there
+  is nothing that goes from a complaint to a zone.
+* Charts differ between schools, so the clinic chooses one in `brand.json`. Zone
+  ids mean the same in every chart and are stored with the marking.
+* `standard` follows what common English-language charts agree on. `danish`
+  follows the numbered chart in Magasinet Liv (woman.dk, 2025) and the
+  list at soultransformation.dk. Where sources disagree, the majority decides:
+  heart on the left foot only, liver on the right only, and Olesens punkt at the
+  inner heel edge of the left foot. The drawing is our own.
+* The numbers on Danish charts are not shown: they are no official standard, and a
+  number next to a symbol already means intensity.
+* The circles are too small for a name, so they have letters with a key beside the
+  chart. Letters, because a number could be taken for an intensity. They are left out of the PDF and the
+  overview, where they would be too small; the PDF names each marked zone in text.
+* Zones are coloured by part of the body, on by default and remembered per device.
+  The colours are paler than the symbols and never the only way to tell zones apart (lines,
+  letters, "Show a zone"). The grouping is ours, for finding zones only, not part of the
+  record. The PDF stays uncoloured, so that the symbols stand out on paper.
+* Zone lines are worked out from the shapes that decide what a tap means.
+* Neither chart has been reviewed by a practising reflexologist yet.
+
+## D40. The overview is for looking
+* Every chart at once, with a count on each, so nobody has to open six charts to
+  see whether anything is marked. Charts this small are too easy to mark wrongly,
+  so a tap opens the chart instead. Empty charts are shown as well, with 0.
+* The history and the PDF already show every chart that has markings.
+
+## D41. Left is on the left for hands and feet
+* Up to 0.6.0 every close-up had the client's right on the viewer's left. For the
+  hands and the tops of the feet the drawing did not match: what was labelled
+  right was drawn as a left hand or foot.
+* On the owner's decision, hands, feet and foot zones now have left on the left and
+  right on the right, upright, as the client sees their own. The front view and the
+  head keep the client's right on the left, because there the client faces the
+  viewer. This replaces "one rule" in D29; the side labels are always shown.
+* Soles are drawn as footprints, and labelled so. Seen straight on, soles with the left foot
+  on the left would have the big toes outwards.
+* The recorded side and region were always what the labels said, so they are kept.
+  Markings in older records only move to where that hand or foot is drawn now.

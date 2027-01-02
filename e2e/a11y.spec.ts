@@ -33,6 +33,11 @@ test.describe('accessibility', () => {
       await page.locator('details.chart-options > summary').click();
       await page.getByTestId('legend').locator('summary').click();
       await expectAccessible(page, 'session with options');
+      await page.getByTestId('view').selectOption('footZones');
+      await page.getByTestId('find-zone').selectOption('zoneKidneys');
+      await expectAccessible(page, 'foot zones');
+      await page.getByTestId('view').selectOption('all');
+      await expectAccessible(page, 'overview of all charts');
       await step(page, 'after');
       await expectAccessible(page, 'after');
       await page.getByTestId('tab-client').click();

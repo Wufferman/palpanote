@@ -1,5 +1,6 @@
 import { REGIONS } from '../bodychart/figure';
-import { LAYERS, MARKING_TYPES, VIEWS, type LayerId, type MarkingType, type Session, type Side, type ViewId } from './types';
+import { ALL_REGIONS } from '../bodychart/regions';
+import { LAYERS, MARKING_TYPES, type LayerId, type MarkingType, type Session, type Side, type ViewId } from './types';
 
 /**
  * The progress view: for each place and kind of finding, the intensity that
@@ -33,7 +34,7 @@ export const REGIONS_IN_SEVERAL_VIEWS: ReadonlySet<string> = new Set(
     .filter((id, i, all) => all.indexOf(id) !== i),
 );
 
-const REGION_ORDER = new Map<string, number>(VIEWS.flatMap((view) => REGIONS[view].map((r) => `${view}:${r.id}`)).map((k, i) => [k, i]));
+const REGION_ORDER = new Map<string, number>([...new Set(ALL_REGIONS.flatMap(([view, list]) => list.map((r) => `${view}:${r.id}`)))].map((k, i) => [k, i]));
 const SIDE_ORDER: Record<Side, number> = { right: 0, center: 1, left: 2 };
 
 /** Builds the table for the last `maxSessions` sessions. Needles have no intensity and are left out. */

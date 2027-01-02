@@ -19,6 +19,7 @@
   },
   "logo": "logo.svg",
   "defaultLanguage": "da",
+  "footZoneChart": "danish",
   "pdf": {
     "header": "Klinik Nordlys · Kranio-sakral terapi og akupunktur",
     "footer": "Klinik Nordlys · Eksempelvej 12 · 9999 Fiktivby · CVR 00000000 (fiktivt)"

@@ -824,6 +824,50 @@ fieldset {
   background: none;
 }
 
+/* Every chart at once. Only for looking, so a finger on a chart still scrolls the page. */
+.chart-all {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+@media (width >= 600px) {
+  .chart-all {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.overview-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.4rem;
+  text-align: center;
+}
+
+.overview-marked {
+  border: 2px solid var(--brand-text);
+}
+
+.overview-card .chart-view-name,
+.overview-card .chart-zoom {
+  display: none;
+}
+
+.overview-card .chart-sides {
+  font-size: 0.75rem;
+}
+
+.overview-card .chart-svg {
+  width: 100%;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.region-highlight {
+  fill: #fcd34d;
+  pointer-events: none;
+}
+
 .history-nav {
   justify-content: space-between;
   align-items: center;
@@ -1221,6 +1265,55 @@ html:has(.chart-panel) {
 .chip:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 1px;
+}
+
+.zone-colors {
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.zone-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.2rem 0 0.9rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.zone-groups li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.zone-groups svg {
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+
+.zone-letter {
+  fill: var(--brand-text);
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
+
+.zone-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.zone-key [aria-pressed='true'] {
+  border-color: var(--brand-text);
+  background: #fcd34d;
+  color: #14181f;
 }
 
 .figure-caption {

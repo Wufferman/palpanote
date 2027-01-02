@@ -40,7 +40,9 @@ export function markingTextLabels(t: Translate): MarkingTextLabels {
   return {
     region: (id) => {
       const key = `region.${id}`;
-      return hasKey(key) ? t(key) : id;
+      if (!hasKey(key)) return id;
+      // Foot zones are named as a place on the foot, never as the organ alone.
+      return id.startsWith('zone') ? t('text.footZone', { zone: t(key) }) : t(key);
     },
     side: (side) => t(side === 'left' ? 'side.left' : 'side.right'),
     type: (type) => t(`type.${type}`),

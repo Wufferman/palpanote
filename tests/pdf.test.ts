@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { bookingTestClient, isBookingTest } from '../src/domain/bookingTest';
+import { figureWith } from '../src/bodychart/figure';
 import { LOCALES, LOCALE_IDS } from '../src/i18n';
 import { demoClient, sampleClient } from '../src/demo/sampleData';
 import { newSession, withShortIds } from '../src/domain/types';
@@ -223,6 +224,25 @@ describe('close-up charts in the PDF', () => {
     expect(text).not.toContain('From above');
     const r = await importText(bytes);
     expect(r.ok && r.document.client.sessions[0]!.markings).toEqual(s.markings.map((m, i) => ({ ...m, id: String(i + 1) })));
+  });
+});
+
+describe('foot zones in the PDF', () => {
+  it('prints the chart next to three other close-ups, and reads it back', async () => {
+    const client = sampleClient(1);
+    const s = client.sessions[0]!;
+    const base = { side: 'left' as const, layer: 'therapist' as const, type: 'pain' as const, intensity: 6, intensityAfter: 2, note: '', x: 0.7, y: 0.45 };
+    s.markings = [
+      { ...base, id: '1', view: 'head', regionId: 'ear' },
+      { ...base, id: '2', view: 'hands', regionId: 'palm' },
+      { ...base, id: '3', view: 'feet', regionId: 'heel' },
+      { ...base, id: '4', view: 'footZones', regionId: 'zoneOlesen' },
+    ];
+    const { bytes } = await exportRecord(client, 1, { ...(await testContext('da')), figure: figureWith(null, 'danish') });
+    const text = await extractPdfText(bytes, await nodePdfjs());
+    for (const shown of ['Håndflader', 'Indersider', 'Ydersider', 'Venstre fod, zone for Olesens punkt: smerte 6/10']) expect(text).toContain(shown);
+    const r = await importText(bytes);
+    expect(r.ok && r.document.client.sessions[0]!.markings).toEqual(s.markings);
   });
 });
 

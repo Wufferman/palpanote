@@ -1,24 +1,20 @@
 import type { Side, ViewId } from '../domain/types';
 import { REGIONS, VIEW_BOX, type RegionDef, type RegionShape } from './figure';
+import { FOOT_ZONE_CHARTS } from './footZones';
+import { mirrorShape, shapeContains } from './shapes';
 
 const MID = VIEW_BOX.width / 2;
 
-function contains(shape: RegionShape, x: number, y: number): boolean {
-  if (shape.kind === 'rect') return x >= shape.x0 && x <= shape.x1 && y >= shape.y0 && y <= shape.y1;
-  const dx = (x - shape.cx) / shape.rx;
-  const dy = (y - shape.cy) / shape.ry;
-  return dx * dx + dy * dy <= 1;
-}
+/** Views where the client faces the viewer. In the others left is on the left: seen from behind, or as the client sees their own hands and feet. */
+const FACING_VIEWER: readonly ViewId[] = ['front', 'head'];
 
 /**
- * The client's side for a point on screen. In the front view the client faces
- * the viewer, so the viewer's left is the client's RIGHT. In the back view the
- * viewer looks at the client's back, so the viewer's left is the client's LEFT.
+ * The client's own side for a point on screen. When the client faces the
+ * viewer, the viewer's left is the client's RIGHT.
  */
 export function clientSideAt(view: ViewId, viewerX: number): 'left' | 'right' {
   const onViewerLeft = viewerX < MID;
-  // Only the back view is seen from behind; the close-ups are drawn like the front.
-  if (view !== 'back') return onViewerLeft ? 'right' : 'left';
+  if (FACING_VIEWER.includes(view)) return onViewerLeft ? 'right' : 'left';
   return onViewerLeft ? 'left' : 'right';
 }
 
@@ -38,8 +34,8 @@ export function regionAt(view: ViewId, nx: number, ny: number, regions: RegionDe
   const y = ny * VIEW_BOX.height;
   const mirroredX = x <= MID ? x : 2 * MID - x;
   for (const region of regions) {
-    const hit = region.sided ? contains(region.shape, mirroredX, y) : contains(region.shape, x, y);
-    if (!hit) continue;
+    const hit = region.sided ? shapeContains(region.shape, mirroredX, y) : shapeContains(region.shape, x, y);
+    if (!hit || (region.only && region.only !== clientSideAt(view, x))) continue;
     if (!region.sided) return { regionId: region.id, side: 'center' };
     if (region.midline !== undefined && Math.abs(x - MID) < region.midline) return { regionId: region.id, side: 'center' };
     return { regionId: region.id, side: clientSideAt(view, x) };
@@ -47,6 +43,24 @@ export function regionAt(view: ViewId, nx: number, ny: number, regions: RegionDe
   return null;
 }
 
+/** Where a region is drawn, on both halves of the view or on the only side it has. */
+export function shapesOf(view: ViewId, regionId: string, regions: RegionDef[] = REGIONS[view]): RegionShape[] {
+  return regions
+    .filter((r) => r.id === regionId)
+    .flatMap((r) => {
+      if (!r.sided) return [r.shape];
+      const onViewerLeft = r.only !== (clientSideAt(view, 0) === 'left' ? 'right' : 'left');
+      const onViewerRight = r.only !== clientSideAt(view, 0);
+      return [...(onViewerLeft ? [r.shape] : []), ...(onViewerRight ? [mirrorShape(r.shape, VIEW_BOX.width)] : [])];
+    });
+}
+
+/** Every region list: the views, and the other foot zone charts a clinic can choose. */
+export const ALL_REGIONS: ReadonlyArray<readonly [ViewId, RegionDef[]]> = [
+  ...(Object.entries(REGIONS) as Array<[ViewId, RegionDef[]]>),
+  ...Object.values(FOOT_ZONE_CHARTS).map((c) => ['footZones', c.regions] as const),
+];
+
 export function allRegionIds(): string[] {
-  return [...new Set(Object.values(REGIONS).flatMap((list) => list.map((r) => r.id)))].sort();
+  return [...new Set(ALL_REGIONS.flatMap(([, list]) => list.map((r) => r.id)))].sort();
 }

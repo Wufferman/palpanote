@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { VIEW_BOX, type FigureArt } from '../bodychart/figure';
-import { regionAt, viewerHalfOf, type RegionHit } from '../bodychart/regions';
+import { VIEW_BOX, type FigureArt, type RegionShape } from '../bodychart/figure';
+import { zoneColor } from '../bodychart/footZones';
+import { shapesOf, regionAt, viewerHalfOf, type RegionHit } from '../bodychart/regions';
 import { TYPE_STYLE, isFilled, symbolPath, symbolScale } from '../bodychart/symbols';
 import { describeOnChart, intensityText } from '../domain/markingText';
 import type { LayerId, Marking, ViewId } from '../domain/types';
@@ -16,7 +17,13 @@ export interface BodyChartProps {
   readOnly?: boolean;
   /** Short side labels, for two charts side by side. The sides are always the client's. */
   compact?: boolean;
+  /** Foot zones: fill the zones with the colour of their group. */
+  zoneColors?: boolean;
+  /** Larger symbols, so that they stand out on a small chart. */
+  largeSymbols?: boolean;
   selectedId?: string | null;
+  /** Region to point out on the chart, on every side it is found. */
+  highlight?: string | null;
   onPlace?: (x: number, y: number, hit: RegionHit) => void;
   onMove?: (id: string, x: number, y: number, hit: RegionHit) => void;
   onSelect?: (id: string | null) => void;
@@ -68,6 +75,7 @@ export function BodyChart(props: BodyChartProps) {
   const [dragPos, setDragPos] = useState<{ id: string; x: number; y: number } | null>(null);
   const [cursor, setCursor] = useState({ x: 0.5, y: 0.3 });
   const helpId = useId();
+  const clipId = useId();
 
   const vbW = W / zoom.scale;
   const vbH = H / zoom.scale;
@@ -199,7 +207,7 @@ export function BodyChart(props: BodyChartProps) {
         return;
       }
       const p = toNormalised(e.clientX, e.clientY);
-      const hit = p ? regionAt(view, p.x, p.y) : null;
+      const hit = p ? regionAt(view, p.x, p.y, figure.regions) : null;
       if (p && hit) props.onMove?.(g.id, clamp01(p.x), clamp01(p.y), hit);
       else props.onOutside?.();
       return;
@@ -207,7 +215,7 @@ export function BodyChart(props: BodyChartProps) {
     if (g.kind === 'tap' && !g.moved && !readOnly) {
       const p = toNormalised(e.clientX, e.clientY);
       if (!p) return;
-      const hit = regionAt(view, p.x, p.y);
+      const hit = regionAt(view, p.x, p.y, figure.regions);
       if (hit) props.onPlace?.(clamp01(p.x), clamp01(p.y), hit);
       else props.onOutside?.();
     } else if (g.kind === 'tap' && !g.moved && readOnly) props.onSelect?.(null);
@@ -222,7 +230,7 @@ export function BodyChart(props: BodyChartProps) {
       setCursor((c) => ({ x: clamp01(c.x + move[0]), y: clamp01(c.y + move[1] * (W / H)) }));
     } else if ((e.key === 'Enter' || e.key === ' ') && !readOnly) {
       e.preventDefault();
-      const hit = regionAt(view, cursor.x, cursor.y);
+      const hit = regionAt(view, cursor.x, cursor.y, figure.regions);
       if (hit) props.onPlace?.(cursor.x, cursor.y, hit);
       else props.onOutside?.();
     } else if (e.key === '+' || e.key === '=') setZoom((z) => clampZoom({ ...z, scale: z.scale * 1.25 }));
@@ -244,7 +252,7 @@ export function BodyChart(props: BodyChartProps) {
       e.stopPropagation();
       const x = clamp01(m.x + move[0]);
       const y = clamp01(m.y + move[1] * (W / H));
-      const hit = regionAt(view, x, y);
+      const hit = regionAt(view, x, y, figure.regions);
       if (hit) props.onMove?.(m.id, x, y, hit);
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
@@ -253,9 +261,10 @@ export function BodyChart(props: BodyChartProps) {
     }
   }
 
-  const r = 5.5 / zoom.scale;
+  const size = (props.largeSymbols ? 1.7 : 1) / zoom.scale;
+  const r = 5.5 * size;
   const hitR = 15 / zoom.scale;
-  const stroke = 1.7 / zoom.scale;
+  const stroke = 1.7 * size;
   const shown = markings.filter((m) => m.view === view && visibleLayers[m.layer]);
   const ghosts = (previous ?? []).filter((m) => m.view === view && visibleLayers[m.layer]);
   const half = viewerHalfOf(view, 'right');
@@ -291,6 +300,34 @@ export function BodyChart(props: BodyChartProps) {
         {figure.outline.map((d, i) => (
           <path key={`o${i}`} d={d} className="figure-outline" strokeWidth={1.2 / zoom.scale} />
         ))}
+        {(props.highlight || props.zoneColors) && (
+          <>
+            <clipPath id={clipId}>
+              {figure.outline.map((d, i) => (
+                <path key={i} d={d} />
+              ))}
+              {/* An empty corner below the figure: without it Chromium leaves a faint line along the lower edge of the clip. */}
+              <path d={`M0,${H - 1} h1 v1 h-1 Z`} />
+            </clipPath>
+            {props.zoneColors && (
+              // The first match decides what a tap means, so it is drawn last.
+              <g clipPath={`url(#${clipId})`} className="zone-colors" data-testid="zone-colors">
+                {(figure.regions ?? []).toReversed().flatMap((region, i) => {
+                  const color = zoneColor(region.id);
+                  // A region without a colour still covers what is below it.
+                  return shapesOf(view, region.id, [region]).map((s, n) => <Shape key={`${i}-${n}`} shape={s} fill={color ?? 'white'} />);
+                })}
+              </g>
+            )}
+            {props.highlight && (
+              <g clipPath={`url(#${clipId})`} className="region-highlight" data-testid="highlight">
+                {shapesOf(view, props.highlight, figure.regions).map((s, i) => (
+                  <Shape key={i} shape={s} />
+                ))}
+              </g>
+            )}
+          </>
+        )}
         {figure.details.map((d, i) => (
           <path key={`d${i}`} d={d} className="figure-detail" strokeWidth={0.8 / zoom.scale} />
         ))}
@@ -300,6 +337,12 @@ export function BodyChart(props: BodyChartProps) {
             {t(`caption.${c.id}`)}
           </text>
         ))}
+        {!props.compact &&
+          figure.letters?.map((l) => (
+            <text key={`${l.id}-${l.x}`} x={l.x} y={l.y + 2.3} className="zone-letter" textAnchor="middle" fontSize={6.5} aria-hidden="true">
+              {l.letter}
+            </text>
+          ))}
         {ghosts.map((m) => (
           <g key={`g${m.id}`} transform={`translate(${m.x * W} ${m.y * H})`} className="marking-ghost" aria-hidden="true">
             <path d={symbolPath(m.type, r * symbolScale(m.intensity))} fill={isFilled(m.layer) ? TYPE_STYLE[m.type].color : 'white'} stroke={TYPE_STYLE[m.type].color} strokeWidth={stroke} />
@@ -329,7 +372,7 @@ export function BodyChart(props: BodyChartProps) {
               {selected && <circle r={r * 1.9} className="marking-ring" strokeWidth={stroke} />}
               <path d={symbolPath(m.type, r * symbolScale(m.intensity))} fill={isFilled(m.layer) ? color : 'white'} stroke={color} strokeWidth={stroke} />
               {m.intensity !== null && (
-                <text x={r * 1.25} y={r * 2.1} className="marking-intensity" fontSize={8 / zoom.scale}>
+                <text x={r * 1.25} y={r * 2.1} className="marking-intensity" fontSize={8 * size}>
                   {intensityText(m.intensity, m.intensityAfter)}
                 </text>
               )}
@@ -363,6 +406,12 @@ export function BodyChart(props: BodyChartProps) {
       </p>
     </div>
   );
+}
+
+function Shape({ shape: s, fill }: { shape: RegionShape; fill?: string | undefined }) {
+  if (s.kind === 'rect') return <rect x={s.x0} y={s.y0} width={s.x1 - s.x0} height={s.y1 - s.y0} fill={fill} />;
+  if (s.kind === 'ellipse') return <ellipse cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={fill} />;
+  return <polygon points={s.points.map((p) => p.join(',')).join(' ')} fill={fill} />;
 }
 
 /** A small symbol for legends and buttons. */
